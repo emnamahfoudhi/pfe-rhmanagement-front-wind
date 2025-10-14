@@ -1,14 +1,27 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule, ActivatedRoute, Router } from '@angular/router';
-import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import {
+  FormBuilder,
+  FormGroup,
+  ReactiveFormsModule,
+  Validators,
+} from '@angular/forms';
 import { CongesService } from '../../../services/services/conges.service';
 import { SoldesDeCongesService } from '../../../services/services/soldes-de-conges.service';
 import { EmployeeService } from '../../../services/services/employee.service';
-import { LeaveDto, LeaveBalanceDto, EmployeeDto } from '../../../services/models';
+import {
+  LeaveDto,
+  LeaveBalanceDto,
+  EmployeeDto,
+} from '../../../services/models';
 import { LeaveCreateDto } from '../../../services/models/leave-create-dto';
 import { forkJoin, of } from 'rxjs';
 import { catchError, finalize } from 'rxjs/operators';
+import { HttpClient } from '@angular/common/http';
+import { ApiConfiguration } from '../../../services/api-configuration';
+import { DocumentManagementService } from '../../../services/services/document-management.service';
+import { DocumentShortDto } from '../../../services/models/document-short-dto';
 
 @Component({
   selector: 'app-leave-form',
@@ -31,6 +44,13 @@ export class LeaveFormComponent implements OnInit {
   error: string | null = null;
   successMessage: string | null = null;
 
+  // Propriétés pour l'upload de fichiers
+  selectedFiles: File[] = [];
+  documentType = 'LEAVE_DOCUMENT';
+  documentName = '';
+  uploadingFiles = false;
+  showUploadForm = false;
+
   leaveTypes = [
     { value: 'ANNUAL_LEAVE', label: 'Congés payés' },
     { value: 'SICK_LEAVE', label: 'Maladie' },
@@ -41,7 +61,7 @@ export class LeaveFormComponent implements OnInit {
     { value: 'MARRIAGE_LEAVE', label: 'Mariage' },
     { value: 'TRAINING_LEAVE', label: 'Formation' },
     { value: 'SABBATICAL_LEAVE', label: 'Sabbatique' },
-    { value: 'OTHER', label: 'Autre' }
+    { value: 'OTHER', label: 'Autre' },
   ];
 
   constructor(
@@ -50,7 +70,10 @@ export class LeaveFormComponent implements OnInit {
     private router: Router,
     private congesService: CongesService,
     private soldesService: SoldesDeCongesService,
-    private employeeService: EmployeeService
+    private employeeService: EmployeeService,
+    private documentService: DocumentManagementService,
+    private http: HttpClient,
+    private apiConfig: ApiConfiguration
   ) {
     this.leaveForm = this.createLeaveForm();
   }
@@ -59,7 +82,7 @@ export class LeaveFormComponent implements OnInit {
     this.loading = true;
 
     // Déterminer si nous sommes en mode édition
-    this.route.paramMap.subscribe(params => {
+    this.route.paramMap.subscribe((params) => {
       const id = params.get('id');
       if (id) {
         this.isEditMode = true;
@@ -71,7 +94,7 @@ export class LeaveFormComponent implements OnInit {
     });
 
     // Surveiller les changements d'employé pour mettre à jour les soldes
-    this.leaveForm.get('employeeId')?.valueChanges.subscribe(employeeId => {
+    this.leaveForm.get('employeeId')?.valueChanges.subscribe((employeeId) => {
       if (employeeId) {
         this.employeeId = +employeeId;
         this.updateEmployeeBalances(+employeeId);
@@ -81,9 +104,15 @@ export class LeaveFormComponent implements OnInit {
     });
 
     // Calculer la durée quand les dates changent
-    this.leaveForm.get('startDate')?.valueChanges.subscribe(() => this.calculateDuration());
-    this.leaveForm.get('endDate')?.valueChanges.subscribe(() => this.calculateDuration());
-    this.leaveForm.get('halfDay')?.valueChanges.subscribe(() => this.calculateDuration());
+    this.leaveForm
+      .get('startDate')
+      ?.valueChanges.subscribe(() => this.calculateDuration());
+    this.leaveForm
+      .get('endDate')
+      ?.valueChanges.subscribe(() => this.calculateDuration());
+    this.leaveForm
+      .get('halfDay')
+      ?.valueChanges.subscribe(() => this.calculateDuration());
   }
 
   createLeaveForm(): FormGroup {
@@ -95,7 +124,6 @@ export class LeaveFormComponent implements OnInit {
       endDate: ['', Validators.required],
       halfDay: [false],
       reason: [''],
-      attachments: ['']
     });
   }
 
@@ -103,20 +131,23 @@ export class LeaveFormComponent implements OnInit {
     this.loading = true;
 
     // Récupération des employés actifs
-    this.employeeService.searchEmployees({
-      status: 'ACTIVE',
-      pageable: { page: 0, size: 1000 }
-    }).subscribe({
-      next: (response) => {
-        this.employees = response.content || [];
-        this.loading = false;
-      },
-      error: (error) => {
-        console.error('Erreur lors du chargement des employés', error);
-        this.error = 'Impossible de charger la liste des employés. Veuillez réessayer.';
-        this.loading = false;
-      }
-    });
+    this.employeeService
+      .searchEmployees({
+        status: 'ACTIVE',
+        pageable: { page: 0, size: 1000 },
+      })
+      .subscribe({
+        next: (response) => {
+          this.employees = response.content || [];
+          this.loading = false;
+        },
+        error: (error) => {
+          console.error('Erreur lors du chargement des employés', error);
+          this.error =
+            'Impossible de charger la liste des employés. Veuillez réessayer.';
+          this.loading = false;
+        },
+      });
   }
 
   loadLeaveData(leaveId: number): void {
@@ -124,13 +155,17 @@ export class LeaveFormComponent implements OnInit {
 
     forkJoin({
       leave: this.congesService.getLeaveById({ id: leaveId }),
-      employees: this.employeeService.searchEmployees({
-        status: 'ACTIVE',
-        pageable: { page: 0, size: 1000 }
-      }).pipe(catchError(error => {
-        console.error('Erreur lors du chargement des employés', error);
-        return of({ content: [] });
-      }))
+      employees: this.employeeService
+        .searchEmployees({
+          status: 'ACTIVE',
+          pageable: { page: 0, size: 1000 },
+        })
+        .pipe(
+          catchError((error) => {
+            console.error('Erreur lors du chargement des employés', error);
+            return of({ content: [] });
+          })
+        ),
     }).subscribe({
       next: (results) => {
         this.employees = results.employees.content || [];
@@ -151,34 +186,39 @@ export class LeaveFormComponent implements OnInit {
           endDate: this.formatDateForInput(leave.endDate),
           halfDay: leave.halfDay,
           reason: leave.reason,
-          attachments: leave.attachments
         });
 
         this.loading = false;
       },
       error: (error) => {
         console.error('Erreur lors du chargement des données de congé', error);
-        this.error = 'Impossible de charger les données de la demande de congé.';
+        this.error =
+          'Impossible de charger les données de la demande de congé.';
         this.loading = false;
-      }
+      },
     });
   }
 
   updateEmployeeBalances(employeeId: number): void {
     const currentYear = new Date().getFullYear();
 
-    this.soldesService.getEmployeeLeaveBalancesByYear({
-      employeeId: employeeId,
-      year: currentYear
-    }).subscribe({
-      next: (balances) => {
-        this.selectedEmployeeBalances = balances;
-      },
-      error: (error) => {
-        console.error('Erreur lors du chargement des soldes de congés', error);
-        this.selectedEmployeeBalances = [];
-      }
-    });
+    this.soldesService
+      .getEmployeeLeaveBalancesByYear({
+        employeeId: employeeId,
+        year: currentYear,
+      })
+      .subscribe({
+        next: (balances) => {
+          this.selectedEmployeeBalances = balances;
+        },
+        error: (error) => {
+          console.error(
+            'Erreur lors du chargement des soldes de congés',
+            error
+          );
+          this.selectedEmployeeBalances = [];
+        },
+      });
   }
 
   calculateDuration(): void {
@@ -200,19 +240,23 @@ export class LeaveFormComponent implements OnInit {
 
       // Vérifier si les dates ne se chevauchent pas avec d'autres congés
       if (this.employeeId) {
-        this.congesService.checkOverlappingLeave({
-          employeeId: this.employeeId,
-          startDate: startDate,
-          endDate: endDate,
-          excludeLeaveId: this.leaveId
-        }).subscribe({
-          next: (hasOverlap) => {
-            if (hasOverlap) {
-              this.leaveForm.get('startDate')?.setErrors({ overlapping: true });
-              this.leaveForm.get('endDate')?.setErrors({ overlapping: true });
-            }
-          }
-        });
+        this.congesService
+          .checkOverlappingLeave({
+            employeeId: this.employeeId,
+            startDate: startDate,
+            endDate: endDate,
+            excludeLeaveId: this.leaveId,
+          })
+          .subscribe({
+            next: (hasOverlap) => {
+              if (hasOverlap) {
+                this.leaveForm
+                  .get('startDate')
+                  ?.setErrors({ overlapping: true });
+                this.leaveForm.get('endDate')?.setErrors({ overlapping: true });
+              }
+            },
+          });
       }
 
       // Calculer le nombre de jours ouvrés
@@ -221,7 +265,8 @@ export class LeaveFormComponent implements OnInit {
 
       while (currentDate <= end) {
         const dayOfWeek = currentDate.getDay();
-        if (dayOfWeek !== 0 && dayOfWeek !== 6) { // Pas de weekend
+        if (dayOfWeek !== 0 && dayOfWeek !== 6) {
+          // Pas de weekend
           days++;
         }
         currentDate.setDate(currentDate.getDate() + 1);
@@ -234,80 +279,73 @@ export class LeaveFormComponent implements OnInit {
     }
   }
 
-  onSubmit(): void {
-    if (this.leaveForm.invalid) {
-      // Marquer tous les champs comme touchés pour afficher les validations
-      Object.keys(this.leaveForm.controls).forEach(key => {
-        this.leaveForm.get(key)?.markAsTouched();
-      });
-      return;
-    }
-
-    this.submitting = true;
-    this.error = null;
-    this.successMessage = null;
-
-    const formValue = this.leaveForm.value;
-
-    if (this.isEditMode && this.leaveId) {
-      // Mise à jour d'une demande existante
-      this.congesService.updateLeave({
-        id: this.leaveId,
-        body: {
-          startDate: formValue.startDate,
-          endDate: formValue.endDate,
-          halfDay: formValue.halfDay,
-          leaveType: formValue.leaveType,
-          reason: formValue.reason,
-          attachments: formValue.attachments
-        }
-      }).subscribe({
-        next: () => {
-          this.successMessage = 'Demande de congé mise à jour avec succès.';
-          this.submitting = false;
-          // Rediriger après un court délai
-          setTimeout(() => {
-            this.router.navigate(['/leaves']);
-          }, 1500);
-        },
-        error: (error) => {
-          console.error('Erreur lors de la mise à jour de la demande de congé', error);
-          this.error = 'Impossible de mettre à jour la demande de congé.';
-          this.submitting = false;
-        }
-      });
-    } else {
-      // Création d'une nouvelle demande
-      const leaveData: LeaveCreateDto = {
-        employeeId: formValue.employeeId,
-        startDate: formValue.startDate,
-        endDate: formValue.endDate,
-        halfDay: formValue.halfDay,
-        leaveType: formValue.leaveType,
-        reason: formValue.reason,
-        attachments: formValue.attachments
-      };
-
-      this.congesService.createLeave({ body: leaveData }).subscribe({
-        next: () => {
-          this.successMessage = 'Demande de congé créée avec succès.';
-          this.submitting = false;
-          // Rediriger après un court délai
-          setTimeout(() => {
-            this.router.navigate(['/leaves']);
-          }, 1500);
-        },
-        error: (error) => {
-          console.error('Erreur lors de la création de la demande de congé', error);
-          this.error = 'Impossible de créer la demande de congé.';
-          this.submitting = false;
-        }
-      });
+  onFileChange(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    if (input.files && input.files.length) {
+      this.selectedFiles = Array.from(input.files);
     }
   }
 
+  removeFile(index: number): void {
+    this.selectedFiles.splice(index, 1);
+  }
+onSubmit(): void {
+  if (this.leaveForm.invalid) {
+    Object.keys(this.leaveForm.controls).forEach((key) => {
+      this.leaveForm.get(key)?.markAsTouched();
+    });
+    return;
+  }
+
+  this.submitting = true;
+  this.error = null;
+  this.successMessage = null;
+
+  const formValue = this.leaveForm.value;
+  const formData = new FormData();
+
+  // Créer l'objet leaveData au format attendu par le backend
+  const leaveData = {
+    employeeId: Number(formValue.employeeId),
+    startDate: formValue.startDate,
+    endDate: formValue.endDate,
+    leaveType: formValue.leaveType,
+    reason: formValue.reason,
+    halfDay: formValue.halfDay || false,
+    documents: [] // Initialiser avec un tableau vide
+  };
+
+  // Ajouter les données du formulaire
+  formData.append('leaveData', new Blob([JSON.stringify(leaveData)], {
+    type: 'application/json'
+  }));
+
+  // Ajouter les fichiers
+  this.selectedFiles.forEach((file, index) => {
+    formData.append('files', file, file.name);
+  });
+
+  // Appel HTTP personnalisé pour créer le congé avec documents
+  this.http.post<LeaveDto>(`${this.apiConfig.rootUrl}/leaves/with-documents`, formData).subscribe({
+    next: (response) => {
+      this.successMessage = 'Demande de congé créée avec succès.';
+      this.submitting = false;
+      setTimeout(() => {
+        this.router.navigate(['/admin/leaves']);
+      }, 1500);
+    },
+    error: (error) => {
+      console.error('Erreur lors de la création de la demande de congé', error);
+      this.error = 'Impossible de créer la demande de congé.';
+      this.submitting = false;
+    }
+  });
+}
+
   getLeaveBalance(leaveType: string): number {
-    const balance = this.selectedEmployeeBalances.find(b => b.leaveType === leaveType);
+    const balance = this.selectedEmployeeBalances.find(
+      (b) => b.leaveType === leaveType
+    );
     return balance ? balance.currentBalance || 0 : 0;
   }
 
@@ -315,5 +353,20 @@ export class LeaveFormComponent implements OnInit {
     if (!dateString) return '';
     const date = new Date(dateString);
     return date.toISOString().split('T')[0];
+  }
+
+  getDocumentTypeName(type: string): string {
+    const typeMap: { [key: string]: string } = {
+      CV: 'CV',
+      IDENTITY: "Pièce d'identité",
+      DIPLOMA: 'Diplôme',
+      LEAVE_DOCUMENT: 'Document de congé',
+      CONTRACT: 'Contrat',
+      PAYSLIP: 'Bulletin de paie',
+      CERTIFICATE: 'Certificat',
+      ADMINISTRATIVE: 'Document administratif',
+      OTHER: 'Autre',
+    };
+    return typeMap[type] || type;
   }
 }

@@ -11,4 +11,6 @@ export interface UserDto {
   lastLogin?: string;
   roles?: Array<string>;
   username?: string;
+
+   employeeId?: number;  // Ajoutez ce champ
 }

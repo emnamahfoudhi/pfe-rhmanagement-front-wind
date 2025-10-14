@@ -4,5 +4,14 @@
 
 export interface DocumentUpdateDto {
   name?: string;
-  type?: 'CV' | 'IDENTITY' | 'DIPLOMA' | 'CONTRACT' | 'PAYSLIP' | 'CERTIFICATE' | 'ADMINISTRATIVE' | 'OTHER';
+  type?:
+    | 'CV'
+    | 'IDENTITY'
+    | 'DIPLOMA'
+    | 'LEAVE_DOCUMENT'
+    | 'CONTRACT'
+    | 'PAYSLIP'
+    | 'CERTIFICATE'
+    | 'ADMINISTRATIVE'
+    | 'OTHER';
 }

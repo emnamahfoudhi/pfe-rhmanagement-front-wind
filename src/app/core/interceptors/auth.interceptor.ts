@@ -1,9 +1,12 @@
-import { HttpInterceptorFn } from '@angular/common/http';
+import { HttpInterceptorFn, HttpErrorResponse } from '@angular/common/http';
 import { inject } from '@angular/core';
-import {TokenService} from '../../services/token.service';
+import { Router } from '@angular/router';
+import { catchError, throwError } from 'rxjs';
 
+import { TokenService } from './../../services/token.service';
 export const jwtInterceptor: HttpInterceptorFn = (req, next) => {
   const tokenService = inject(TokenService);
+  const router = inject(Router);
   const token = tokenService.getToken();
 
   if (token) {
@@ -14,5 +17,16 @@ export const jwtInterceptor: HttpInterceptorFn = (req, next) => {
     });
   }
 
-  return next(req);
+  return next(req).pipe(
+    catchError((error: HttpErrorResponse) => {
+      // Ne rediriger que pour les erreurs d'authentification non gérées
+      if (error.status === 401 && !error.url?.includes('/login')) {
+        tokenService.clearStorage();
+        router.navigate(['/login'], {
+          queryParams: { returnUrl: router.url }
+        });
+      }
+      return throwError(() => error);
+    })
+  );
 };

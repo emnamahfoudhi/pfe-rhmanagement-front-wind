@@ -1,23 +1,43 @@
+// app.routes.ts
 import { Routes } from '@angular/router';
 import { authGuard, loginGuard } from './core/guards/auth.guard';
-import {REPORTS_ROUTES} from './features/reports/reports.routes';
+import { adminGuard } from './core/guards/admin.guard';
+import { employeeGuard } from './core/guards/employee.guard';
+import { HomeComponent } from './features/public/home/home.component';
+import { PropertiesComponent } from './features/public/properties/properties.component';
+import { PropertyDetailsComponent } from './features/public/property-details/property-details.component';
+import { ContactComponent } from './features/public/contact/contact.component';
+
 
 export const routes: Routes = [
-  {
+  // Routes publiques
+ {
     path: '',
-    redirectTo: 'login',
-    pathMatch: 'full'
+    loadChildren: () => import('./features/public/public.routes').then(m => m.PUBLIC_ROUTES)
   },
+
+
   {
     path: 'login',
     loadComponent: () => import('./features/auth/login/login.component').then(m => m.LoginComponent),
     canActivate: [loginGuard]
   },
   {
-    path: '',
+    path: 'unauthorized',
+    loadComponent: () => import('./features/unauthorized/unauthorized.component').then(m => m.UnauthorizedComponent)
+  },
+  // Routes pour les administrateurs
+  {
+    path: 'admin',
     loadComponent: () => import('./core/layout/main-layout/main-layout.component').then(m => m.MainLayoutComponent),
-    canActivate: [authGuard],
+    canActivate: [authGuard, adminGuard],
     children: [
+      {
+      path: '',
+      redirectTo: 'dashboard', // Cette redirection fonctionne car elle est relative au parent 'admin'
+      pathMatch: 'full'
+    },
+
       {
         path: 'dashboard',
         loadComponent: () => import('./features/dashboard/dashboard.component').then(m => m.DashboardComponent)
@@ -39,6 +59,10 @@ export const routes: Routes = [
         loadChildren: () => import('./features/leaves/leaves.routes').then(r => r.LEAVES_ROUTES)
       },
       {
+      path: 'notifications',
+      loadComponent: () => import('./features/notification-list/notification-list.component').then(m => m.NotificationListComponent)
+    },
+      {
         path: 'contracts',
         loadChildren: () => import('./features/contracts/contracts.routes').then(r => r.CONTRACT_ROUTES)
       },
@@ -48,8 +72,46 @@ export const routes: Routes = [
       }
     ]
   },
+  // Routes pour les employés
+  {
+    path: 'employee',
+    loadComponent: () => import('./core/layout/employee-layout/employee-layout.component').then(m => m.EmployeeLayoutComponent),
+    canActivate: [authGuard, employeeGuard],
+    children: [
+      {
+        path: '',
+        redirectTo: 'dashboard',
+        pathMatch: 'full'
+      },
+      {
+        path: 'dashboard',
+        loadComponent: () => import('./features/employee/dashboard/employee-dashboard/employee-dashboard.component').then(m => m.EmployeeDashboardComponent)
+      },
+      {
+        path: 'leaves',
+        loadChildren: () => import('./features/employee/leaves/employee-leaves.routes').then(r => r.EMPLOYEE_LEAVES_ROUTES)},
+      {
+        path: 'profile',
+        loadComponent: () => import('./features/employee/profile/employee-profile/employee-profile.component').then(m => m.EmployeeProfileComponent)
+      },
+      {
+        path: 'contract',
+        loadComponent: () => import('./features/employee/contract/employee-contract/employee-contract.component').then(m => m.EmployeeContractComponent)
+      },
+      {
+        path: 'documents',
+        loadComponent: () => import('./features/employee/documents/employee-documents/employee-documents.component').then(m => m.EmployeeDocumentsComponent)
+      },
+    // AJOUTER CETTE ROUTE
+    {
+      path: 'notifications',
+      loadComponent: () => import('./features/employee/employee-notification-list/employee-notification-list.component').then(m => m.EmployeeNotificationListComponent)
+    }
+    ]
+  },
+  // Route par défaut - rediriger vers login
   {
     path: '**',
-    redirectTo: 'dashboard'
+    redirectTo: 'home'
   }
 ];

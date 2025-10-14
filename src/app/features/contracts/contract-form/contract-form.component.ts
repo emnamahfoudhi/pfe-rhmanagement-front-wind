@@ -131,7 +131,7 @@ export class ContractFormComponent implements OnInit {
           this.successMessage = 'Contrat mis à jour avec succès';
           this.submitting = false;
           setTimeout(() => {
-            this.router.navigate(['/contracts']);
+            this.router.navigate(['/admin/contracts']);
           }, 1500);
         },
         error: (err) => {
@@ -157,7 +157,7 @@ export class ContractFormComponent implements OnInit {
           this.successMessage = 'Contrat créé avec succès';
           this.submitting = false;
           setTimeout(() => {
-            this.router.navigate(['/contracts']);
+            this.router.navigate(['/admin/contracts']);
           }, 1500);
         },
         error: (err) => {

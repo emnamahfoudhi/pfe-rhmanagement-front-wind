@@ -5,7 +5,7 @@
       <p class="mt-2 text-sm text-gray-700">Liste complète des départements de l'entreprise</p>
     </div>
     <div class="mt-4 sm:mt-0 sm:ml-16 sm:flex-none">
-      <a routerLink="/departments/create" class="inline-flex items-center justify-center rounded-md border border-transparent bg-blue-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 sm:w-auto">
+      <a routerLink="/admin/departments/create" class="inline-flex items-center justify-center rounded-md border border-transparent bg-blue-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 sm:w-auto">
         Ajouter un département
       </a>
     </div>
@@ -104,14 +104,14 @@
                   <img class="h-8 w-8 rounded-full mr-2"
                        src="https://ui-avatars.com/api/?name={{department.manager.firstName}}+{{department.manager.lastName}}&background=0D8ABC&color=fff"
                        alt="Manager">
-                  <a [routerLink]="['/employees/view', department.manager.id]" class="text-blue-600 hover:text-blue-800">
+                  <a [routerLink]="['/admin/employees/view', department.manager.id]" class="text-blue-600 hover:text-blue-800">
                     {{department.manager.firstName}} {{department.manager.lastName}}
                   </a>
                 </div>
                 <span *ngIf="!department.manager">-</span>
               </td>
               <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
-                <a *ngIf="department.parentDepartement" [routerLink]="['/departments/view', department.parentDepartement.id]" class="text-blue-600 hover:text-blue-800">
+                <a *ngIf="department.parentDepartement" [routerLink]="['/admin/departments/view', department.parentDepartement.id]" class="text-blue-600 hover:text-blue-800">
                   {{ department.parentDepartement.name }}
                 </a>
                 <span *ngIf="!department.parentDepartement">-</span>
@@ -123,8 +123,8 @@
                 </span>
               </td>
               <td class="relative whitespace-nowrap py-4 pl-3 pr-4 text-right text-sm font-medium sm:pr-6">
-                <a [routerLink]="['/departments/view', department.id]" class="text-blue-600 hover:text-blue-900 mr-4">Voir</a>
-                <a [routerLink]="['/departments/edit', department.id]" class="text-blue-600 hover:text-blue-900 mr-4">Modifier</a>
+                <a [routerLink]="['/admin/departments/view', department.id]" class="text-blue-600 hover:text-blue-900 mr-4">Voir</a>
+                <a [routerLink]="['/admin/departments/edit', department.id]" class="text-blue-600 hover:text-blue-900 mr-4">Modifier</a>
                 <button (click)="toggleDepartmentStatus(department)" class="text-blue-600 hover:text-blue-900 mr-4">
                   {{ department.active ? 'Désactiver' : 'Activer' }}
                 </button>

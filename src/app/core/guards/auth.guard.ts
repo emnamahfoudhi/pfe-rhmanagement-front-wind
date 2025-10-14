@@ -1,6 +1,7 @@
 import { inject } from '@angular/core';
 import { Router, CanActivateFn } from '@angular/router';
 import {TokenService} from '../../services/token.service';
+import { AuthService } from '../../services/auth-wrapper-service';
 
 export const authGuard: CanActivateFn = (route, state) => {
   const tokenService = inject(TokenService);
@@ -18,10 +19,11 @@ export const authGuard: CanActivateFn = (route, state) => {
 export const loginGuard: CanActivateFn = (route, state) => {
   const tokenService = inject(TokenService);
   const router = inject(Router);
+   const authService = inject(AuthService);
 
   if (tokenService.isAuthenticated()) {
     // Si l'utilisateur est déjà connecté, redirigez-le vers le tableau de bord
-    router.navigate(['/dashboard']);
+     authService.redirectBasedOnRole();
     return false;
   }
 

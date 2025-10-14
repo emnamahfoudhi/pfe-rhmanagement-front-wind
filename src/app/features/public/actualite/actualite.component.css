@@ -1,0 +1,37 @@
+.actualites-image {
+  margin-bottom: 50px; /* espace sous l'image */
+  text-align: center;  /* optionnel si vous gardez display:block */
+}
+
+.actualites-image img {
+  width: 20%;          /* image plus petite */
+  height: auto;
+  display: block;      /* requis pour que les marges auto fonctionnent */
+  margin-left: auto;   /* centre horizontalement */
+  margin-right: auto;  /* centre horizontalement */
+}
+.actualite2-image {
+  margin-bottom: 50px; /* espace sous l'image */
+  text-align: center;  /* optionnel si vous gardez display:block */
+}
+
+.actualite2-image img {
+  width: 65%;          /* image plus petite */
+  height: auto;
+  display: block;      /* requis pour que les marges auto fonctionnent */
+  margin-left: auto;   /* centre horizontalement */
+  margin-right: auto;  /* centre horizontalement */
+}
+.actualite3-image {
+  margin-bottom: 50px; /* espace sous l'image */
+  text-align: center;  /* optionnel si vous gardez display:block */
+}
+
+.actualite3-image img {
+  width: 65%;          /* image plus petite */
+  height: auto;
+  display: block;      /* requis pour que les marges auto fonctionnent */
+  margin-left: auto;   /* centre horizontalement */
+  margin-right: auto;  /* centre horizontalement */
+}
+

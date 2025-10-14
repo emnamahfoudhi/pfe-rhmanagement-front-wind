@@ -160,7 +160,7 @@ export class DepartmentFormComponent implements OnInit {
 
         // Navigate back to list after short delay
         setTimeout(() => {
-          this.router.navigate(['/departments/list']);
+          this.router.navigate(['/admin/departments/list']);
         }, 1500);
       }
     });

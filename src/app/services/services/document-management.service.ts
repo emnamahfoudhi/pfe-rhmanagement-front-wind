@@ -40,6 +40,8 @@ import { uploadContractDocument } from '../fn/document-management/upload-contrac
 import { UploadContractDocument$Params } from '../fn/document-management/upload-contract-document';
 import { uploadEmployeeDocument } from '../fn/document-management/upload-employee-document';
 import { UploadEmployeeDocument$Params } from '../fn/document-management/upload-employee-document';
+import { getLeaveDocuments, GetLeaveDocuments$Params } from '../fn/document-management/get-leave-documents';
+import { uploadLeaveDocument, UploadLeaveDocument$Params } from '../fn/document-management/upload-leave-document';
 
 
 /**
@@ -487,5 +489,73 @@ export class DocumentManagementService extends BaseService {
       map((r: StrictHttpResponse<Blob>): Blob => r.body)
     );
   }
+
+
+    /** Path part for operation `getLeaveDocuments()` */
+  static readonly GetLeaveDocumentsPath = '/documents/leaves/{leaveId}';
+
+  /**
+   * Récupérer les documents d'un congé.
+   *
+   * Retourne tous les documents associés à un congé
+   *
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `getLeaveDocuments()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  getLeaveDocuments$Response(params: GetLeaveDocuments$Params, context?: HttpContext): Observable<StrictHttpResponse<Array<DocumentShortDto>>> {
+    return getLeaveDocuments(this.http, this.rootUrl, params, context);
+  }
+
+  /**
+   * Récupérer les documents d'un congé.
+   *
+   * Retourne tous les documents associés à un congé
+   *
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `getLeaveDocuments$Response()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  getLeaveDocuments(params: GetLeaveDocuments$Params, context?: HttpContext): Observable<Array<DocumentShortDto>> {
+    return this.getLeaveDocuments$Response(params, context).pipe(
+      map((r: StrictHttpResponse<Array<DocumentShortDto>>): Array<DocumentShortDto> => r.body)
+    );
+  }
+
+  /** Path part for operation `uploadLeaveDocument()` */
+  static readonly UploadLeaveDocumentPath = '/documents/leaves/{leaveId}';
+
+  /**
+   * Uploader un document pour un congé.
+   *
+   * Télécharge un nouveau document et l'associe à un congé
+   *
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `uploadLeaveDocument()` instead.
+   *
+   * This method sends `application/json` and handles request body of type `application/json`.
+   */
+  uploadLeaveDocument$Response(params: UploadLeaveDocument$Params, context?: HttpContext): Observable<StrictHttpResponse<DocumentDto>> {
+    return uploadLeaveDocument(this.http, this.rootUrl, params, context);
+  }
+
+  /**
+   * Uploader un document pour un congé.
+   *
+   * Télécharge un nouveau document et l'associe à un congé
+   *
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `uploadLeaveDocument$Response()` instead.
+   *
+   * This method sends `application/json` and handles request body of type `application/json`.
+   */
+  uploadLeaveDocument(params: UploadLeaveDocument$Params, context?: HttpContext): Observable<DocumentDto> {
+    return this.uploadLeaveDocument$Response(params, context).pipe(
+      map((r: StrictHttpResponse<DocumentDto>): DocumentDto => r.body)
+    );
+  }
+
 
 }

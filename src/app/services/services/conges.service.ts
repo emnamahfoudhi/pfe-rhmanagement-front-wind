@@ -40,7 +40,8 @@ import { updateLeave } from '../fn/conges/update-leave';
 import { UpdateLeave$Params } from '../fn/conges/update-leave';
 import { updateLeaveStatus } from '../fn/conges/update-leave-status';
 import { UpdateLeaveStatus$Params } from '../fn/conges/update-leave-status';
-
+import { GetEmployeeLeavesInPeriod$Params } from '../fn/conges/get-employee-leaves-in-period';
+import { getEmployeeLeavesInPeriod } from '../fn/conges/get-employee-leaves-in-period';
 
 /**
  * API pour la gestion des demandes de congés
@@ -479,5 +480,38 @@ export class CongesService extends BaseService {
       map((r: StrictHttpResponse<Array<LeaveDto>>): Array<LeaveDto> => r.body)
     );
   }
+  /** Path part for operation `getEmployeeLeavesInPeriod()` */
+static readonly GetEmployeeLeavesInPeriodPath = '/leaves/employee/{employeeId}/period';
+
+/**
+ * Récupérer les congés d'un employé pour une période donnée.
+ *
+ * Retourne les congés d'un employé spécifique pour une période donnée
+ *
+ * This method provides access to the full `HttpResponse`, allowing access to response headers.
+ * To access only the response body, use `getEmployeeLeavesInPeriod()` instead.
+ *
+ * This method doesn't expect any request body.
+ */
+getEmployeeLeavesInPeriod$Response(params: GetEmployeeLeavesInPeriod$Params, context?: HttpContext): Observable<StrictHttpResponse<Array<LeaveDto>>> {
+  // CORRECTION : Utiliser la fonction importée, pas la méthode de la classe
+  return getEmployeeLeavesInPeriod(this.http, this.rootUrl, params, context);
+}
+
+/**
+ * Récupérer les congés d'un employé pour une période donnée.
+ *
+ * Retourne les congés d'un employé spécifique pour une période donnée
+ *
+ * This method provides access only to the response body.
+ * To access the full response (for headers, for example), `getEmployeeLeavesInPeriod$Response()` instead.
+ *
+ * This method doesn't expect any request body.
+ */
+getEmployeeLeavesInPeriod(params: GetEmployeeLeavesInPeriod$Params, context?: HttpContext): Observable<Array<LeaveDto>> {
+  return this.getEmployeeLeavesInPeriod$Response(params, context).pipe(
+    map((r: StrictHttpResponse<Array<LeaveDto>>): Array<LeaveDto> => r.body)
+  );
+}
 
 }

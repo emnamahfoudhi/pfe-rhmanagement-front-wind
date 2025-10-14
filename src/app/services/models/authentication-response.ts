@@ -8,3 +8,4 @@ export interface AuthenticationResponse {
   roles?: Array<number>;
   token?: string;
 }
+

@@ -5,7 +5,7 @@
       <p class="mt-2 text-sm text-gray-700">Liste complète des employés de l'entreprise</p>
     </div>
     <div class="mt-4 sm:mt-0 sm:ml-16 sm:flex-none">
-      <a routerLink="/employees/create" class="inline-flex items-center justify-center rounded-md border border-transparent bg-blue-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 sm:w-auto">
+      <a routerLink="/admin/employees/create" class="inline-flex items-center justify-center rounded-md border border-transparent bg-blue-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 sm:w-auto">
         Ajouter un employé
       </a>
     </div>
@@ -133,8 +133,8 @@
                   </span>
               </td>
               <td class="relative whitespace-nowrap py-4 pl-3 pr-4 text-right text-sm font-medium sm:pr-6">
-                <a [routerLink]="['/employees/view', employee.id]" class="text-blue-600 hover:text-blue-900 mr-4">Voir</a>
-                <a [routerLink]="['/employees/edit', employee.id]" class="text-blue-600 hover:text-blue-900">Modifier</a>
+                <a [routerLink]="['/admin/employees/view', employee.id]" class="text-blue-600 hover:text-blue-900 mr-4">Voir</a>
+                <a [routerLink]="['/admin/employees/edit', employee.id]" class="text-blue-600 hover:text-blue-900">Modifier</a>
               </td>
             </tr>
             </tbody>

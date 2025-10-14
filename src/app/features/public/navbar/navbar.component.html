@@ -1,0 +1,79 @@
+<div class="sub-header">
+  <div class="container">
+    <div class="row">
+      <div class="col-lg-8 col-md-8">
+        <ul class="info">
+          <li>
+            <i class="fa fa-envelope"></i>
+            <a href="mailto:contact@etap.com.tn">contact&#64;etap.com.tn</a>
+          </li>
+          <li>
+            <i class="fa fa-phone"></i>
+            <a href="tel:+21671285097">(+216) 71 28 50 97</a>
+          </li>
+          <li>
+            <i class="fa fa-map-marker-alt"></i>
+            54, Avenue Mohamed V – 1002 Tunis, Tunisie
+          </li>
+        </ul>
+      </div>
+      <div class="col-lg-4 col-md-4">
+        <ul class="social-links">
+          <li>
+            <a href="https://www.linkedin.com/company/entreprise-tunisienne-d%E2%80%99activit%C3%A9s-p%C3%A9troli%C3%A8res-etap/?originalSubdomain=tn"><i class="fab fa-linkedin"></i></a>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<header class="header-area header-sticky">
+  <div class="container">
+    <div class="row">
+      <div class="col-12">
+        <nav class="main-nav">
+          <a routerLink="/home" class="logo">
+            <img
+              src="assets/template/assets/images/logoetap blanc.png"
+              alt=""
+            />
+          </a>
+          <ul class="nav">
+            <li><a routerLink="/home" routerLinkActive="active">Accueil</a></li>
+            <li>
+              <a routerLink="/properties" routerLinkActive="active">À propos</a>
+            </li>
+            <li>
+              <a routerLink="/property-details" routerLinkActive="active"
+                >Projets</a
+              >
+            </li>
+             <li>
+              <a routerLink="/actualite" routerLinkActive="active"
+                >Actualités</a>
+            </li>
+            <li>
+              <a routerLink="/contact" routerLinkActive="active">Contactez-Nous</a>
+            </li>
+            <!-- Bouton Login -->
+            <li class="login-item">
+              <a routerLink="/login" routerLinkActive="active">
+                <i class="fa fa-sign-in-alt"></i> Mon Espace
+              </a>
+            </li>
+
+            <li>
+              <a routerLink="/property-details"
+                ><i class="fa fa-calendar"></i> Schedule a visit</a
+              >
+            </li>
+          </ul>
+          <a class="menu-trigger" (click)="toggleMenu()">
+            <span>Menu</span>
+          </a>
+        </nav>
+      </div>
+    </div>
+  </div>
+</header>

@@ -21,6 +21,7 @@ import { Logout$Params } from '../fn/authentication/logout';
 import { UserDto } from '../models/user-dto';
 
 
+
 /**
  * API de gestion de l'authentification
  */

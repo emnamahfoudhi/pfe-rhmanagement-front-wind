@@ -142,32 +142,33 @@
       </div>
     </div>
 
-    <!-- Monthly turnover chart -->
-    <div class="bg-white shadow overflow-hidden sm:rounded-lg mb-8">
-      <div class="px-4 py-5 sm:px-6 border-b border-gray-200">
-        <h3 class="text-lg leading-6 font-medium text-gray-900">
-          Évolution mensuelle du turnover
-        </h3>
-        <p class="mt-1 max-w-2xl text-sm text-gray-500">
-          Taux de turnover par mois pour l'année {{ report.year }}
-        </p>
-      </div>
-      <div class="px-4 py-5 sm:p-6">
-        <!-- Barchart -->
-        <div class="h-80 flex items-end justify-between space-x-2">
-          <ng-container *ngFor="let month of report.monthlyTurnover">
-            <div class="flex flex-col items-center">
-              <div class="relative w-8">
-                <div class="absolute bottom-0 w-full bg-blue-500 rounded-t"
-                     [style.height]="getBarHeight(month.turnoverRate || 0)"></div>
-              </div>
-              <div class="mt-2 text-xs text-gray-500">{{ getMonthName(month.month || 0) }}</div>
-              <div class="text-xs font-medium text-gray-700">{{ month.turnoverRate | percent:'1.0-1' }}</div>
-            </div>
-          </ng-container>
+   <!-- Monthly turnover chart -->
+<div class="bg-white shadow overflow-hidden sm:rounded-lg mb-8">
+  <div class="px-4 py-5 sm:px-6 border-b border-gray-200">
+    <h3 class="text-lg leading-6 font-medium text-gray-900">
+      Évolution mensuelle du turnover
+    </h3>
+    <p class="mt-1 max-w-2xl text-sm text-gray-500">
+      Taux de turnover par mois pour l'année {{ report.year }}
+    </p>
+  </div>
+  <div class="px-4 py-5 sm:p-6">
+    <!-- Barchart -->
+    <div class="h-80 flex items-end justify-between space-x-2">
+      <ng-container *ngFor="let month of report.monthlyTurnover">
+        <div class="flex flex-col items-center">
+          <!-- AJOUT DE h-full ICI -->
+          <div class="relative w-8" style="height: 300px;">
+  <div class="absolute bottom-0 w-full bg-blue-500 rounded-t"
+       [style.height]="getBarHeight(month.turnoverRate || 0)"></div>
+</div>
+          <div class="mt-2 text-xs text-gray-500">{{ getMonthName(month.month || 0) }}</div>
+          <div class="text-xs font-medium text-gray-700">{{ month.turnoverRate | percent:'1.0-1' }}</div>
         </div>
-      </div>
+      </ng-container>
     </div>
+  </div>
+</div>
 
     <!-- Department turnover -->
     <div class="bg-white shadow overflow-hidden sm:rounded-lg">

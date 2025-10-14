@@ -11,31 +11,43 @@ import { RequestBuilder } from '../../request-builder';
 import { DocumentDto } from '../../models/document-dto';
 
 export interface UploadEmployeeDocument$Params {
-
-/**
- * ID de l'employé
- */
+  /**
+   * ID de l'employé
+   */
   employeeId: number;
 
-/**
- * Type de document
- */
-  type: 'CV' | 'IDENTITY' | 'DIPLOMA' | 'CONTRACT' | 'PAYSLIP' | 'CERTIFICATE' | 'ADMINISTRATIVE' | 'OTHER';
+  /**
+   * Type de document
+   */
+  type:
+    | 'CV'
+    | 'IDENTITY'
+    | 'DIPLOMA'
+    | 'LEAVE_DOCUMENT'
+    | 'CONTRACT'
+    | 'PAYSLIP'
+    | 'CERTIFICATE'
+    | 'ADMINISTRATIVE'
+    | 'OTHER';
 
-/**
- * Nom du document (optionnel)
- */
+  /**
+   * Nom du document (optionnel)
+   */
   name?: string;
-      body?: {
-
-/**
- * Fichier à uploader
- */
-'file': Blob;
+  body?: {
+    /**
+     * Fichier à uploader
+     */
+    file: Blob;
+  };
 }
-}
 
-export function uploadEmployeeDocument(http: HttpClient, rootUrl: string, params: UploadEmployeeDocument$Params, context?: HttpContext): Observable<StrictHttpResponse<DocumentDto>> {
+export function uploadEmployeeDocument(
+  http: HttpClient,
+  rootUrl: string,
+  params: UploadEmployeeDocument$Params,
+  context?: HttpContext
+): Observable<StrictHttpResponse<DocumentDto>> {
   const rb = new RequestBuilder(rootUrl, uploadEmployeeDocument.PATH, 'post');
   if (params) {
     rb.path('employeeId', params.employeeId, {});
@@ -44,14 +56,16 @@ export function uploadEmployeeDocument(http: HttpClient, rootUrl: string, params
     rb.body(params.body, 'application/json');
   }
 
-  return http.request(
-    rb.build({ responseType: 'json', accept: 'application/json', context })
-  ).pipe(
-    filter((r: any): r is HttpResponse<any> => r instanceof HttpResponse),
-    map((r: HttpResponse<any>) => {
-      return r as StrictHttpResponse<DocumentDto>;
-    })
-  );
+  return http
+    .request(
+      rb.build({ responseType: 'json', accept: 'application/json', context })
+    )
+    .pipe(
+      filter((r: any): r is HttpResponse<any> => r instanceof HttpResponse),
+      map((r: HttpResponse<any>) => {
+        return r as StrictHttpResponse<DocumentDto>;
+      })
+    );
 }
 
 uploadEmployeeDocument.PATH = '/documents/employees/{employeeId}';

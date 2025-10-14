@@ -1,0 +1,16 @@
+/* footer.component.css */
+footer {
+  width: 100%;
+  background-color: #15275a; /* bg-blue-900 */
+  color: white;
+  margin-top: auto; /* Pousse le footer en bas si nécessaire */
+}
+
+/* Assurer que le conteneur prend toute la largeur et centre le contenu */
+.max-w-7xl {
+  max-width: 80rem; /* équivalent à 1280px */
+}
+
+.text-center {
+  text-align: center;
+}

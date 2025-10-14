@@ -37,7 +37,7 @@ export class EmployeeDetailComponent implements OnInit {
     this.route.paramMap.subscribe(params => {
       const id = params.get('id');
       if (!id) {
-        this.router.navigate(['/employees']);
+        this.router.navigate(['/admin/employees']);
         return;
       }
 

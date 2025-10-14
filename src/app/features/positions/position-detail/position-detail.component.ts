@@ -34,7 +34,7 @@ export class PositionDetailComponent implements OnInit {
     this.route.paramMap.subscribe(params => {
       const id = params.get('id');
       if (!id) {
-        this.router.navigate(['/positions/list']);
+        this.router.navigate(['/admin/positions/list']);
         return;
       }
 
@@ -113,7 +113,7 @@ export class PositionDetailComponent implements OnInit {
         id: this.position.id
       }).subscribe({
         next: () => {
-          this.router.navigate(['/positions/list']);
+          this.router.navigate(['/admin/positions/list']);
         },
         error: (error) => {
           console.error('Erreur lors de la suppression', error);

@@ -213,6 +213,7 @@
     <p class="mt-1 text-sm text-gray-500">Aucune donnée de coûts salariaux n'est disponible pour l'année sélectionnée.</p>
   </div>
 </div>
+<!-- Évolution mensuelle des coûts salariaux -->
 <div class="bg-white shadow overflow-hidden sm:rounded-lg mb-8">
   <div class="px-4 py-5 sm:px-6 border-b border-gray-200">
     <h3 class="text-lg leading-6 font-medium text-gray-900">
@@ -223,18 +224,34 @@
     </p>
   </div>
   <div class="px-4 py-5 sm:p-6">
-    <!-- Barchart -->
-    <div class="h-80 flex items-end justify-between space-x-2">
+    <!-- Barchart corrigé -->
+    <div class="h-80 flex items-end justify-between space-x-1">
       <ng-container *ngFor="let month of report?.monthlyCosts">
-        <div class="flex flex-col items-center">
-          <div class="relative w-8">
-            <div class="absolute bottom-0 w-full bg-green-500 rounded-t"
-                 [style.height]="getBarHeight(month.totalCost || 0)"></div>
+        <div class="flex flex-col items-center flex-1">
+          <!-- Conteneur de barre avec hauteur fixe -->
+          <div class="relative h-64 w-full flex items-end"> <!-- Hauteur fixe de 16rem -->
+            <div
+              class="w-full bg-gradient-to-t from-blue-500 to-blue-600 rounded-t hover:from-blue-600 hover:to-blue-700 transition-all duration-300"
+              [style.height]="getBarHeight(month.totalCost || 0)"
+              [title]="formatMontant(month.totalCost || 0)"
+            >
+            </div>
           </div>
-          <div class="mt-2 text-xs text-gray-500">{{ getMonthName(month.month || 0) }}</div>
-          <div class="text-xs font-medium text-gray-700">{{ formatMontant(month.totalCost || 0) }}</div>
+          <!-- Labels -->
+          <div class="mt-2 text-xs text-gray-500 text-center font-medium">
+            {{ getMonthName(month.month || 0) }}
+          </div>
+          <div class="text-xs font-medium text-gray-700 mt-1">
+            {{ formatMontant(month.totalCost || 0) }}
+          </div>
         </div>
       </ng-container>
+    </div>
+
+    <!-- Légende et axe Y optionnel -->
+    <div class="mt-4 flex justify-between items-center text-xs text-gray-500">
+      <span>Mois</span>
+      <span>Coûts salariaux (€)</span>
     </div>
   </div>
 </div>

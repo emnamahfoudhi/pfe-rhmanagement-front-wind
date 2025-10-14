@@ -39,7 +39,8 @@ export class EmployeeDocumentsComponent implements OnInit {
     this.loading = true;
     this.error = null;
 
-    this.documentService.getEmployeeDocuments({ employeeId: this.employeeId })
+    this.documentService
+      .getEmployeeDocuments({ employeeId: this.employeeId })
       .subscribe({
         next: (documents) => {
           this.documents = documents;
@@ -47,9 +48,9 @@ export class EmployeeDocumentsComponent implements OnInit {
         },
         error: (err) => {
           console.error('Erreur lors du chargement des documents', err);
-          this.error = 'Impossible de charger les documents de l\'employé';
+          this.error = "Impossible de charger les documents de l'employé";
           this.loading = false;
-        }
+        },
       });
   }
 
@@ -72,80 +73,86 @@ export class EmployeeDocumentsComponent implements OnInit {
 
     const fileReader = new FileReader();
     fileReader.onload = (e) => {
-      const blob = new Blob([fileReader.result as ArrayBuffer], { type: this.selectedFile!.type });
-
-      this.documentService.uploadEmployeeDocument({
-        employeeId: this.employeeId,
-        type: this.documentType as any,
-        name: this.documentName,
-        body: { file: blob }
-      }).subscribe({
-        next: () => {
-          this.uploading = false;
-          this.selectedFile = null;
-          this.documentName = '';
-          this.uploadPanelVisible = false;
-          this.loadDocuments();
-        },
-        error: (err) => {
-          console.error('Erreur lors de l\'upload du document', err);
-          this.error = 'Impossible de télécharger le document';
-          this.uploading = false;
-        }
+      const blob = new Blob([fileReader.result as ArrayBuffer], {
+        type: this.selectedFile!.type,
       });
+
+      this.documentService
+        .uploadEmployeeDocument({
+          employeeId: this.employeeId,
+          type: this.documentType as any,
+          name: this.documentName,
+          body: { file: blob },
+        })
+        .subscribe({
+          next: () => {
+            this.uploading = false;
+            this.selectedFile = null;
+            this.documentName = '';
+            this.uploadPanelVisible = false;
+            this.loadDocuments();
+          },
+          error: (err) => {
+            console.error("Erreur lors de l'upload du document", err);
+            this.error = 'Impossible de télécharger le document';
+            this.uploading = false;
+          },
+        });
     };
 
     fileReader.readAsArrayBuffer(this.selectedFile);
   }
 
   downloadDocument(documentId: number) {
-    this.documentService.getEmployeeDocumentContent({
-      employeeId: this.employeeId,
-      documentId: documentId
-    }).subscribe({
-      next: (blob) => {
-        const url = window.URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        const doc = this.documents.find(d => d.id === documentId);
-        a.href = url;
-        a.download = doc?.name || `document-${documentId}`;
-        document.body.appendChild(a);
-        a.click();
-        window.URL.revokeObjectURL(url);
-        a.remove();
-      },
-      error: (err) => {
-        console.error('Erreur lors du téléchargement du document', err);
-        this.error = 'Impossible de télécharger le document';
-      }
-    });
+    this.documentService
+      .getEmployeeDocumentContent({
+        employeeId: this.employeeId,
+        documentId: documentId,
+      })
+      .subscribe({
+        next: (blob) => {
+          const url = window.URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          const doc = this.documents.find((d) => d.id === documentId);
+          a.href = url;
+          a.download = doc?.name || `document-${documentId}`;
+          document.body.appendChild(a);
+          a.click();
+          window.URL.revokeObjectURL(url);
+          a.remove();
+        },
+        error: (err) => {
+          console.error('Erreur lors du téléchargement du document', err);
+          this.error = 'Impossible de télécharger le document';
+        },
+      });
   }
 
   deleteDocument(documentId: number) {
     if (confirm('Êtes-vous sûr de vouloir supprimer ce document ?')) {
-      this.documentService.deleteDocument({ id: documentId })
-        .subscribe({
-          next: () => {
-            this.loadDocuments();
-          },
-          error: (err) => {
-            console.error('Erreur lors de la suppression du document', err);
-            this.error = 'Impossible de supprimer le document';
-          }
-        });
+      this.documentService.deleteDocument({ id: documentId }).subscribe({
+        next: () => {
+          this.loadDocuments();
+        },
+        error: (err) => {
+          console.error('Erreur lors de la suppression du document', err);
+          this.error = 'Impossible de supprimer le document';
+        },
+      });
     }
   }
 
   getDocumentTypeName(type: string): string {
-    const typeMap: {[key: string]: string} = {
-      'CV': 'CV',
-      'IDENTITY': 'Pièce d\'identité',
-      'DIPLOMA': 'Diplôme',
-      'CONTRACT': 'Contrat',
-      'PAYSLIP': 'Bulletin de paie',
-      'CERTIFICATE': 'Certificat',
-      'ADMINISTRATIVE': 'Document administratif',
-      'OTHER': 'Autre'
+    const typeMap: { [key: string]: string } = {
+      CV: 'CV',
+      IDENTITY: "Pièce d'identité",
+      DIPLOMA: 'Diplôme',
+      LEAVE_DOCUMENT: 'Congé',
+      CONTRACT: 'Contrat',
+      PAYSLIP: 'Bulletin de paie',
+      CERTIFICATE: 'Certificat',
+      ADMINISTRATIVE: 'Document administratif',
+      OTHER: 'Autre',
     };
     return typeMap[type] || type;
   }

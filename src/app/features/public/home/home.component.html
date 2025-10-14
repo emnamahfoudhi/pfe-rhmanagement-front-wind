@@ -1,0 +1,449 @@
+<app-navbar></app-navbar>
+<div class="main-banner">
+  <div class="owl-carousel owl-banner">
+    <div class="item item-1">
+      <div class="header-text">
+        <span class="category">Nawara, <em>TATAOUINE</em></span>
+        <h2>WE ARE COMMITED TO PREFORMANCE!</h2>
+        <h3>Développement des activités reliées au gaz naturel</h3>
+      </div>
+    </div>
+    <div class="item item-2">
+      <div class="header-text">
+        <span class="category">Sidi el Kilani, <em>CTKCP</em></span>
+        <h2>Win-Win partnership</h2>
+        <h3>
+          Optimisation de la production et amélioration de la récupération
+        </h3>
+      </div>
+    </div>
+    <div class="item item-3">
+      <div class="header-text">
+        <h2>Win-Win partnership</h2>
+        <h3>Engagement dans les énergies renouvelables</h3>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- ===== Présentation ===== -->
+<div class="main-presentation">
+  <!-- Texte à gauche -->
+   <div class="presentation-content">
+    <h1 class="presentation-title">Présentation</h1>
+    <h2 class="presentation-subtitle">
+      Entreprise Tunisienne d'Activités Pétrolières
+    </h2>
+    <p class="presentation-text">
+      L'Entreprise Tunisienne d'Activités Pétrolières «ETAP» a été créée en
+      vertu de la
+      <strong>Loi N° 72-22 du 10 Mars 1972</strong>, elle est entrée en activité
+      effective en 1974. ETAP est classée conformément au
+      <strong>Décret N° 97-564 du 31 mars 1997</strong> parmi les établissements
+      publics à caractère non administratif (EPNA), sous tutelle du Ministère de
+      l'Industrie, des Mines et de l'Energie.<br /><br />
+      Le fonctionnement et l'organisation de l'ETAP sont fixés par le
+      <strong>Décret N° 73-173 du 16 avril 1973</strong> tel que modifié et
+      complété par les <strong>Décrets N° 76-98 du 6 février 1976</strong> et
+      <strong>N° 88-2050 du 19 décembre 1988</strong>.
+    </p>
+
+    <!-- Bouton Plus d'info -->
+    <a routerLink="/properties" class="btn-plus-info">Plus d'info</a>
+  </div>
+
+  <!-- Cadre carousel à droite - MODIFIÉ -->
+  <div class="presentation-carousel">
+    <!-- Slide 1 - Mission -->
+    <div class="carousel-slide" [class.active]="currentPresentationSlideIndex === 0">
+      <h3 class="carousel-title">
+        <i class="fas fa-bullseye"></i>NOTRE MISSION
+      </h3>
+      <ul class="carousel-list">
+        <li>
+          <span class="circle"></span>Exploration, production et
+          commercialisation des hydrocarbures pour son propre compte et pour le
+          compte de l'ETAT
+        </li>
+        <li>
+          <span class="circle"></span>Gestion du patrimoine national dans le
+          domaine des hydrocarbures.
+        </li>
+        <li>
+          <span class="circle"></span>Conduite et réalisation de toute étude
+          relative aux activités pétrolières.
+        </li>
+      </ul>
+    </div>
+
+    <!-- Slide 2 - Valeurs -->
+    <div class="carousel-slide" [class.active]="currentPresentationSlideIndex === 1">
+      <h3 class="carousel-title">
+        <i class="fas fa-handshake"></i>NOS VALEURS
+      </h3>
+      <ul class="carousel-list">
+        <li><span class="circle"></span>Respect</li>
+        <li><span class="circle"></span>Esprit d'équipe</li>
+        <li><span class="circle"></span>Discipline</li>
+        <li><span class="circle"></span>Intégrité</li>
+        <li><span class="circle"></span>Reconnaissance</li>
+      </ul>
+    </div>
+
+    <!-- Slide 3 - Vision -->
+    <div class="carousel-slide" [class.active]="currentPresentationSlideIndex === 2">
+      <h3 class="carousel-title"><i class="fas fa-eye"></i>NOTRE VISION</h3>
+      <ul class="carousel-list">
+        <li>
+          <span class="circle"></span>Relance et promotion de l'exploration
+        </li>
+        <li><span class="circle"></span>Augmentation de la production</li>
+        <li><span class="circle"></span>Transformation de l'ETAP</li>
+        <li><span class="circle"></span>Maîtrise des coûts</li>
+      </ul>
+    </div>
+
+    <!-- Indicateurs du carousel - CORRIGÉ -->
+    <div class="carousel-indicators">
+      <span class="indicator"
+            [class.active]="currentPresentationSlideIndex === 0"
+            (click)="goToPresentationSlide(0)"></span>
+      <span class="indicator"
+            [class.active]="currentPresentationSlideIndex === 1"
+            (click)="goToPresentationSlide(1)"></span>
+      <span class="indicator"
+            [class.active]="currentPresentationSlideIndex === 2"
+            (click)="goToPresentationSlide(2)"></span>
+    </div>
+  </div>
+</div>
+<!-- ===== Projets ===== -->
+
+<div class="main-projets">
+  <div class="projets-content">
+    <h1 class="projets-title">Projets</h1>
+    <p class="projets-text">
+      Notre entreprise a toujours adopté l'innovation pour être au diapason des
+      entreprises du secteur et répondre aux attentes de ses clients.
+    </p>
+  </div>
+</div>
+<!-- Liste de projets -->
+<div class="projets-grid">
+  <!-- Projet 1 -->
+  <div class="projet-card">
+    <img src="assets/template/assets/images/petrole3.jpg" alt="Projet 1" class="projet-image" />
+    <div class="projet-info">
+      <h3 class="projet-name">GAZ TATAOUINE</h3>
+      <button class="projet-btn" [routerLink]="['/property-details', 'gaz-tataouine']">Voir plus</button>
+ </div>
+  </div>
+
+  <!-- Projet 2 -->
+  <div class="projet-card">
+    <img src="assets/template/assets/images/didonprojet.jpg" alt="Projet 2" class="projet-image" />
+    <div class="projet-info">
+      <h3 class="projet-name">DIDON</h3>
+      <button class="projet-btn" [routerLink]="['/property-details', 'didon']">Voir plus</button>
+</div>
+  </div>
+
+  <!-- Projet 3 -->
+  <div class="projet-card">
+    <img src="assets/template/assets/images/adamprojet.png" alt="Projet 3" class="projet-image" />
+    <div class="projet-info">
+      <h3 class="projet-name">ADAM</h3>
+      <button class="projet-btn" [routerLink]="['/property-details', 'adam']">Voir plus</button></div>
+  </div>
+</div>
+<!-- ===== Actualités ===== -->
+<section class="actualites-section">
+  <div class="main-actualites">
+    <div class="actualites-content">
+      <h1 class="actualites-title">Actualités</h1>
+      <div class="title-line"></div>
+      <p class="actualites-text">
+        Restez informé des dernières nouvelles et développements de notre entreprise.
+      </p>
+    </div>
+  </div>
+
+  <!-- Liste d'actualités -->
+  <div class="actualites-grid">
+    <!-- Actualité 1 -->
+    <div class="actualite-card">
+      <div class="actualite-image-container">
+        <img src="assets/template/assets/images/logo.png" alt="Actualité 1" class="actualite-image" />
+      </div>
+      <div class="actualite-info">
+        <div class="actualite-separator"></div>
+        <h4 class="actualite-title">تكليف محام أو شركات مهنية للمحاماة لنيابة المؤسسة التونسية للأنشطة البترولية لدى المحاكم وسائر الهيئات القضائية لسنوات 2025-2028</h4>
+        <button class="actualite-btn" [routerLink]="['/actualite', 'actualite-1']">Plus d'info</button>
+      </div>
+    </div>
+
+    <!-- Actualité 2 -->
+    <div class="actualite-card">
+      <div class="actualite-image-container">
+        <img src="assets/template/assets/images/actualite2.png" alt="Actualité 2" class="actualite-image" />
+      </div>
+      <div class="actualite-info">
+        <div class="actualite-separator"></div>
+        <h4 class="actualite-title">RSE KEBILI : Remise des prix aux bacheliers & Colonie de vacances</h4>
+        <button class="actualite-btn" [routerLink]="['/actualite', 'actualite-2']">Plus d'info</button>
+      </div>
+    </div>
+
+    <!-- Actualité 3 -->
+    <div class="actualite-card">
+      <div class="actualite-image-container">
+        <img src="assets/template/assets/images/actualite3.png" alt="Actualité 3" class="actualite-image" />
+      </div>
+      <div class="actualite-info">
+        <div class="actualite-separator"></div>
+        <h4 class="actualite-title">خمسينية المؤسّسة التونسية للأنشطة البترولية</h4>
+        <button class="actualite-btn" [routerLink]="['/actualite', 'actualite-3']">Plus d'info</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Lien "Plus d'info" global -->
+  <div class="plus-info">
+    <a routerLink="/actualite" routerLinkActive="active"
+                >PLUS D'INFO →</a>
+  </div>
+</section>
+
+<style>
+  /* Section complète des actualités avec fond bleu */
+  .actualites-section {
+    background-color: #1a365d; /* Bleu foncé */
+    padding-bottom: 60px;
+  }
+
+  /* Styles pour la section titre des actualités */
+  .main-actualites {
+    padding: 60px 20px 40px;
+    color: white;
+    text-align: center;
+  }
+
+  .actualites-content {
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  .actualites-title {
+    font-size: 2.5rem;
+    font-weight: bold;
+    margin-bottom: 15px;
+    color: white;
+  }
+
+  .title-line {
+    width: 80px;
+    height: 4px;
+    background-color: #f0b90b; /* Jaune */
+    margin: 0 auto 20px;
+  }
+
+  .actualites-text {
+    font-size: 1.1rem;
+    max-width: 600px;
+    margin: 0 auto;
+    line-height: 1.6;
+    color: white;
+  }
+
+  /* Grid des actualités */
+  .actualites-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+    gap: 25px;
+    max-width: 1200px;
+    margin: 0 auto 40px;
+    padding: 0 20px;
+  }
+
+  /* Carte d'actualité */
+  .actualite-card {
+    background-color: white;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    overflow: hidden;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+  }
+
+  .actualite-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+  }
+
+  /* Conteneur d'image modifié pour afficher l'image complète */
+  .actualite-image-container {
+    height: 200px;
+    overflow: hidden;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background-color: #f5f5f5; /* Fond de secours */
+  }
+
+  .actualite-image {
+    width: auto;
+    height: 100%;
+    max-width: 100%;
+    object-fit: contain; /* Affiche l'image complète sans rognage */
+    transition: transform 0.5s ease;
+  }
+
+  .actualite-card:hover .actualite-image {
+    transform: scale(1.05);
+  }
+
+  /* Contenu texte de l'actualité */
+  .actualite-info {
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    flex-grow: 1;
+    text-align: right; /* Pour le texte en arabe */
+  }
+
+  .actualite-category {
+    font-size: 1.1rem;
+    color: #1a365d; /* Bleu foncé */
+    margin-bottom: 10px;
+    font-weight: bold;
+  }
+
+  .actualite-separator {
+    width: 100%;
+    height: 1px;
+    background-color: #f0b90b; /* Jaune */
+    margin: 15px 0;
+  }
+
+  .actualite-title {
+    font-size: 1rem;
+    color: #333;
+    line-height: 1.5;
+    font-weight: normal;
+    margin-bottom: 20px;
+    flex-grow: 1;
+  }
+
+  /* Bouton "Plus d'info" dans chaque carte */
+  .actualite-btn {
+    background-color: #1a365d; /* Bleu foncé */
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 5px;
+    cursor: pointer;
+    font-weight: bold;
+    transition: background-color 0.3s ease;
+    align-self: flex-start;
+    margin-top: auto;
+  }
+
+  .actualite-btn:hover {
+    background-color: #2d4a7a;
+  }
+
+  /* Lien "Plus d'info" global */
+  .plus-info {
+    text-align: center;
+    margin-top: 20px;
+  }
+
+  .plus-info-link {
+    display: inline-block;
+    background-color: white;
+    color: #1a365d;
+    padding: 12px 25px;
+    border-radius: 5px;
+    text-decoration: none;
+    font-weight: bold;
+    transition: all 0.3s ease;
+    border: 2px solid white;
+  }
+
+  .plus-info-link:hover {
+    background-color: transparent;
+    color: white;
+  }
+
+  /* Responsive */
+  @media (max-width: 768px) {
+    .actualites-grid {
+      grid-template-columns: 1fr;
+      gap: 20px;
+    }
+
+    .actualites-title {
+      font-size: 2rem;
+    }
+
+    .actualite-image-container {
+      height: 180px;
+    }
+  }
+</style>
+
+
+
+<div class="contact section">
+  <div class="container">
+    <div class="row">
+      <div class="col-lg-4 offset-lg-4">
+        <div class="section-heading text-center">
+          <h2>Contactez-Nous</h2>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="contact-content">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-lg-10">
+        <div id="map" class="text-center mb-5">
+          <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3788.8319343093563!2d10.18083787627032!3d36.81618076679797!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x12fd3462912be1a5%3A0x217126a884bee27a!2sETAP%20Entreprise%20Tunisienne%20d%E2%80%99Activit%C3%A9s%20P%C3%A9troli%C3%A8res!5e1!3m2!1sfr!2stn!4v1758643960596!5m2!1sfr!2stn"
+          width="100%" height="500px" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"
+
+            frameborder="0"
+            style="border: 0; border-radius: 10px; box-shadow: 0px 0px 15px rgba(0, 0, 0, 0.15);"
+
+
+            >
+          </iframe>
+        </div>
+
+        <div class="row justify-content-center">
+          <div class="col-lg-4 col-md-6 mb-4">
+            <div class="item phone text-center">
+              <i class="fa-solid fa-phone fa-beat-fade fa-2x" style="color: #093581; margin: 0 auto 15px; display: block;"></i>
+              <h6>
+                (+216) 71 28 50 97<br />
+                (+216) 71 28 52 80<br />
+                <span>Numéro de téléphone</span>
+              </h6>
+            </div>
+          </div>
+          <div class="col-lg-4 col-md-6 mb-4">
+            <div class="item email text-center">
+              <i class="fa-regular fa-envelope fa-beat-fade fa-2x" style="color: #0e3c8b; margin: 0 auto 15px; display: block;"></i>
+              <h6>contact&#64;etap.com.tn<br /><span>Email professionnel</span></h6>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- Footer -->
+<app-footer></app-footer>

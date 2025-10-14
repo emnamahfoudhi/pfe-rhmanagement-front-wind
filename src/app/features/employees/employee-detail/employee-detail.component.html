@@ -52,14 +52,14 @@
           </div>
         </div>
         <div class="flex space-x-3">
-          <a [routerLink]="['/employees/edit', employee.id]" class="inline-flex items-center px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">
+          <a [routerLink]="['/admin/employees/edit', employee.id]" class="inline-flex items-center px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">
             <svg class="-ml-1 mr-2 h-5 w-5 text-gray-500" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
               <path d="M17.414 2.586a2 2 0 00-2.828 0L7 10.172V13h2.828l7.586-7.586a2 2 0 000-2.828z" />
               <path fill-rule="evenodd" d="M2 6a2 2 0 012-2h4a1 1 0 010 2H4v10h10v-4a1 1 0 112 0v4a2 2 0 01-2 2H4a2 2 0 01-2-2V6z" clip-rule="evenodd" />
             </svg>
             Modifier
           </a>
-          <a [routerLink]="['/employees']" class="inline-flex items-center px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">
+          <a [routerLink]="['/admin/employees']" class="inline-flex items-center px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">
             Retour à la liste
           </a>
         </div>
@@ -177,7 +177,7 @@
               <div class="sm:col-span-2">
                 <dt class="text-sm font-medium text-gray-500">Département</dt>
                 <dd class="mt-1 text-sm text-gray-900">
-                  <a *ngIf="employee.departement?.id" [routerLink]="['/departments/view', employee.departement!.id]" class="text-blue-600 hover:text-blue-800">
+                  <a *ngIf="employee.departement?.id" [routerLink]="['/admin/departments/view', employee.departement!.id]" class="text-blue-600 hover:text-blue-800">
                     {{employee.departement?.name}} ({{employee.departement?.code}})
                   </a>
                   <span *ngIf="!employee.departement?.id">-</span>
@@ -190,7 +190,7 @@
               <div class="sm:col-span-2">
                 <dt class="text-sm font-medium text-gray-500">Manager</dt>
                 <dd class="mt-1 text-sm text-gray-900">
-                  <a *ngIf="employee.manager?.id" [routerLink]="['/employees/view', employee.manager!.id]" class="text-blue-600 hover:text-blue-800">
+                  <a *ngIf="employee.manager?.id" [routerLink]="['/admin/employees/view', employee.manager!.id]" class="text-blue-600 hover:text-blue-800">
                     {{employee.manager?.firstName}} {{employee.manager?.lastName}}
                   </a>
                   <span *ngIf="!employee.manager?.id">-</span>

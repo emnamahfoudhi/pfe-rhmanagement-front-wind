@@ -1,0 +1,197 @@
+<div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+  <div class="md:flex md:items-center md:justify-between">
+    <div class="flex-1 min-w-0">
+      <h2 class="text-2xl font-bold leading-7 text-gray-900 sm:text-3xl sm:truncate">
+        Nouvelle demande de congé
+      </h2>
+      <p class="mt-1 max-w-2xl text-sm text-gray-500">
+        Remplissez le formulaire pour soumettre une nouvelle demande de congé
+      </p>
+    </div>
+    <div class="mt-4 flex md:mt-0 md:ml-4">
+      <a routerLink="/employee/leaves" class="inline-flex items-center px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50">
+        Retour à la liste
+      </a>
+    </div>
+  </div>
+
+  <!-- Messages -->
+  <div *ngIf="error" class="mt-6 bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded">
+    <div class="flex">
+      <div class="flex-shrink-0">
+        <svg class="h-5 w-5 text-red-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
+          <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd" />
+        </svg>
+      </div>
+      <div class="ml-3">
+        <p>{{ error }}</p>
+      </div>
+    </div>
+  </div>
+
+  <div *ngIf="successMessage" class="mt-6 bg-green-50 border border-green-200 text-green-700 px-4 py-3 rounded">
+    <div class="flex">
+      <div class="flex-shrink-0">
+        <svg class="h-5 w-5 text-green-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
+          <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
+        </svg>
+      </div>
+      <div class="ml-3">
+        <p>{{ successMessage }}</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Form -->
+  <div *ngIf="!loading" class="mt-6 bg-white shadow px-4 py-5 sm:rounded-lg sm:p-6">
+    <form [formGroup]="leaveForm" (ngSubmit)="onSubmit()">
+      <div class="grid grid-cols-1 gap-6">
+        <div>
+          <label for="leaveType" class="block text-sm font-medium text-gray-700">Type de congé *</label>
+          <select
+            id="leaveType"
+            formControlName="leaveType"
+            class="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm">
+            <option *ngFor="let type of leaveTypes" [value]="type.value">
+              {{ type.label }}
+              <span *ngIf="type.value === 'ANNUAL_LEAVE'"> - Solde: {{ getLeaveBalance(type.value) }} jours</span>
+            </option>
+          </select>
+          <div *ngIf="leaveForm.get('leaveType')?.invalid && leaveForm.get('leaveType')?.touched" class="mt-2 text-sm text-red-600">
+            Le type de congé est requis
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 gap-6 sm:grid-cols-2">
+          <div>
+            <label for="startDate" class="block text-sm font-medium text-gray-700">Date de début *</label>
+            <input
+              type="date"
+              id="startDate"
+              formControlName="startDate"
+              (change)="calculateDuration()"
+              class="mt-1 focus:ring-blue-500 focus:border-blue-500 block w-full shadow-sm sm:text-sm border-gray-300 rounded-md">
+            <div *ngIf="leaveForm.get('startDate')?.invalid && leaveForm.get('startDate')?.touched" class="mt-2 text-sm text-red-600">
+              <span *ngIf="leaveForm.get('startDate')?.errors?.['required']">La date de début est requise</span>
+              <span *ngIf="leaveForm.get('startDate')?.errors?.['overlapping']">Cette période chevauche une autre demande de congé</span>
+            </div>
+          </div>
+
+          <div>
+            <label for="endDate" class="block text-sm font-medium text-gray-700">Date de fin *</label>
+            <input
+              type="date"
+              id="endDate"
+              formControlName="endDate"
+              (change)="calculateDuration()"
+              class="mt-1 focus:ring-blue-500 focus:border-blue-500 block w-full shadow-sm sm:text-sm border-gray-300 rounded-md">
+            <div *ngIf="leaveForm.get('endDate')?.invalid && leaveForm.get('endDate')?.touched" class="mt-2 text-sm text-red-600">
+              <span *ngIf="leaveForm.get('endDate')?.errors?.['required']">La date de fin est requise</span>
+              <span *ngIf="leaveForm.get('endDate')?.errors?.['invalidEndDate']">La date de fin doit être après la date de début</span>
+              <span *ngIf="leaveForm.get('endDate')?.errors?.['overlapping']">Cette période chevauche une autre demande de congé</span>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div class="flex items-start">
+            <div class="flex items-center h-5">
+              <input
+                id="halfDay"
+                type="checkbox"
+                formControlName="halfDay"
+                (change)="calculateDuration()"
+                class="focus:ring-blue-500 h-4 w-4 text-blue-600 border-gray-300 rounded">
+            </div>
+            <div class="ml-3 text-sm">
+              <label for="halfDay" class="font-medium text-gray-700">Demi-journée</label>
+              <p class="text-gray-500">Cochez cette case si vous demandez une demi-journée de congé.</p>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <label for="reason" class="block text-sm font-medium text-gray-700">Motif *</label>
+          <textarea
+            id="reason"
+            formControlName="reason"
+            rows="4"
+            class="mt-1 focus:ring-blue-500 focus:border-blue-500 block w-full shadow-sm sm:text-sm border-gray-300 rounded-md"
+            placeholder="Décrivez la raison de votre demande de congé"></textarea>
+          <div *ngIf="leaveForm.get('reason')?.invalid && leaveForm.get('reason')?.touched" class="mt-2 text-sm text-red-600">
+            Le motif est requis
+          </div>
+        </div>
+
+        <!-- Section d'upload de documents -->
+        <div>
+          <label class="block text-sm font-medium text-gray-700">Pièces jointes</label>
+          <div class="mt-1 flex justify-center px-6 pt-5 pb-6 border-2 border-gray-300 border-dashed rounded-md">
+            <div class="space-y-1 text-center">
+              <svg class="mx-auto h-12 w-12 text-gray-400" stroke="currentColor" fill="none" viewBox="0 0 48 48">
+                <path d="M28 8H12a4 4 0 00-4 4v20m32-12v8m0 0v8a4 4 0 01-4 4H8m36-12h-4m4 0H20" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+              <div class="flex text-sm text-gray-600">
+                <label for="file-upload" class="relative cursor-pointer bg-white rounded-md font-medium text-blue-600 hover:text-blue-500 focus-within:outline-none focus-within:ring-2 focus-within:ring-offset-2 focus-within:ring-blue-500">
+                  <span>Télécharger des fichiers</span>
+                  <input
+                    id="file-upload"
+                    name="file-upload"
+                    type="file"
+                    multiple
+                    class="sr-only"
+                    (change)="onFileChange($event)">
+                </label>
+                <p class="pl-1">ou glisser-déposer</p>
+              </div>
+              <p class="text-xs text-gray-500">
+                PNG, JPG, PDF jusqu'à 10MB
+              </p>
+            </div>
+          </div>
+
+          <!-- Liste des fichiers sélectionnés -->
+          <div *ngIf="selectedFiles.length > 0" class="mt-4">
+            <h4 class="text-sm font-medium text-gray-700 mb-2">Fichiers sélectionnés:</h4>
+            <ul class="divide-y divide-gray-200">
+              <li *ngFor="let file of selectedFiles; let i = index" class="py-2 flex justify-between items-center">
+                <div class="flex items-center">
+                  <svg class="h-5 w-5 text-gray-400 mr-2" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                  </svg>
+                  <span class="text-sm text-gray-600">{{ file.name }} ({{ (file.size / 1024).toFixed(0) }} KB)</span>
+                </div>
+                <button
+                  type="button"
+                  (click)="removeFile(i)"
+                  class="ml-2 text-red-600 hover:text-red-800">
+                  <svg class="h-5 w-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                  </svg>
+                </button>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-6 flex justify-end">
+        <a routerLink="/employee/leaves" class="bg-white py-2 px-4 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 hover:bg-gray-50">
+          Annuler
+        </a>
+        <button
+          type="submit"
+          [disabled]="submitting || leaveForm.invalid"
+          class="ml-3 inline-flex justify-center py-2 px-4 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
+          [class.opacity-70]="submitting || leaveForm.invalid"
+          [class.cursor-not-allowed]="submitting || leaveForm.invalid">
+          <svg *ngIf="submitting" class="animate-spin -ml-1 mr-2 h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+          </svg>
+          Soumettre
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

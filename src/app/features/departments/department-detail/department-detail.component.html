@@ -44,7 +44,7 @@
           </div>
         </div>
         <div class="flex space-x-3">
-          <a [routerLink]="['/departments/edit', department.id]" class="inline-flex items-center px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">
+          <a [routerLink]="['/admin/departments/edit', department.id]" class="inline-flex items-center px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">
             <svg class="-ml-1 mr-2 h-5 w-5 text-gray-500" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
               <path d="M17.414 2.586a2 2 0 00-2.828 0L7 10.172V13h2.828l7.586-7.586a2 2 0 000-2.828z" />
               <path fill-rule="evenodd" d="M2 6a2 2 0 012-2h4a1 1 0 010 2H4v10h10v-4a1 1 0 112 0v4a2 2 0 01-2 2H4a2 2 0 01-2-2V6z" clip-rule="evenodd" />
@@ -151,7 +151,7 @@
                       <img class="h-8 w-8 rounded-full mr-2"
                            src="https://ui-avatars.com/api/?name={{department.manager.firstName}}+{{department.manager.lastName}}&background=0D8ABC&color=fff"
                            alt="Manager">
-                      <a [routerLink]="['/employees/view', department.manager.id]" class="text-blue-600 hover:text-blue-800">
+                      <a [routerLink]="['/admin/employees/view', department.manager.id]" class="text-blue-600 hover:text-blue-800">
                         {{department.manager.firstName}} {{department.manager.lastName}}
                       </a>
                     </div>
@@ -161,7 +161,7 @@
                 <div class="sm:col-span-1">
                   <dt class="text-sm font-medium text-gray-500">Département parent</dt>
                   <dd *ngIf="department.parentDepartement" class="mt-1 text-sm text-gray-900">
-                    <a [routerLink]="['/departments/view', department.parentDepartement.id]" class="text-blue-600 hover:text-blue-800">
+                    <a [routerLink]="['/admin/departments/view', department.parentDepartement.id]" class="text-blue-600 hover:text-blue-800">
                       {{department.parentDepartement.name}} ({{department.parentDepartement.code}})
                     </a>
                   </dd>
@@ -176,7 +176,7 @@
         <div *ngIf="activeTab === 'subdepartments'">
           <div class="flex justify-between items-center mb-4">
             <h3 class="text-lg leading-6 font-medium text-gray-900">Sous-départements</h3>
-            <a [routerLink]="['/departments/create']" [queryParams]="{parentId: department.id}" class="inline-flex items-center px-3 py-1.5 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">
+            <a [routerLink]="['/admin/departments/create']" [queryParams]="{parentId: department.id}" class="inline-flex items-center px-3 py-1.5 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">
               <svg class="-ml-1 mr-2 h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
                 <path fill-rule="evenodd" d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z" clip-rule="evenodd" />
               </svg>
@@ -207,7 +207,7 @@
                     {{ subDept.active ? 'Actif' : 'Inactif' }}
                   </span>
                 </div>
-                <a [routerLink]="['/departments/view', subDept.id]" class="text-blue-600 hover:text-blue-800">
+                <a [routerLink]="['/admin/departments/view', subDept.id]" class="text-blue-600 hover:text-blue-800">
                   <svg class="h-5 w-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
                     <path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd" />
                   </svg>
@@ -227,7 +227,7 @@
         <div *ngIf="activeTab === 'employees'">
           <div class="flex justify-between items-center mb-4">
             <h3 class="text-lg leading-6 font-medium text-gray-900">Employés</h3>
-            <a [routerLink]="['/employees/create']" [queryParams]="{departementId: department.id}" class="inline-flex items-center px-3 py-1.5 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">
+            <a [routerLink]="['/admin/employees/create']" [queryParams]="{departementId: department.id}" class="inline-flex items-center px-3 py-1.5 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">
               <svg class="-ml-1 mr-2 h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
                 <path fill-rule="evenodd" d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z" clip-rule="evenodd" />
               </svg>
@@ -257,7 +257,7 @@
                 </div>
                 <div class="ml-3">
                   <h4 class="text-sm font-medium text-gray-900">{{employee.firstName}} {{employee.lastName}}</h4>
-                  <a [routerLink]="['/employees/view', employee.id]" class="text-xs text-blue-600 hover:text-blue-800">
+                  <a [routerLink]="['/admin/employees/view', employee.id]" class="text-xs text-blue-600 hover:text-blue-800">
                     Voir le profil
                   </a>
                 </div>

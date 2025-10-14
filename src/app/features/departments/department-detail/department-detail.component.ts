@@ -35,7 +35,7 @@ export class DepartmentDetailComponent implements OnInit {
     this.route.paramMap.subscribe(params => {
       const id = params.get('id');
       if (!id) {
-        this.router.navigate(['/departments/list']);
+        this.router.navigate(['/admin/departments/list']);
         return;
       }
 
@@ -114,7 +114,7 @@ export class DepartmentDetailComponent implements OnInit {
     if (confirm('Êtes-vous sûr de vouloir supprimer ce département ? Cette action est irréversible.')) {
       this.departmentsService.deleteDepartement({ id: this.department.id }).subscribe({
         next: () => {
-          this.router.navigate(['/departments/list']);
+          this.router.navigate(['/admin/departments/list']);
         },
         error: (error) => {
           console.error('Erreur lors de la suppression du département', error);

@@ -230,7 +230,7 @@ export class EmployeeFormComponent implements OnInit {
 
         // Navigate back to list after short delay
         setTimeout(() => {
-          this.router.navigate(['/employees/list']);
+          this.router.navigate(['/admin/employees/list']);
         }, 1500);
       }
     });

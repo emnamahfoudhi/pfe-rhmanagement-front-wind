@@ -5,7 +5,7 @@
       <p class="mt-2 text-sm text-gray-700">Liste complète des demandes de congés</p>
     </div>
     <div class="mt-4 sm:mt-0 sm:ml-16 sm:flex-none">
-      <a routerLink="/leaves/create" class="inline-flex items-center justify-center rounded-md border border-transparent bg-blue-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 sm:w-auto">
+      <a routerLink="/admin/leaves/create" class="inline-flex items-center justify-center rounded-md border border-transparent bg-blue-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 sm:w-auto">
         Nouvelle demande
       </a>
     </div>
@@ -152,7 +152,7 @@
                 <button *ngIf="leave.status === 'PENDING'" (click)="approveLeave(leave.id!)" class="text-green-600 hover:text-green-900 mr-3">Approuver</button>
                 <button *ngIf="leave.status === 'PENDING'" (click)="rejectLeave(leave.id!)" class="text-red-600 hover:text-red-900 mr-3">Refuser</button>
                 <button *ngIf="leave.status === 'PENDING'" (click)="cancelLeave(leave.id!)" class="text-gray-600 hover:text-gray-900">Annuler</button>
-                <a [routerLink]="['/leaves/view', leave.id]" class="text-blue-600 hover:text-blue-900 ml-3">Détails</a>
+                <a [routerLink]="['/admin/leaves/view', leave.id]" class="text-blue-600 hover:text-blue-900 ml-3">Détails</a>
               </td>
             </tr>
             </tbody>

@@ -160,7 +160,7 @@ export class PositionFormComponent implements OnInit {
 
         // Navigate back to list after short delay
         setTimeout(() => {
-          this.router.navigate(['/positions/list']);
+          this.router.navigate(['/admin/positions/list']);
         }, 1500);
       }
     });

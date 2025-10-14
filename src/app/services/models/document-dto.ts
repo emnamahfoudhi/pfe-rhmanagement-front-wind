@@ -9,6 +9,15 @@ export interface DocumentDto {
   name?: string;
   path?: string;
   size?: number;
-  type?: 'CV' | 'IDENTITY' | 'DIPLOMA' | 'CONTRACT' | 'PAYSLIP' | 'CERTIFICATE' | 'ADMINISTRATIVE' | 'OTHER';
+  type?:
+    | 'CV'
+    | 'IDENTITY'
+    | 'DIPLOMA'
+    | 'LEAVE_DOCUMENT'
+    | 'CONTRACT'
+    | 'PAYSLIP'
+    | 'CERTIFICATE'
+    | 'ADMINISTRATIVE'
+    | 'OTHER';
   uploadDate?: string;
 }

@@ -1,50 +1,151 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule, ActivatedRoute, Router } from '@angular/router';
+import { FormsModule } from '@angular/forms';
 import { CongesService } from '../../../services/services/conges.service';
+import { DocumentManagementService } from '../../../services/services/document-management.service';
 import { LeaveDto } from '../../../services/models/leave-dto';
+import { DocumentShortDto } from '../../../services/models/document-short-dto';
+import { forkJoin, of } from 'rxjs';
+import { catchError } from 'rxjs/operators';
 
 @Component({
   selector: 'app-leave-details',
   standalone: true,
-  imports: [CommonModule, RouterModule],
+  imports: [CommonModule, RouterModule, FormsModule],
   templateUrl: './leave-details.component.html',
 })
 export class LeaveDetailsComponent implements OnInit {
   leave?: LeaveDto;
+  documents: DocumentShortDto[] = [];
   loading = true;
   error: string | null = null;
+
+  // Upload document
+  showUploadForm = false;
+  selectedFile: File | null = null;
+  documentType = 'LEAVE_DOCUMENT';
+  documentName = '';
+  uploadingDocument = false;
 
   constructor(
     private route: ActivatedRoute,
     private router: Router,
-    private congesService: CongesService
+    private congesService: CongesService,
+    private documentService: DocumentManagementService
   ) {}
 
   ngOnInit(): void {
     const leaveId = this.route.snapshot.paramMap.get('id');
 
     if (leaveId) {
-      this.loadLeave(+leaveId);
+      this.loadLeaveData(+leaveId);
     } else {
       this.error = 'Identifiant de congé non fourni';
       this.loading = false;
     }
   }
 
-  loadLeave(id: number): void {
-    this.congesService.getLeaveById({ id })
-      .subscribe({
-        next: (leave) => {
-          this.leave = leave;
-          this.loading = false;
-        },
-        error: (error) => {
-          console.error('Erreur lors du chargement du congé', error);
+  loadLeaveData(leaveId: number): void {
+    this.loading = true;
+    this.error = null;
+
+    forkJoin({
+      leave: this.congesService.getLeaveById({ id: leaveId }).pipe(
+        catchError((err) => {
+          console.error('Erreur lors du chargement du congé', err);
           this.error = 'Impossible de charger les détails de la demande de congé';
-          this.loading = false;
-        }
+          return of(null);
+        })
+      ),
+      documents: this.documentService.getLeaveDocuments({ leaveId }).pipe(
+        catchError((err) => {
+          console.error('Erreur lors du chargement des documents', err);
+          return of([]);
+        })
+      ),
+    }).subscribe((results) => {
+      this.leave = results.leave || undefined;
+      this.documents = results.documents;
+      this.loading = false;
+    });
+  }
+
+  onFileChange(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    if (input.files && input.files.length) {
+      this.selectedFile = input.files[0];
+      if (!this.documentName) {
+        this.documentName = this.selectedFile.name;
+      }
+    }
+  }
+
+  uploadDocument(): void {
+    if (!this.selectedFile || !this.leave?.id) {
+      return;
+    }
+
+    this.uploadingDocument = true;
+
+    const formData = new FormData();
+    formData.append('file', this.selectedFile);
+
+    this.documentService
+      .uploadLeaveDocument({
+        leaveId: this.leave.id,
+        type: this.documentType as any,
+        name: this.documentName,
+        body: formData,
+      })
+      .subscribe({
+        next: () => {
+          this.uploadingDocument = false;
+          this.selectedFile = null;
+          this.documentName = '';
+          this.showUploadForm = false;
+          this.loadLeaveData(this.leave!.id!);
+        },
+        error: (err) => {
+          console.error("Erreur lors de l'upload du document", err);
+          this.error = 'Impossible de télécharger le document';
+          this.uploadingDocument = false;
+        },
       });
+  }
+
+  downloadDocument(documentId: number): void {
+    this.documentService.getDocumentContent({ id: documentId }).subscribe({
+      next: (blob) => {
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        const doc = this.documents.find((d) => d.id === documentId);
+        a.href = url;
+        a.download = doc?.name || `document-${documentId}`;
+        document.body.appendChild(a);
+        a.click();
+        window.URL.revokeObjectURL(url);
+        a.remove();
+      },
+      error: (err) => {
+        console.error('Erreur lors du téléchargement du document', err);
+        this.error = 'Impossible de télécharger le document';
+      },
+    });
+  }
+
+  deleteDocument(documentId: number): void {
+    if (confirm('Êtes-vous sûr de vouloir supprimer ce document ?')) {
+      this.documentService.deleteDocument({ id: documentId }).subscribe({
+        next: () => {
+          this.loadLeaveData(this.leave!.id!);
+        },
+        error: (err) => {
+          console.error('Erreur lors de la suppression du document', err);
+          this.error = 'Impossible de supprimer le document';
+        },
+      });
+    }
   }
 
   approveLeave(): void {
@@ -156,5 +257,22 @@ export class LeaveDetailsComponent implements OnInit {
       'COMPLETED': 'bg-purple-100 text-purple-800'
     };
     return statusMap[status] || '';
+  }
+
+  getDocumentTypeName(type: string | undefined | null): string {
+    if (!type) return 'Inconnu';
+
+    const typeMap: { [key: string]: string } = {
+      'CV': 'CV',
+      'IDENTITY': "Pièce d'identité",
+      'DIPLOMA': 'Diplôme',
+      'LEAVE_DOCUMENT': 'Document de congé',
+      'CONTRACT': 'Contrat',
+      'PAYSLIP': 'Bulletin de paie',
+      'CERTIFICATE': 'Certificat',
+      'ADMINISTRATIVE': 'Document administratif',
+      'OTHER': 'Autre'
+    };
+    return typeMap[type] || type;
   }
 }

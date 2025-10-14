@@ -89,7 +89,7 @@
           Contrats
         </h3>
         <a
-          routerLink="/contracts/create"
+          routerLink="/admin/contracts/create"
           class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
         >
           Nouveau contrat
@@ -123,7 +123,7 @@
       <!-- List of contracts -->
       <ul *ngIf="!loading && !error && contracts.length > 0" class="divide-y divide-gray-200">
         <li *ngFor="let contract of contracts">
-          <a [routerLink]="['/contracts', contract.id]" class="block hover:bg-gray-50">
+          <a [routerLink]="['/admin/contracts', contract.id]" class="block hover:bg-gray-50">
             <div class="px-4 py-4 sm:px-6">
               <div class="flex items-center justify-between">
                 <div>

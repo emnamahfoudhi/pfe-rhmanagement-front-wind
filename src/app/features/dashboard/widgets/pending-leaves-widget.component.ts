@@ -15,7 +15,7 @@ import { LeaveDto } from '../../../services/models/leave-dto';
          <h3 class="text-lg leading-6 font-medium text-gray-900">Demandes de congés en attente</h3>
          <p class="mt-1 max-w-2xl text-sm text-gray-500">Demandes nécessitant votre approbation</p>
        </div>
-       <a routerLink="/leaves" class="text-sm font-medium text-blue-600 hover:text-blue-500">
+       <a routerLink="/admin/leaves" class="text-sm font-medium text-blue-600 hover:text-blue-500">
          Voir toutes les demandes
        </a>
      </div>
