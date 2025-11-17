@@ -2,7 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { RapportsService } from '../../../services/services/rapports.service';
-import { SalaryCostReportDto } from '../../../services/models/salary-cost-report-dto';
+import { PayrollStatisticsDto } from '../../../services/models/payroll-statistics-dto';
 import { RouterModule } from '@angular/router';
 import { HttpResponse } from '@angular/common/http';
 
@@ -10,15 +10,34 @@ import { HttpResponse } from '@angular/common/http';
   selector: 'app-salary-report',
   standalone: true,
   imports: [CommonModule, ReactiveFormsModule, RouterModule],
-  templateUrl: './salary-report.component.html'
+  templateUrl: './salary-report.component.html',
+  styleUrls: ['./salary-report.component.scss']
 })
 export class SalaryReportComponent implements OnInit {
+  
   // Filtres
   filterForm: FormGroup;
   currentYear = new Date().getFullYear();
+  
+  // Liste des mois pour le filtre
+  months = [
+    { value: null, label: 'Année complète' },
+    { value: 1, label: 'Janvier' },
+    { value: 2, label: 'Février' },
+    { value: 3, label: 'Mars' },
+    { value: 4, label: 'Avril' },
+    { value: 5, label: 'Mai' },
+    { value: 6, label: 'Juin' },
+    { value: 7, label: 'Juillet' },
+    { value: 8, label: 'Août' },
+    { value: 9, label: 'Septembre' },
+    { value: 10, label: 'Octobre' },
+    { value: 11, label: 'Novembre' },
+    { value: 12, label: 'Décembre' }
+  ];
 
   // Données du rapport
-  report: SalaryCostReportDto | null = null;
+  report: PayrollStatisticsDto | null = null;
 
   // États UI
   loading = false;
@@ -29,7 +48,8 @@ export class SalaryReportComponent implements OnInit {
     private fb: FormBuilder
   ) {
     this.filterForm = this.fb.group({
-      year: [this.currentYear]
+      year: [this.currentYear],
+      month: [null] // null = rapport annuel
     });
   }
 
@@ -37,7 +57,7 @@ export class SalaryReportComponent implements OnInit {
     this.loadReport();
 
     // Surveiller les changements de filtre
-    this.filterForm.get('year')?.valueChanges.subscribe(() => {
+    this.filterForm.valueChanges.subscribe(() => {
       this.loadReport();
     });
   }
@@ -46,19 +66,19 @@ export class SalaryReportComponent implements OnInit {
     this.loading = true;
     this.error = null;
     const year = this.filterForm.get('year')?.value;
+    const month = this.filterForm.get('month')?.value;
 
-    this.rapportsService.getSalaryCostReport({ year })
+    this.rapportsService.getPayrollStatistics({ year, month })
       .subscribe({
         next: (data) => {
           this.report = data;
           this.loading = false;
+          console.log('📊 Statistiques de paie chargées:', this.report);
         },
         error: (err) => {
-          console.error('Erreur lors du chargement du rapport de coûts salariaux', err);
+          console.error('❌ Erreur lors du chargement des statistiques de paie', err);
           this.error = 'Impossible de charger les données du rapport';
           this.loading = false;
-
-          // Réinitialiser le rapport en cas d'erreur
           this.report = null;
         }
       });
@@ -136,40 +156,93 @@ downloadReport(): void {
   });
 }
 
-  // Méthodes d'assistance pour le template
-  getMonthName(month: number): string {
-    const monthNames = [
-      'Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin',
-      'Juillet', 'Août', 'Septembre', 'Octobre', 'Novembre', 'Décembre'
-    ];
-    return monthNames[month - 1] || '';
-  }
-
-  formatMontant(montant: number): string {
-    return new Intl.NumberFormat('fr-FR', {
+  // ========== MÉTHODES HELPER POUR AFFICHAGE ==========
+  
+  /**
+   * Formate un montant en dinars tunisiens
+   */
+  formatTND(montant: number | undefined): string {
+    if (!montant) return '0.000 TND';
+    return new Intl.NumberFormat('fr-TN', {
       style: 'currency',
-      currency: 'EUR',
-      minimumFractionDigits: 0,
-      maximumFractionDigits: 0
+      currency: 'TND',
+      minimumFractionDigits: 3,
+      maximumFractionDigits: 3
     }).format(montant);
   }
 
-  getMaxMonthlyCost(): number {
-    if (!this.report?.monthlyCosts) return 0;
-    return Math.max(...this.report.monthlyCosts.map(m => m.totalCost || 0));
+  /**
+   * Formate un pourcentage
+   */
+  formatPercent(value: number | undefined): string {
+    if (!value) return '0.00%';
+    return value.toFixed(2) + '%';
   }
-getBarHeight(cost: number): string {
-  const max = this.getMaxMonthlyCost();
-  if (max === 0) return '0%';
-  const percentage = (cost / max) * 100;
-  // Minimum de 5% pour que les petites valeurs soient visibles
-  return Math.max(percentage, 5) + '%';
-}
 
-  getColorForPercentage(percentage: number): string {
-    if (percentage > 0.3) return 'bg-red-600';
-    if (percentage > 0.2) return 'bg-orange-600';
-    if (percentage > 0.1) return 'bg-yellow-600';
-    return 'bg-green-600';
+  /**
+   * Retourne l'icône pour un mode de paiement
+   */
+  getModeIcon(mode: string): string {
+    const icons: { [key: string]: string } = {
+      'VIREMENT': '💳',
+      'CHEQUE': '📝',
+      'ESPECES': '💵'
+    };
+    return icons[mode] || '💰';
+  }
+
+  /**
+   * Retourne le label pour un mode de paiement
+   */
+  getModeLabel(mode: string): string {
+    const labels: { [key: string]: string } = {
+      'VIREMENT': 'Virement bancaire',
+      'CHEQUE': 'Chèque',
+      'ESPECES': 'Espèces'
+    };
+    return labels[mode] || mode;
+  }
+
+  /**
+   * Calcule la hauteur d'une barre dans le graphique mensuel
+   */
+  getBarHeight(cost: number | undefined): string {
+    if (!cost || !this.report?.monthlyEvolution) return '0%';
+    const max = Math.max(...this.report.monthlyEvolution.map(m => m.totalPayrollCost || 0));
+    if (max === 0) return '0%';
+    return ((cost / max) * 100) + '%';
+  }
+
+  /**
+   * Retourne les clés d'un objet (pour *ngFor avec keyvalue)
+   */
+  objectKeys(obj: any): string[] {
+    return obj ? Object.keys(obj) : [];
+  }
+
+  /**
+   * Détermine si le rapport est annuel (pas de mois sélectionné)
+   */
+  isAnnualReport(): boolean {
+    return !this.filterForm.get('month')?.value;
+  }
+
+  /**
+   * Retourne la couleur pour une barre de progression
+   */
+  getProgressColor(percentage: number | undefined): string {
+    if (!percentage) return 'bg-gray-300';
+    if (percentage > 0.3) return 'bg-blue-600';
+    if (percentage > 0.2) return 'bg-blue-500';
+    if (percentage > 0.1) return 'bg-blue-400';
+    return 'bg-blue-300';
+  }
+
+  /**
+   * Retourne la classe CSS pour l'écart de comparaison
+   */
+  getComparisonClass(difference: number | undefined): string {
+    if (!difference) return '';
+    return difference > 0 ? 'text-green-600' : 'text-red-600';
   }
 }

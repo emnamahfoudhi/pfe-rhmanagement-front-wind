@@ -37,4 +37,4 @@ export function updatePosition(http: HttpClient, rootUrl: string, params: Update
   );
 }
 
-updatePosition.PATH = '/api/positions/{id}';
+updatePosition.PATH = '/positions/{id}';

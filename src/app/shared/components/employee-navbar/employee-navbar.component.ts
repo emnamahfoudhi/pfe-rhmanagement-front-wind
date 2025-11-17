@@ -5,6 +5,7 @@ import { Subscription, interval } from 'rxjs';
 import { AuthService } from '../../../services/auth-wrapper-service';
 import { NotificationDTO } from '../../../services/models/notification-dto';
 import { NotificationWrapperService } from '../../../services/services/notification-wrapper.service';
+import { ChatbotStateService } from '../../../services/chatbot-state.service';
 
 @Component({
   selector: 'app-employee-navbar',
@@ -19,23 +20,31 @@ export class EmployeeNavbarComponent implements OnInit, OnDestroy {
 
   userDropdownOpen = false;
   notificationsOpen = false;
+  chatbotOpen = false;
 
   // Notifications
   unreadNotifications: NotificationDTO[] = [];
   unreadCount = 0;
   loadingNotifications = false;
   private refreshSubscription?: Subscription;
+  private chatbotSubscription?: Subscription;
 
   constructor(
     private authService: AuthService,
     private notificationWrapperService: NotificationWrapperService,
-    private router: Router
+    private router: Router,
+    private chatbotStateService: ChatbotStateService
   ) {}
 
   ngOnInit(): void {
     // S'abonner au compteur de notifications
     this.notificationWrapperService.unreadCount$.subscribe(count => {
       this.unreadCount = count;
+    });
+
+    // S'abonner à l'état du chatbot
+    this.chatbotSubscription = this.chatbotStateService.isOpen$.subscribe(isOpen => {
+      this.chatbotOpen = isOpen;
     });
 
     // Rafraîchir les notifications toutes les 30 secondes
@@ -49,6 +58,9 @@ export class EmployeeNavbarComponent implements OnInit, OnDestroy {
   ngOnDestroy(): void {
     if (this.refreshSubscription) {
       this.refreshSubscription.unsubscribe();
+    }
+    if (this.chatbotSubscription) {
+      this.chatbotSubscription.unsubscribe();
     }
   }
 
@@ -78,6 +90,15 @@ export class EmployeeNavbarComponent implements OnInit, OnDestroy {
     if (this.notificationsOpen) {
       this.userDropdownOpen = false;
       this.loadUnreadNotifications();
+    }
+  }
+
+  toggleChatbot(): void {
+    this.chatbotStateService.toggle();
+    // Fermer les autres dropdowns
+    if (this.chatbotOpen) {
+      this.userDropdownOpen = false;
+      this.notificationsOpen = false;
     }
   }
 
@@ -116,6 +137,9 @@ export class EmployeeNavbarComponent implements OnInit, OnDestroy {
         return 'M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z';
       case 'LEAVE_REJECTED':
         return 'M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z';
+      case 'NEW_MESSAGE':
+      case 'MESSAGE_REPLY':
+        return 'M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z';
       default:
         return 'M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9';
     }
@@ -129,6 +153,9 @@ export class EmployeeNavbarComponent implements OnInit, OnDestroy {
         return 'text-green-500';
       case 'LEAVE_REJECTED':
         return 'text-red-500';
+      case 'NEW_MESSAGE':
+      case 'MESSAGE_REPLY':
+        return 'text-indigo-500';
       default:
         return 'text-gray-500';
     }
@@ -143,6 +170,18 @@ export class EmployeeNavbarComponent implements OnInit, OnDestroy {
 
   getLeaveIdFromNotification(notification: NotificationDTO): string | null {
     if (this.isLeaveNotification(notification) && notification.sourceId) {
+      return notification.sourceId.toString();
+    }
+    return null;
+  }
+
+  isMessageNotification(notification: NotificationDTO): boolean {
+    return notification.type === 'NEW_MESSAGE' ||
+           notification.type === 'MESSAGE_REPLY';
+  }
+
+  getMessageIdFromNotification(notification: NotificationDTO): string | null {
+    if (this.isMessageNotification(notification) && notification.sourceId) {
       return notification.sourceId.toString();
     }
     return null;

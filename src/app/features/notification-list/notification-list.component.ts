@@ -111,6 +111,9 @@ loadNotifications(page: number = 0): void {
       'LEAVE_REQUEST': 'Demande de congé',
       'LEAVE_APPROVED': 'Congé approuvé',
       'LEAVE_REJECTED': 'Congé refusé',
+      'PAYSLIP_CONFIRMED': 'Bulletin de paie',
+      'PAYMENT_PROCESSED': 'Paiement effectué',
+      'PAYSLIP_CORRECTION': 'Bulletin corrigé',
       'SYSTEM': 'Système',
       'ANNOUNCEMENT': 'Annonce'
     };
@@ -176,6 +179,13 @@ getNotificationRoute(actionUrl: string | undefined): any[] {
            notification.type === 'LEAVE_APPROVED' ||
            notification.type === 'LEAVE_REJECTED';
   }
+
+  // Vérifier si c'est une notification de paie
+  isPayslipNotification(notification: NotificationDTO): boolean {
+    return notification.type === 'PAYSLIP_CONFIRMED' ||
+           notification.type === 'PAYMENT_PROCESSED' ||
+           notification.type === 'PAYSLIP_CORRECTION';
+  }
 // NOUVELLE MÉTHODE : Obtenir l'ID du congé depuis la notification
 getLeaveIdFromNotification(notification: NotificationDTO): string | null {
   if (this.isLeaveNotification(notification)) {
@@ -206,5 +216,16 @@ getLeaveIdFromNotification(notification: NotificationDTO): string | null {
     console.error('Impossible de trouver l\'ID du congé pour la notification:', notification);
   }
 }
+
+  // Navigation vers la gestion des bulletins (admin)
+  navigateToPayrollManagement(notification: NotificationDTO): void {
+    console.log('Navigation vers gestion paie (admin):', notification);
+    
+    // Marquer comme lu
+    this.markAsRead(notification);
+    
+    // Naviguer vers la liste des bulletins admin
+    this.router.navigate(['/admin/payroll/bulletins']);
+  }
 
 }

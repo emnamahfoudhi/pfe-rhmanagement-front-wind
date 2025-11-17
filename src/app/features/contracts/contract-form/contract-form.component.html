@@ -139,7 +139,7 @@
             <!-- Salaire -->
             <div class="sm:col-span-3">
               <label for="salary" class="block text-sm font-medium text-gray-700">
-                Salaire brut annuel (€) *
+                Salaire brut mensuel (TND) *
               </label>
               <div class="mt-1">
                 <input
@@ -172,6 +172,82 @@
                   <span *ngIf="contractForm.get('workHoursPerWeek')?.errors?.['min']">Les heures doivent être positives</span>
                   <span *ngIf="contractForm.get('workHoursPerWeek')?.errors?.['max']">Les heures ne peuvent pas dépasser 50</span>
                 </div>
+              </div>
+            </div>
+
+            <!-- Mode de paiement -->
+            <div class="sm:col-span-3">
+              <label for="modePaiement" class="block text-sm font-medium text-gray-700">
+                Mode de paiement *
+              </label>
+              <div class="mt-1">
+                <select
+                  id="modePaiement"
+                  formControlName="modePaiement"
+                  class="shadow-sm focus:ring-blue-500 focus:border-blue-500 block w-full sm:text-sm border-gray-300 rounded-md"
+                >
+                  <option value="">Sélectionner...</option>
+                  <option value="VIREMENT">💳 Virement bancaire</option>
+                  <option value="CHEQUE">📝 Chèque</option>
+                  <option value="ESPECES">💵 Espèces</option>
+                </select>
+                <div *ngIf="contractForm.get('modePaiement')?.invalid && contractForm.get('modePaiement')?.touched" class="mt-1 text-sm text-red-600">
+                  Le mode de paiement est requis
+                </div>
+              </div>
+            </div>
+
+            <!-- RIB (si VIREMENT) -->
+            <div class="sm:col-span-3" *ngIf="contractForm.get('modePaiement')?.value === 'VIREMENT'">
+              <label for="rib" class="block text-sm font-medium text-gray-700">
+                RIB (20 chiffres) *
+              </label>
+              <div class="mt-1">
+                <input
+                  type="text"
+                  id="rib"
+                  formControlName="rib"
+                  maxlength="20"
+                  placeholder="12345678901234567890"
+                  class="shadow-sm focus:ring-blue-500 focus:border-blue-500 block w-full sm:text-sm border-gray-300 rounded-md"
+                >
+                <p class="mt-1 text-xs text-gray-500">Format tunisien: 20 chiffres</p>
+                <div *ngIf="contractForm.get('rib')?.invalid && contractForm.get('rib')?.touched" class="mt-1 text-sm text-red-600">
+                  <span *ngIf="contractForm.get('rib')?.errors?.['required']">Le RIB est requis pour un virement</span>
+                  <span *ngIf="contractForm.get('rib')?.errors?.['pattern']">Le RIB doit contenir exactement 20 chiffres</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Banque (si VIREMENT) -->
+            <div class="sm:col-span-3" *ngIf="contractForm.get('modePaiement')?.value === 'VIREMENT'">
+              <label for="banque" class="block text-sm font-medium text-gray-700">
+                Banque
+              </label>
+              <div class="mt-1">
+                <input
+                  type="text"
+                  id="banque"
+                  formControlName="banque"
+                  placeholder="Ex: Banque de Tunisie"
+                  class="shadow-sm focus:ring-blue-500 focus:border-blue-500 block w-full sm:text-sm border-gray-300 rounded-md"
+                >
+              </div>
+            </div>
+
+            <!-- Agence (si VIREMENT) -->
+            <div class="sm:col-span-3" *ngIf="contractForm.get('modePaiement')?.value === 'VIREMENT'">
+              <label for="agence" class="block text-sm font-medium text-gray-700">
+                Agence
+              </label>
+              <div class="mt-1">
+                <input
+                  type="text"
+                  id="agence"
+                  formControlName="agence"
+                  placeholder="Ex: Agence Centre-Ville Tunis"
+                  class="shadow-sm focus:ring-blue-500 focus:border-blue-500 block w-full sm:text-sm border-gray-300 rounded-md"
+                >
               </div>
             </div>
 

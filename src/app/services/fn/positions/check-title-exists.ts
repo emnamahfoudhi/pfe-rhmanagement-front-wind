@@ -39,4 +39,4 @@ export function checkTitleExists(http: HttpClient, rootUrl: string, params: Chec
   );
 }
 
-checkTitleExists.PATH = '/api/positions/check-title';
+checkTitleExists.PATH = '/positions/check-title';

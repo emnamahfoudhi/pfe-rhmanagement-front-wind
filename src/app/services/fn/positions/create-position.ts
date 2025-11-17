@@ -31,4 +31,4 @@ export function createPosition(http: HttpClient, rootUrl: string, params: Create
   );
 }
 
-createPosition.PATH = '/api/positions';
+createPosition.PATH = '/positions';

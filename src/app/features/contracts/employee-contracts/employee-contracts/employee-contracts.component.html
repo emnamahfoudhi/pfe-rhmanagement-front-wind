@@ -102,7 +102,7 @@
         </div>
 
         <div>
-          <label for="salary" class="block text-sm font-medium text-gray-700">Salaire brut (€) *</label>
+          <label for="salary" class="block text-sm font-medium text-gray-700">Salaire brut mensuel (TND) *</label>
           <input
             type="number"
             id="salary"
@@ -295,7 +295,11 @@
             </div>
             <div class="mr-6">
               <span class="font-medium text-gray-700">Salaire:</span>
-              <span class="ml-1">{{ contract.salary }} €</span>
+              <span class="ml-1">{{ contract.salary }} TND</span>
+            </div>
+            <div class="mr-6">
+              <span class="font-medium text-gray-700">Mode paiement:</span>
+              <span class="ml-1">{{ getModePaiementLabel(contract.modePaiement) }}</span>
             </div>
             <div>
               <span class="font-medium text-gray-700">Heures:</span>

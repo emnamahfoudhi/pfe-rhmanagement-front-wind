@@ -8,4 +8,10 @@ export interface ContractUpdateDto {
   startDate?: string;
   type?: 'CDI' | 'CDD' | 'STAGE' | 'INTERIM' | 'FREELANCE' | 'APPRENTICESHIP' | 'PART_TIME';
   workHoursPerWeek?: number;
+  
+  // Mode de paiement et informations bancaires
+  modePaiement?: 'VIREMENT' | 'CHEQUE' | 'ESPECES';
+  rib?: string;
+  banque?: string;
+  agence?: string;
 }

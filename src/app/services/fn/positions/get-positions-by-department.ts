@@ -33,4 +33,4 @@ export function getPositionsByDepartment(http: HttpClient, rootUrl: string, para
   );
 }
 
-getPositionsByDepartment.PATH = '/api/positions/department/{departmentId}';
+getPositionsByDepartment.PATH = '/positions/department/{departmentId}';

@@ -5,7 +5,8 @@
 export interface AuthenticationResponse {
   email?: string;
   fullName?: string;
-  roles?: Array<number>;
+  roles?: Array<string>;
   token?: string;
+  employeeId?: number;
 }
 

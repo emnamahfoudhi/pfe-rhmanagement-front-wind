@@ -27,4 +27,4 @@ export function getActivePositions(http: HttpClient, rootUrl: string, params?: G
   );
 }
 
-getActivePositions.PATH = '/api/positions/active';
+getActivePositions.PATH = '/positions/active';

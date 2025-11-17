@@ -123,4 +123,13 @@ export class ContractListComponent implements OnInit {
     };
     return classMap[status] || 'bg-gray-100 text-gray-800';
   }
+
+  getModePaiementLabel(mode: string | undefined): string {
+    const labels: { [key: string]: string } = {
+      'VIREMENT': '💳 Virement',
+      'CHEQUE': '📝 Chèque',
+      'ESPECES': '💵 Espèces'
+    };
+    return labels[mode || ''] || '';
+  }
 }

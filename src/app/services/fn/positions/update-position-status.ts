@@ -40,4 +40,4 @@ export function updatePositionStatus(http: HttpClient, rootUrl: string, params: 
   );
 }
 
-updatePositionStatus.PATH = '/api/positions/{id}/status';
+updatePositionStatus.PATH = '/positions/{id}/status';

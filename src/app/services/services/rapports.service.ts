@@ -27,8 +27,11 @@ import { getEmployeeDistributionReport } from '../fn/rapports/get-employee-distr
 import { GetEmployeeDistributionReport$Params } from '../fn/rapports/get-employee-distribution-report';
 import { getSalaryCostReport } from '../fn/rapports/get-salary-cost-report';
 import { GetSalaryCostReport$Params } from '../fn/rapports/get-salary-cost-report';
+import { getPayrollStatistics } from '../fn/rapports/get-payroll-statistics';
+import { GetPayrollStatistics$Params } from '../fn/rapports/get-payroll-statistics';
 import { getTurnoverReport } from '../fn/rapports/get-turnover-report';
 import { GetTurnoverReport$Params } from '../fn/rapports/get-turnover-report';
+import { PayrollStatisticsDto } from '../models/payroll-statistics-dto';
 import { SalaryCostReportDto } from '../models/salary-cost-report-dto';
 import { TurnoverReportDto } from '../models/turnover-report-dto';
 
@@ -119,6 +122,48 @@ export class RapportsService extends BaseService {
     return this.getSalaryCostReport$Response(params, context).pipe(
       map(
         (r: StrictHttpResponse<SalaryCostReportDto>): SalaryCostReportDto =>
+          r.body
+      )
+    );
+  }
+
+  /** Path part for operation `getPayrollStatistics()` */
+  static readonly GetPayrollStatisticsPath = '/reports/payroll/{year}';
+
+  /**
+   * Statistiques de paie professionnelles.
+   *
+   * Génère des statistiques détaillées de paie basées sur les bulletins confirmés
+   *
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `getPayrollStatistics()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  getPayrollStatistics$Response(
+    params: GetPayrollStatistics$Params,
+    context?: HttpContext
+  ): Observable<StrictHttpResponse<PayrollStatisticsDto>> {
+    return getPayrollStatistics(this.http, this.rootUrl, params, context);
+  }
+
+  /**
+   * Statistiques de paie professionnelles.
+   *
+   * Génère des statistiques détaillées de paie basées sur les bulletins confirmés
+   *
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `getPayrollStatistics$Response()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  getPayrollStatistics(
+    params: GetPayrollStatistics$Params,
+    context?: HttpContext
+  ): Observable<PayrollStatisticsDto> {
+    return this.getPayrollStatistics$Response(params, context).pipe(
+      map(
+        (r: StrictHttpResponse<PayrollStatisticsDto>): PayrollStatisticsDto =>
           r.body
       )
     );

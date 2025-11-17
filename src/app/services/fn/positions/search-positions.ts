@@ -53,4 +53,4 @@ export function searchPositions(http: HttpClient, rootUrl: string, params: Searc
   );
 }
 
-searchPositions.PATH = '/api/positions/search';
+searchPositions.PATH = '/positions/search';

@@ -38,6 +38,17 @@ export class ContractFormComponent implements OnInit {
   ngOnInit(): void {
     this.loading = true;
 
+    // Validation conditionnelle du RIB selon le mode de paiement
+    this.contractForm.get('modePaiement')?.valueChanges.subscribe(mode => {
+      const ribControl = this.contractForm.get('rib');
+      if (mode === 'VIREMENT') {
+        ribControl?.setValidators([Validators.required, Validators.pattern(/^\d{20}$/)]);
+      } else {
+        ribControl?.clearValidators();
+      }
+      ribControl?.updateValueAndValidity();
+    });
+
     // Charger la liste des employés pour le formulaire
     this.employeeService.getAllEmployees({
       pageable: {
@@ -74,6 +85,10 @@ export class ContractFormComponent implements OnInit {
       endDate: [''],
       salary: [null, [Validators.required, Validators.min(0)]],
       workHoursPerWeek: [35, [Validators.required, Validators.min(0), Validators.max(50)]],
+      modePaiement: ['VIREMENT', Validators.required],
+      rib: [''],
+      banque: [''],
+      agence: [''],
       status: ['DRAFT', Validators.required]
     });
   }
@@ -124,7 +139,11 @@ export class ContractFormComponent implements OnInit {
           startDate: formValue.startDate,
           endDate: formValue.endDate || null,
           salary: formValue.salary,
-          workHoursPerWeek: formValue.workHoursPerWeek
+          workHoursPerWeek: formValue.workHoursPerWeek,
+          modePaiement: formValue.modePaiement,
+          rib: formValue.rib || null,
+          banque: formValue.banque || null,
+          agence: formValue.agence || null
         }
       }).subscribe({
         next: () => {
@@ -150,7 +169,11 @@ export class ContractFormComponent implements OnInit {
           endDate: formValue.endDate || null,
           salary: formValue.salary,
           workHoursPerWeek: formValue.workHoursPerWeek,
-          status: formValue.status
+          status: formValue.status,
+          modePaiement: formValue.modePaiement,
+          rib: formValue.rib || null,
+          banque: formValue.banque || null,
+          agence: formValue.agence || null
         }
       }).subscribe({
         next: () => {

@@ -1,369 +1,352 @@
-<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-  <div class="md:flex md:items-center md:justify-between">
-    <div class="flex-1 min-w-0">
-      <h2 class="text-2xl font-bold leading-7 text-gray-900 sm:text-3xl sm:truncate">
-        Rapport des Coûts Salariaux
-      </h2>
-      <p class="mt-1 text-sm text-gray-500">
-        Analyse détaillée des dépenses salariales
-      </p>
-    </div>
-    <div class="mt-4 flex md:mt-0 md:ml-4">
-      <form [formGroup]="filterForm" class="flex items-center space-x-2">
-        <div>
-          <label for="year" class="block text-sm font-medium text-gray-700">Année</label>
-          <select id="year" formControlName="year" class="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm rounded-md">
-            <option [value]="currentYear - 2">{{ currentYear - 2 }}</option>
-            <option [value]="currentYear - 1">{{ currentYear - 1 }}</option>
-            <option [value]="currentYear">{{ currentYear }}</option>
-          </select>
-        </div>
-        <div class="ml-2 mt-6">
-          <button (click)="downloadReport()" type="button" class="inline-flex items-center px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">
-            <svg class="-ml-1 mr-2 h-5 w-5 text-gray-500" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
-              <path fill-rule="evenodd" d="M3 17a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm3.293-7.707a1 1 0 011.414 0L9 10.586V3a1 1 0 112 0v7.586l1.293-1.293a1 1 0 111.414 1.414l-3 3a1 1 0 01-1.414 0l-3-3a1 1 0 010-1.414z" clip-rule="evenodd" />
-            </svg>
-            Télécharger
-          </button>
-        </div>
-      </form>
-    </div>
+<!--
+  ===============================================
+  TEMPLATE HTML COMPLET POUR SALARY-REPORT.COMPONENT.HTML
+  Copiez ce contenu dans le fichier salary-report.component.html
+  ===============================================
+-->
+
+<div class="salary-report-container">
+
+  <!-- ========== HEADER ========== -->
+  <div class="report-header">
+    <h1>Rapport de Paie</h1>
+    <p>Analyse détaillée basée sur les bulletins de paie confirmés</p>
   </div>
 
-  <!-- Loading state -->
-  <div *ngIf="loading" class="mt-6 flex justify-center">
-    <div class="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-blue-500"></div>
+  <!-- ========== FILTERS ========== -->
+  <div class="filters-section">
+    <form [formGroup]="filterForm" class="filters-form">
+      <div class="filter-group">
+        <label for="year">Année</label>
+        <select id="year" formControlName="year">
+          <option [value]="currentYear - 2">{{ currentYear - 2 }}</option>
+          <option [value]="currentYear - 1">{{ currentYear - 1 }}</option>
+          <option [value]="currentYear">{{ currentYear }}</option>
+          <option [value]="currentYear + 1">{{ currentYear + 1 }}</option>
+        </select>
+      </div>
+
+      <div class="filter-group">
+        <label for="month">Période</label>
+        <select id="month" formControlName="month">
+          <option *ngFor="let m of months" [ngValue]="m.value">
+            {{ m.label }}
+          </option>
+        </select>
+      </div>
+
+      <button
+        type="button"
+        class="download-btn"
+        (click)="downloadReport()"
+        [disabled]="loading">
+        📥 Télécharger PDF
+      </button>
+    </form>
   </div>
 
-  <!-- Error state -->
-  <div *ngIf="error" class="mt-6 bg-red-50 border-l-4 border-red-400 p-4">
-    <div class="flex">
-      <div class="flex-shrink-0">
-        <svg class="h-5 w-5 text-red-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
-          <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd" />
-        </svg>
-      </div>
-      <div class="ml-3">
-        <p class="text-sm text-red-700">{{ error }}</p>
-      </div>
-    </div>
+  <!-- ========== LOADING ========== -->
+  <div *ngIf="loading" class="loading-spinner">
+    <div class="spinner"></div>
   </div>
 
-  <!-- Report content -->
-  <div *ngIf="!loading && !error && report" class="mt-8">
-    <!-- Summary cards -->
-    <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4 mb-8">
-      <div class="bg-white overflow-hidden shadow rounded-lg">
-        <div class="p-5">
-          <div class="flex items-center">
-            <div class="flex-shrink-0 bg-green-100 rounded-md p-3">
-              <svg class="h-6 w-6 text-green-600" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-              </svg>
-            </div>
-            <div class="ml-5 w-0 flex-1">
-              <dt class="text-sm font-medium text-gray-500 truncate">
-                Coût Total
-              </dt>
-              <dd class="flex items-baseline">
-                <div class="text-2xl font-semibold text-gray-900">
-                  {{ formatMontant(report.totalSalaryCost || 0) }}
-                </div>
-              </dd>
-            </div>
-          </div>
-        </div>
+  <!-- ========== ERROR ========== -->
+  <div *ngIf="error" class="error-message">
+    <span class="error-icon">⚠️</span>
+    <span>{{ error }}</span>
+  </div>
+
+  <!-- ========== RAPPORT ========== -->
+  <div *ngIf="report && !loading" class="report-content">
+
+    <!-- ========== KPIs PRINCIPAUX (LIGNE 1) ========== -->
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-icon blue">💰</div>
+        <div class="kpi-label">Masse Salariale Brute</div>
+        <div class="kpi-value">{{ formatTND(report.totalGrossSalary) }}</div>
+        <div class="kpi-description">Total salaires bruts</div>
       </div>
 
-      <div class="bg-white overflow-hidden shadow rounded-lg">
-        <div class="p-5">
-          <div class="flex items-center">
-            <div class="flex-shrink-0 bg-blue-100 rounded-md p-3">
-              <svg class="h-6 w-6 text-blue-600" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-              </svg>
-            </div>
-            <div class="ml-5 w-0 flex-1">
-              <dt class="text-sm font-medium text-gray-500 truncate">
-                Salaire Moyen
-              </dt>
-              <dd class="flex items-baseline">
-                <div class="text-2xl font-semibold text-gray-900">
-                  {{ formatMontant(report.averageSalary || 0) }}
-                </div>
-              </dd>
-            </div>
-          </div>
-        </div>
+      <div class="kpi-card">
+        <div class="kpi-icon green">💸</div>
+        <div class="kpi-label">Masse Salariale Nette</div>
+        <div class="kpi-value">{{ formatTND(report.totalNetSalary) }}</div>
+        <div class="kpi-description">Total salaires nets</div>
       </div>
 
-      <div class="bg-white overflow-hidden shadow rounded-lg">
-        <div class="p-5">
-          <div class="flex items-center">
-            <div class="flex-shrink-0 bg-yellow-100 rounded-md p-3">
-              <svg class="h-6 w-6 text-yellow-600" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10" />
-              </svg>
-            </div>
-            <div class="ml-5 w-0 flex-1">
-              <dt class="text-sm font-medium text-gray-500 truncate">
-                Salaire Médian
-              </dt>
-              <dd class="flex items-baseline">
-                <div class="text-2xl font-semibold text-gray-900">
-                  {{ formatMontant(report.medianSalary || 0) }}
-                </div>
-              </dd>
-            </div>
-          </div>
-        </div>
+      <div class="kpi-card">
+        <div class="kpi-icon orange">📊</div>
+        <div class="kpi-label">Charges Patronales</div>
+        <div class="kpi-value">{{ formatTND(report.totalEmployerCharges) }}</div>
+        <div class="kpi-description">20% du brut (estimation)</div>
       </div>
 
-      <div class="bg-white overflow-hidden shadow rounded-lg">
-        <div class="p-5">
-          <div class="flex items-center">
-            <div class="flex-shrink-0 bg-purple-100 rounded-md p-3">
-              <svg class="h-6 w-6 text-purple-600" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
-              </svg>
-            </div>
-            <div class="ml-5 w-0 flex-1">
-              <dt class="text-sm font-medium text-gray-500 truncate">
-                Écart Min-Max
-              </dt>
-              <dd class="flex items-baseline">
-                <div class="text-sm font-semibold text-gray-900">
-                  {{ formatMontant(report.minSalary || 0) }} - {{ formatMontant(report.maxSalary || 0) }}
-                </div>
-              </dd>
-            </div>
-          </div>
-        </div>
+      <div class="kpi-card">
+        <div class="kpi-icon red">💼</div>
+        <div class="kpi-label">Coût Total Entreprise</div>
+        <div class="kpi-value">{{ formatTND(report.totalPayrollCost) }}</div>
+        <div class="kpi-description">Brut + charges patronales</div>
       </div>
     </div>
 
-    <!-- Monthly salary cost chart -->
-    <div class="bg-white shadow overflow-hidden sm:rounded-lg mb-8">
-      <div class="px-4 py-5 sm:px-6 border-b border-gray-200">
-        <h3 class="text-lg leading-6 font-medium text-gray-900">
-          Coûts salariaux par département
-        </h3>
-        <p class="mt-1 max-w-2xl text-sm text-gray-500">
-          Répartition des coûts salariaux par département
-        </p>
+    <!-- ========== KPIs MOYENNES (LIGNE 2) ========== -->
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-icon blue">💵</div>
+        <div class="kpi-label">Salaire Brut Moyen</div>
+        <div class="kpi-value">{{ formatTND(report.averageGrossSalary) }}</div>
       </div>
-      <div class="px-4 py-5 sm:p-6">
-        <div class="overflow-x-auto">
-          <table class="min-w-full divide-y divide-gray-200">
-            <thead class="bg-gray-50">
-            <tr>
-              <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                Département
-              </th>
-              <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                Effectif
-              </th>
-              <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                Coût total
-              </th>
-              <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                Salaire moyen
-              </th>
-              <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                Pourcentage
-              </th>
-            </tr>
-            </thead>
-            <tbody class="bg-white divide-y divide-gray-200">
-            <tr *ngFor="let dept of report.departmentCosts">
-              <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
-                {{ dept.departmentName }}
-              </td>
-              <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                {{ dept.employeeCount }}
-              </td>
-              <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                {{ formatMontant(dept.totalCost || 0) }}
-              </td>
-              <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                {{ formatMontant(dept.averageSalary || 0) }}
-              </td>
-              <td class="px-6 py-4 whitespace-nowrap">
-                <div class="flex items-center">
-                  <div class="w-20 bg-gray-200 rounded-full h-2.5">
-                    <div class="bg-green-600 h-2.5 rounded-full" [style.width]="(dept.percentageOfTotal! * 100) + '%'"></div>
-                  </div>
-                  <span class="ml-2 text-sm text-gray-700">{{ dept.percentageOfTotal | percent:'1.1-1' }}</span>
-                </div>
-              </td>
-            </tr>
-            </tbody>
-          </table>
-        </div>
+
+      <div class="kpi-card">
+        <div class="kpi-icon green">💵</div>
+        <div class="kpi-label">Salaire Net Moyen</div>
+        <div class="kpi-value">{{ formatTND(report.averageNetSalary) }}</div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-icon orange">📉</div>
+        <div class="kpi-label">Taux de Retenue Moyen</div>
+        <div class="kpi-value">{{ formatPercent(report.averageDeductionRate) }}</div>
+        <div class="kpi-description">Déductions / Brut</div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-icon purple">👥</div>
+        <div class="kpi-label">Employés Payés</div>
+        <div class="kpi-value">{{ report.totalEmployees }}</div>
+        <div class="kpi-description">{{ report.totalBulletins }} bulletins</div>
       </div>
     </div>
-  </div>
 
-  <!-- Empty state -->
-  <div *ngIf="!loading && !error && !report" class="mt-8 text-center py-12 bg-white shadow rounded-lg">
-    <svg class="mx-auto h-12 w-12 text-gray-400" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-    </svg>
-    <h3 class="mt-2 text-sm font-medium text-gray-900">Aucune donnée disponible</h3>
-    <p class="mt-1 text-sm text-gray-500">Aucune donnée de coûts salariaux n'est disponible pour l'année sélectionnée.</p>
-  </div>
-</div>
-<!-- Évolution mensuelle des coûts salariaux -->
-<div class="bg-white shadow overflow-hidden sm:rounded-lg mb-8">
-  <div class="px-4 py-5 sm:px-6 border-b border-gray-200">
-    <h3 class="text-lg leading-6 font-medium text-gray-900">
-      Évolution mensuelle des coûts salariaux
-    </h3>
-    <p class="mt-1 max-w-2xl text-sm text-gray-500">
-      Masse salariale mensuelle pour l'année {{ report?.year }}
-    </p>
-  </div>
-  <div class="px-4 py-5 sm:p-6">
-    <!-- Barchart corrigé -->
-    <div class="h-80 flex items-end justify-between space-x-1">
-      <ng-container *ngFor="let month of report?.monthlyCosts">
-        <div class="flex flex-col items-center flex-1">
-          <!-- Conteneur de barre avec hauteur fixe -->
-          <div class="relative h-64 w-full flex items-end"> <!-- Hauteur fixe de 16rem -->
-            <div
-              class="w-full bg-gradient-to-t from-blue-500 to-blue-600 rounded-t hover:from-blue-600 hover:to-blue-700 transition-all duration-300"
-              [style.height]="getBarHeight(month.totalCost || 0)"
-              [title]="formatMontant(month.totalCost || 0)"
-            >
+    <!-- ========== COTISATIONS (LIGNE 3) ========== -->
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-icon blue">🏛️</div>
+        <div class="kpi-label">CNSS (9.18%)</div>
+        <div class="kpi-value">{{ formatTND(report.totalCNSS) }}</div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-icon green">🏥</div>
+        <div class="kpi-label">CSS (1%)</div>
+        <div class="kpi-value">{{ formatTND(report.totalCSS) }}</div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-icon orange">💰</div>
+        <div class="kpi-label">IRPP</div>
+        <div class="kpi-value">{{ formatTND(report.totalIRPP) }}</div>
+        <div class="kpi-description">Impôt sur le revenu</div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-icon red">📊</div>
+        <div class="kpi-label">Taux de Charge Global</div>
+        <div class="kpi-value">{{ formatPercent(report.globalChargeRate) }}</div>
+        <div class="kpi-description">(Déductions + Charges) / Brut</div>
+      </div>
+    </div>
+
+    <!-- ========== ÉVOLUTION MENSUELLE ========== -->
+    <div *ngIf="isAnnualReport() && report.monthlyEvolution && report.monthlyEvolution.length > 0" class="section-card">
+      <h3>📈 Évolution Mensuelle de la Masse Salariale</h3>
+      <div class="chart-container">
+        <div class="bar-chart">
+          <div *ngFor="let m of report.monthlyEvolution" class="bar-container">
+            <div class="bar-wrapper">
+              <div
+                class="bar"
+                [style.height]="getBarHeight(m.totalPayrollCost)"
+                [title]="formatTND(m.totalPayrollCost)">
+              </div>
             </div>
-          </div>
-          <!-- Labels -->
-          <div class="mt-2 text-xs text-gray-500 text-center font-medium">
-            {{ getMonthName(month.month || 0) }}
-          </div>
-          <div class="text-xs font-medium text-gray-700 mt-1">
-            {{ formatMontant(month.totalCost || 0) }}
+            <div class="month-label">{{ m.monthName }}</div>
+            <div class="amount">{{ formatTND(m.totalPayrollCost) }}</div>
           </div>
         </div>
-      </ng-container>
+      </div>
     </div>
 
-    <!-- Légende et axe Y optionnel -->
-    <div class="mt-4 flex justify-between items-center text-xs text-gray-500">
-      <span>Mois</span>
-      <span>Coûts salariaux (€)</span>
-    </div>
-  </div>
-</div>
-
-<!-- Contract type costs -->
-<div class="bg-white shadow overflow-hidden sm:rounded-lg mb-8">
-  <div class="px-4 py-5 sm:px-6 border-b border-gray-200">
-    <h3 class="text-lg leading-6 font-medium text-gray-900">
-      Coûts par type de contrat
-    </h3>
-    <p class="mt-1 max-w-2xl text-sm text-gray-500">
-      Répartition des coûts salariaux par type de contrat
-    </p>
-  </div>
-  <div class="px-4 py-5 sm:p-6">
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-      <!-- Table view -->
-      <div class="overflow-x-auto">
-        <table class="min-w-full divide-y divide-gray-200">
-          <thead class="bg-gray-50">
+    <!-- ========== RÉPARTITION PAR DÉPARTEMENT ========== -->
+    <div *ngIf="report.departmentBreakdown && report.departmentBreakdown.length > 0" class="section-card">
+      <h3>🏢 Répartition par Département</h3>
+      <table class="data-table">
+        <thead>
           <tr>
-            <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-              Type de contrat
-            </th>
-            <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-              Coût total
-            </th>
+            <th>Département</th>
+            <th class="number">Effectif</th>
+            <th class="number">Masse Salariale</th>
+            <th class="number">Coût Total</th>
+            <th class="number">Moyenne</th>
+            <th>% du Total</th>
           </tr>
-          </thead>
-          <tbody class="bg-white divide-y divide-gray-200">
-          <ng-container *ngFor="let item of (report?.costByContractType || {}) | keyvalue">
-            <tr>
-              <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
-                {{ item.key === 'CDI' ? 'CDI' :
-                item.key === 'CDD' ? 'CDD' :
-                  item.key === 'STAGE' ? 'Stage' :
-                    item.key === 'INTERIM' ? 'Intérim' :
-                      item.key === 'FREELANCE' ? 'Freelance' :
-                        item.key === 'APPRENTICESHIP' ? 'Apprentissage' :
-                          item.key === 'PART_TIME' ? 'Temps partiel' : item.key }}
-              </td>
-              <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                {{ formatMontant(item.value) }}
-              </td>
-            </tr>
-          </ng-container>
-          </tbody>
-        </table>
-      </div>
+        </thead>
+        <tbody>
+          <tr *ngFor="let dept of report.departmentBreakdown">
+            <td><strong>{{ dept.departmentName }}</strong> ({{ dept.departmentCode }})</td>
+            <td class="number">{{ dept.employeeCount }}</td>
+            <td class="number">{{ formatTND(dept.totalGross) }}</td>
+            <td class="number">{{ formatTND(dept.totalPayrollCost) }}</td>
+            <td class="number">{{ formatTND(dept.averageGross) }}</td>
+            <td>
+              <div class="progress-bar">
+                <div
+                  class="progress-fill"
+                  [ngClass]="getProgressColor(dept.percentageOfTotalCost)"
+                  [style.width.%]="(dept.percentageOfTotalCost || 0) * 100">
+                </div>
+              </div>
+              {{ formatPercent((dept.percentageOfTotalCost || 0) * 100) }}
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
 
-      <!-- Visual representation could be a pie chart here -->
-      <div class="flex flex-col space-y-4">
-        <div *ngFor="let item of (report?.costByContractType || {}) | keyvalue">
-          <div class="flex items-center justify-between">
-                <span class="text-sm font-medium text-gray-900">
-                  {{ item.key === 'CDI' ? 'CDI' :
-                  item.key === 'CDD' ? 'CDD' :
-                    item.key === 'STAGE' ? 'Stage' :
-                      item.key === 'INTERIM' ? 'Intérim' :
-                        item.key === 'FREELANCE' ? 'Freelance' :
-                          item.key === 'APPRENTICESHIP' ? 'Apprentissage' :
-                            item.key === 'PART_TIME' ? 'Temps partiel' : item.key }}
-                </span>
-            <span class="text-sm text-gray-700">{{ formatMontant(item.value) }}</span>
-          </div>
-          <div class="w-full bg-gray-200 rounded-full h-2.5 mt-1">
-            <div class="h-2.5 rounded-full" [ngClass]="getColorForPercentage(item.value / (report?.totalSalaryCost || 1))"
-                 [style.width]="((item.value / (report?.totalSalaryCost || 1)) * 100) + '%'"></div>
+    <!-- ========== RÉPARTITION PAR STRUCTURE SALARIALE ========== -->
+    <div *ngIf="report.structureBreakdown && report.structureBreakdown.length > 0" class="section-card">
+      <h3>📋 Répartition par Structure Salariale</h3>
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Structure</th>
+            <th class="number">Effectif</th>
+            <th class="number">Masse Brute</th>
+            <th class="number">Masse Nette</th>
+            <th class="number">Taux Retenue</th>
+            <th>% du Total</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let struct of report.structureBreakdown">
+            <td><strong>{{ struct.structureName }}</strong> ({{ struct.structureCode }})</td>
+            <td class="number">{{ struct.employeeCount }}</td>
+            <td class="number">{{ formatTND(struct.totalGross) }}</td>
+            <td class="number">{{ formatTND(struct.totalNet) }}</td>
+            <td class="number">{{ formatPercent(struct.averageDeductionRate) }}</td>
+            <td>
+              <div class="progress-bar">
+                <div
+                  class="progress-fill"
+                  [style.width.%]="(struct.percentageOfTotal || 0) * 100">
+                </div>
+              </div>
+              {{ formatPercent((struct.percentageOfTotal || 0) * 100) }}
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- ========== MODES DE PAIEMENT ========== -->
+    <div *ngIf="report.paymentModeStats && objectKeys(report.paymentModeStats).length > 0" class="section-card">
+      <h3>💳 Répartition par Mode de Paiement</h3>
+      <div class="payment-modes-grid">
+        <div *ngFor="let mode of objectKeys(report.paymentModeStats)" class="mode-card">
+          <div class="mode-icon">{{ getModeIcon(mode) }}</div>
+          <div class="mode-name">{{ getModeLabel(mode) }}</div>
+          <div class="mode-count">{{ report.paymentModeStats[mode].employeeCount }} employés</div>
+          <div class="mode-amount">{{ formatTND(report.paymentModeStats[mode].totalAmount) }}</div>
+          <div class="mode-percentage">
+            {{ formatPercent((report.paymentModeStats[mode].percentageOfTotal || 0) * 100) }}
           </div>
         </div>
       </div>
     </div>
+
+    <!-- ========== COMPARAISON CONTRAT VS RÉEL ========== -->
+    <div *ngIf="report.salaryComparison" class="section-card">
+      <h3>🔄 Comparaison Salaire Contractuel vs Réel</h3>
+
+      <div class="comparison-grid">
+        <div class="comparison-card">
+          <div class="label">Salaire Contractuel Moyen</div>
+          <div class="value">{{ formatTND(report.salaryComparison.averageContractualSalary) }}</div>
+        </div>
+
+        <div class="comparison-card">
+          <div class="label">Salaire Brut Réel Moyen</div>
+          <div class="value">{{ formatTND(report.salaryComparison.averageActualGross) }}</div>
+        </div>
+
+        <div
+          class="comparison-card"
+          [ngClass]="{
+            'positive': report.salaryComparison.grossDifference && report.salaryComparison.grossDifference > 0,
+            'negative': report.salaryComparison.grossDifference && report.salaryComparison.grossDifference < 0
+          }">
+          <div class="label">Écart</div>
+          <div class="value">
+            {{ report.salaryComparison.grossDifference && report.salaryComparison.grossDifference > 0 ? '+' : '' }}
+            {{ formatTND(report.salaryComparison.grossDifference) }}
+            ({{ formatPercent(report.salaryComparison.grossDifferencePercentage) }})
+          </div>
+        </div>
+      </div>
+
+      <div class="reasons">
+        <h4>📌 Raisons des écarts:</h4>
+        <ul>
+          <li>❌ Déductions absences: {{ formatTND(report.salaryComparison.totalAbsenceDeductions) }}</li>
+          <li>✅ Primes: +{{ formatTND(report.salaryComparison.totalBonuses) }}</li>
+          <li>⏰ Heures supplémentaires: +{{ formatTND(report.salaryComparison.totalOvertime) }}</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- ========== TOP 10 SALAIRES ========== -->
+    <div *ngIf="report.topSalaries && report.topSalaries.length > 0" class="section-card">
+      <h3>🏆 Top 10 Salaires</h3>
+      <table class="data-table top-salaries-table">
+        <thead>
+          <tr>
+            <th>Rang</th>
+            <th>Employé</th>
+            <th>Département</th>
+            <th>Poste</th>
+            <th class="number">Brut</th>
+            <th class="number">Net</th>
+            <th class="number">Retenues</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let top of report.topSalaries; let i = index">
+            <td><strong>{{ i + 1 }}</strong></td>
+            <td>{{ top.employeeName }}</td>
+            <td>{{ top.departmentName }}</td>
+            <td>{{ top.positionTitle }}</td>
+            <td class="number">{{ formatTND(top.grossSalary) }}</td>
+            <td class="number">{{ formatTND(top.netSalary) }}</td>
+            <td class="number">{{ formatTND(top.totalDeductions) }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- ========== INDICATEURS DE PERFORMANCE ========== -->
+    <div class="section-card">
+      <h3>📊 Indicateurs de Performance</h3>
+      <div class="indicators-grid">
+        <div class="indicator-card">
+          <div class="label">Écart-type des Salaires</div>
+          <div class="value">{{ formatTND(report.salaryStandardDeviation) }}</div>
+          <div class="description">Mesure de la dispersion salariale</div>
+        </div>
+
+        <div class="indicator-card">
+          <div class="label">Coefficient de Variation</div>
+          <div class="value">{{ formatPercent(report.coefficientOfVariation) }}</div>
+          <div class="description">Indicateur d'équité salariale</div>
+        </div>
+
+        <div class="indicator-card">
+          <div class="label">Bulletins Traités</div>
+          <div class="value">{{ report.totalBulletins }}</div>
+          <div class="description">Pour {{ report.totalEmployees }} employés</div>
+        </div>
+      </div>
+    </div>
+
   </div>
 </div>
-
-<!-- Department salary costs -->
-<div class="bg-white shadow overflow-hidden sm:rounded-lg">
-  <div class="px-4 py-5 sm:px-6 border-b border-gray-200">
-    <h3 class="text-lg leading-6 font-medium text-gray-900">
-      Coûts salariaux par département
-    </h3>
-    <p class="mt-1 max-w-2xl text-sm text-gray-500">
-      Répartition des coûts salariaux par département
-    </p>
-    </div>
-    <div class="px-4 py-5 sm:p-6">
-        <div class="overflow-x-auto">
-            <table class="min-w-full divide-y divide-gray-200">
-            <thead class="bg-gray-50">
-            <tr>
-                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                Département
-                </th>
-                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                Coût total
-                </th>
-            </tr>
-            </thead>
-            <tbody class="bg-white divide-y divide-gray-200">
-            <ng-container *ngFor="let dept of report?.departmentCosts || []">
-              <tr>
-                <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
-                  {{ dept.departmentName }}
-                </td>
-                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                  {{ formatMontant(dept.totalCost || 0) }}
-                </td>
-              </tr>
-            </ng-container>
-            </tbody>
-            </table>
-        </div>
-    </div>
-</div>
-

@@ -1,0 +1,221 @@
+<div class="p-6">
+  <!-- En-tête -->
+  <div class="mb-6 flex items-center justify-between">
+    <div>
+      <button 
+        (click)="retourDashboard()"
+        class="mb-2 inline-flex items-center text-sm text-blue-600 hover:text-blue-800">
+        <svg class="mr-1 h-5 w-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
+          <path fill-rule="evenodd" d="M9.707 16.707a1 1 0 01-1.414 0l-6-6a1 1 0 010-1.414l6-6a1 1 0 011.414 1.414L5.414 9H17a1 1 0 110 2H5.414l4.293 4.293a1 1 0 010 1.414z" clip-rule="evenodd" />
+        </svg>
+        Retour au dashboard
+      </button>
+      <h1 class="text-2xl font-bold text-gray-900">💵 Paiements en Espèces</h1>
+      <p class="mt-1 text-sm text-gray-600">{{ getMoisLabel() }} {{ selectedAnnee }}</p>
+    </div>
+  </div>
+
+  <!-- Alerte limite légale -->
+  <div class="mb-6 bg-orange-50 border-l-4 border-orange-400 p-4">
+    <div class="flex">
+      <div class="flex-shrink-0">
+        <svg class="h-5 w-5 text-orange-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
+          <path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd" />
+        </svg>
+      </div>
+      <div class="ml-3">
+        <h3 class="text-sm font-medium text-orange-800">⚠️ Limite légale tunisienne</h3>
+        <p class="mt-2 text-sm text-orange-700">
+          Le paiement en espèces est limité à <strong>5,000 TND</strong> par transaction selon la législation tunisienne.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Messages -->
+  <div *ngIf="error" class="mb-4 bg-red-50 border-l-4 border-red-400 p-4">
+    <p class="text-sm text-red-700">{{ error }}</p>
+  </div>
+
+  <div *ngIf="successMessage" class="mb-4 bg-green-50 border-l-4 border-green-400 p-4">
+    <p class="text-sm text-green-700">{{ successMessage }}</p>
+  </div>
+
+  <!-- Filtres -->
+  <div class="mb-6 bg-white shadow rounded-lg p-4">
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div>
+        <label class="block text-sm font-medium text-gray-700">Mois</label>
+        <select 
+          [(ngModel)]="selectedMois" 
+          (change)="chargerPaiements()"
+          class="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-blue-500 focus:border-blue-500 rounded-md">
+          <option *ngFor="let m of mois" [value]="m.value">{{ m.label }}</option>
+        </select>
+      </div>
+
+      <div>
+        <label class="block text-sm font-medium text-gray-700">Année</label>
+        <select 
+          [(ngModel)]="selectedAnnee" 
+          (change)="chargerPaiements()"
+          class="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-blue-500 focus:border-blue-500 rounded-md">
+          <option *ngFor="let a of annees" [value]="a">{{ a }}</option>
+        </select>
+      </div>
+
+      <div class="flex items-end">
+        <button 
+          (click)="chargerPaiements()"
+          [disabled]="loading"
+          class="px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 disabled:opacity-50">
+          Actualiser
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Loading -->
+  <div *ngIf="loading" class="text-center py-12">
+    <div class="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-orange-600"></div>
+    <p class="mt-2 text-sm text-gray-600">Chargement des paiements...</p>
+  </div>
+
+  <!-- Statistiques -->
+  <div *ngIf="!loading && paiements.length > 0" class="mb-6 grid grid-cols-1 md:grid-cols-2 gap-4">
+    <div class="bg-white shadow rounded-lg p-4">
+      <p class="text-sm text-gray-600">Nombre de paiements</p>
+      <p class="text-2xl font-bold text-gray-900">{{ paiements.length }}</p>
+    </div>
+    <div class="bg-white shadow rounded-lg p-4">
+      <p class="text-sm text-gray-600">Montant total</p>
+      <p class="text-2xl font-bold text-orange-600">{{ totalMontant | number:'1.3-3' }} TND</p>
+    </div>
+  </div>
+
+  <!-- Liste vide -->
+  <div *ngIf="!loading && paiements.length === 0" class="bg-white shadow rounded-lg p-12 text-center">
+    <svg class="mx-auto h-12 w-12 text-gray-400" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z" />
+    </svg>
+    <h3 class="mt-2 text-sm font-medium text-gray-900">Aucun paiement espèces</h3>
+    <p class="mt-1 text-sm text-gray-500">Aucun bulletin avec mode ESPECES pour cette période</p>
+  </div>
+
+  <!-- Liste des paiements -->
+  <div *ngIf="!loading && paiements.length > 0" class="space-y-4">
+    <div *ngFor="let paiement of paiements" class="bg-white shadow rounded-lg overflow-hidden">
+      <!-- Barre de statut limite -->
+      <div *ngIf="depasseLimiteLegale(paiement.montant)" class="bg-red-600 px-4 py-2">
+        <p class="text-sm font-medium text-white">
+          ⚠️ ATTENTION: Montant dépasse la limite légale de 5,000 TND
+        </p>
+      </div>
+      <div *ngIf="!depasseLimiteLegale(paiement.montant) && pourcentageLimite(paiement.montant) > 80" 
+           class="bg-orange-500 px-4 py-2">
+        <p class="text-sm font-medium text-white">
+          ⚠️ Proche de la limite ({{ pourcentageLimite(paiement.montant) | number:'1.0-0' }}%)
+        </p>
+      </div>
+
+      <div class="p-6">
+        <div class="flex items-center justify-between">
+          <!-- Informations employé -->
+          <div class="flex-1">
+            <h3 class="text-lg font-medium text-gray-900">
+              {{ paiement.employeeFullName }}
+            </h3>
+            <p class="mt-1 text-sm text-gray-500" *ngIf="paiement.employeeCIN">
+              CIN: {{ paiement.employeeCIN }}
+            </p>
+            <p class="mt-1 text-sm text-gray-500">
+              Bulletin: <span class="font-mono">{{ paiement.bulletinReference }}</span>
+            </p>
+          </div>
+
+          <!-- Montant -->
+          <div class="ml-6 text-right">
+            <p class="text-3xl font-bold" 
+               [ngClass]="{
+                 'text-red-600': depasseLimiteLegale(paiement.montant),
+                 'text-orange-600': !depasseLimiteLegale(paiement.montant)
+               }">
+              {{ paiement.montant | number:'1.3-3' }} TND
+            </p>
+            <div class="mt-2">
+              <!-- Barre de progression limite -->
+              <div class="w-32 bg-gray-200 rounded-full h-2">
+                <div 
+                  class="h-2 rounded-full transition-all"
+                  [ngClass]="{
+                    'bg-green-500': pourcentageLimite(paiement.montant) <= 50,
+                    'bg-orange-500': pourcentageLimite(paiement.montant) > 50 && pourcentageLimite(paiement.montant) <= 80,
+                    'bg-red-500': pourcentageLimite(paiement.montant) > 80
+                  }"
+                  [style.width.%]="Math.min(pourcentageLimite(paiement.montant), 100)">
+                </div>
+              </div>
+              <p class="mt-1 text-xs text-gray-500">
+                {{ pourcentageLimite(paiement.montant) | number:'1.0-0' }}% de la limite
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Actions -->
+        <div class="mt-6 flex items-center justify-between pt-4 border-t border-gray-200">
+          <div class="flex items-center space-x-4">
+            <div *ngIf="paiement.numeroRecu" class="flex items-center text-sm text-green-600">
+              <svg class="mr-1 h-5 w-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
+                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
+              </svg>
+              Reçu N° {{ paiement.numeroRecu }}
+            </div>
+            <div *ngIf="paiement.recuSigne" class="flex items-center text-sm text-blue-600">
+              <svg class="mr-1 h-5 w-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
+                <path fill-rule="evenodd" d="M6.267 3.455a3.066 3.066 0 001.745-.723 3.066 3.066 0 013.976 0 3.066 3.066 0 001.745.723 3.066 3.066 0 012.812 2.812c.051.643.304 1.254.723 1.745a3.066 3.066 0 010 3.976 3.066 3.066 0 00-.723 1.745 3.066 3.066 0 01-2.812 2.812 3.066 3.066 0 00-1.745.723 3.066 3.066 0 01-3.976 0 3.066 3.066 0 00-1.745-.723 3.066 3.066 0 01-2.812-2.812 3.066 3.066 0 00-.723-1.745 3.066 3.066 0 010-3.976 3.066 3.066 0 00.723-1.745 3.066 3.066 0 012.812-2.812zm7.44 5.252a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
+              </svg>
+              Signé
+            </div>
+          </div>
+
+          <button 
+            (click)="genererRecu(paiement.bulletinId)"
+            [disabled]="loading"
+            class="inline-flex items-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-orange-600 hover:bg-orange-700 disabled:opacity-50">
+            <svg class="-ml-1 mr-2 h-5 w-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
+              <path fill-rule="evenodd" d="M6 2a2 2 0 00-2 2v12a2 2 0 002 2h8a2 2 0 002-2V7.414A2 2 0 0015.414 6L12 2.586A2 2 0 0010.586 2H6zm5 6a1 1 0 10-2 0v3.586l-1.293-1.293a1 1 0 10-1.414 1.414l3 3a1 1 0 001.414 0l3-3a1 1 0 00-1.414-1.414L11 11.586V8z" clip-rule="evenodd" />
+            </svg>
+            Générer reçu PDF
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Procédure -->
+  <div *ngIf="!loading && paiements.length > 0" class="mt-6 bg-blue-50 border-l-4 border-blue-400 p-4">
+    <div class="flex">
+      <div class="flex-shrink-0">
+        <svg class="h-5 w-5 text-blue-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
+          <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd" />
+        </svg>
+      </div>
+      <div class="ml-3">
+        <h3 class="text-sm font-medium text-blue-800">Procédure de paiement en espèces</h3>
+        <div class="mt-2 text-sm text-blue-700">
+          <ol class="list-decimal list-inside space-y-1">
+            <li>Cliquez sur "Générer reçu PDF" pour chaque employé</li>
+            <li>Imprimez le reçu en 2 exemplaires</li>
+            <li>Retirez les espèces à la banque (avec justificatifs)</li>
+            <li>Convoquez l'employé avec sa CIN</li>
+            <li>Remettez l'enveloppe + bulletin de paie</li>
+            <li>Faites signer les 2 exemplaires du reçu (employé + témoin)</li>
+            <li>Scannez un exemplaire signé pour archivage numérique</li>
+            <li>Conservez l'original signé au coffre (durée légale: 5 ans)</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

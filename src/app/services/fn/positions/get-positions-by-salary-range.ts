@@ -39,4 +39,4 @@ export function getPositionsBySalaryRange(http: HttpClient, rootUrl: string, par
   );
 }
 
-getPositionsBySalaryRange.PATH = '/api/positions/salary-range';
+getPositionsBySalaryRange.PATH = '/positions/salary-range';

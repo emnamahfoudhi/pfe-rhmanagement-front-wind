@@ -297,4 +297,13 @@ export class ContractDetailComponent implements OnInit {
     };
     return typeMap[type] || type;
   }
+
+  getModePaiementLabel(mode: string | undefined): string {
+    const labels: { [key: string]: string } = {
+      'VIREMENT': '💳 Virement bancaire',
+      'CHEQUE': '📝 Chèque',
+      'ESPECES': '💵 Espèces'
+    };
+    return labels[mode || ''] || 'Non défini';
+  }
 }

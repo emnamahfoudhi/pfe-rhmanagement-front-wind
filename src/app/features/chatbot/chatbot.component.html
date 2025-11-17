@@ -1,0 +1,101 @@
+<!-- Fenêtre du chat (contrôlée par navbar) -->
+<div class="chatbot-window" [class.open]="isOpen">
+  <!-- Header -->
+  <div class="chat-header">
+    <div class="header-content">
+      <div class="bot-avatar">🤖</div>
+      <div class="bot-info">
+        <h3>Assistant RH</h3>
+        <span class="bot-status">En ligne</span>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button class="icon-button" (click)="clearHistory()" title="Effacer l'historique">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+          <polyline points="3 6 5 6 21 6"></polyline>
+          <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+        </svg>
+      </button>
+      <button class="icon-button" (click)="toggleChat()" title="Fermer">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- Messages Container -->
+  <div class="chat-messages" #messagesContainer>
+    <!-- Questions rapides (toujours affichées) -->
+    <div class="quick-questions">
+      <p class="quick-questions-title">Questions rapides :</p>
+      <div class="quick-questions-grid">
+        <button *ngFor="let q of quickQuestions"
+                class="quick-question-btn"
+                (click)="sendQuickQuestion(q.question)">
+          <span class="quick-icon">{{ q.icon }}</span>
+          <span class="quick-text">{{ q.text }}</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Messages -->
+    <div *ngFor="let message of messages" 
+         class="message"
+         [class.user-message]="message.isUser"
+         [class.bot-message]="!message.isUser">
+      
+      <div class="message-avatar" *ngIf="!message.isUser">🤖</div>
+      
+      <div class="message-content">
+        <div class="message-bubble">
+          <div class="message-text" [innerHTML]="message.isUser ? message.question : message.response"></div>
+          <div class="message-time">
+            {{ formatTime(message.timestamp) }}
+            <span *ngIf="message.processingTimeMs" class="processing-time">
+              • {{ message.processingTimeMs }}ms
+            </span>
+          </div>
+        </div>
+      </div>
+      
+      <div class="message-avatar" *ngIf="message.isUser">👤</div>
+    </div>
+
+    <!-- Indicateur de typing -->
+    <div class="message bot-message typing-indicator" *ngIf="isTyping">
+      <div class="message-avatar">🤖</div>
+      <div class="message-content">
+        <div class="message-bubble">
+          <div class="typing-dots">
+            <span></span>
+            <span></span>
+            <span></span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Input Area -->
+  <div class="chat-input">
+    <textarea #inputField
+              [(ngModel)]="currentQuestion"
+              (keypress)="onKeyPress($event)"
+              placeholder="Posez votre question..."
+              rows="1"
+              [disabled]="isSending"
+              class="input-field"></textarea>
+    
+    <button class="send-button"
+            (click)="sendMessage()"
+            [disabled]="!currentQuestion.trim() || isSending">
+      <svg *ngIf="!isSending" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+        <line x1="22" y1="2" x2="11" y2="13"></line>
+        <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+      </svg>
+      <div *ngIf="isSending" class="spinner"></div>
+    </button>
+  </div>
+</div>

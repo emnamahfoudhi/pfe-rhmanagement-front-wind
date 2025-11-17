@@ -101,6 +101,9 @@ export class EmployeeNotificationListComponent implements OnInit {
       'LEAVE_REQUEST': 'Demande de congé',
       'LEAVE_APPROVED': 'Congé approuvé',
       'LEAVE_REJECTED': 'Congé refusé',
+      'PAYSLIP_CONFIRMED': 'Bulletin de paie',
+      'PAYMENT_PROCESSED': 'Paiement effectué',
+      'PAYSLIP_CORRECTION': 'Bulletin corrigé',
       'SYSTEM': 'Système',
       'ANNOUNCEMENT': 'Annonce'
     };
@@ -169,6 +172,13 @@ export class EmployeeNotificationListComponent implements OnInit {
            notification.type === 'LEAVE_REJECTED';
   }
 
+  // Vérifier si c'est une notification de paie
+  isPayslipNotification(notification: NotificationDTO): boolean {
+    return notification.type === 'PAYSLIP_CONFIRMED' ||
+           notification.type === 'PAYMENT_PROCESSED' ||
+           notification.type === 'PAYSLIP_CORRECTION';
+  }
+
   // Obtenir l'ID du congé depuis la notification
   getLeaveIdFromNotification(notification: NotificationDTO): string | null {
     if (this.isLeaveNotification(notification)) {
@@ -200,5 +210,16 @@ export class EmployeeNotificationListComponent implements OnInit {
     } else {
       console.error('Impossible de trouver l\'ID du congé pour la notification:', notification);
     }
+  }
+
+  // Navigation programmatique vers les bulletins de paie
+  navigateToPayslips(notification: NotificationDTO): void {
+    console.log('Navigation vers bulletins de paie (employé):', notification);
+    
+    // Marquer comme lu d'abord
+    this.markAsRead(notification);
+    
+    // Naviguer vers la liste des bulletins (l'employé verra automatiquement ses bulletins CONFIRMÉS)
+    this.router.navigate(['/employee/payroll/bulletins']);
   }
 }

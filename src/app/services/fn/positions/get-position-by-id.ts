@@ -34,4 +34,4 @@ export function getPositionById(http: HttpClient, rootUrl: string, params: GetPo
   );
 }
 
-getPositionById.PATH = '/api/positions/{id}';
+getPositionById.PATH = '/positions/{id}';

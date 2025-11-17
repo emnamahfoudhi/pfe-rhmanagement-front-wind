@@ -29,11 +29,12 @@ export class AuthService {
         tap(response => {
           this.tokenService.saveToken(response.token!);
 
-          // Sauvegarder les informations utilisateur avec les rôles
+          // Sauvegarder les informations utilisateur avec les rôles ET l'employeeId
           const userInfo = {
             email: response.email,
             fullName: response.fullName,
-            roles: response.roles
+            roles: response.roles,
+            employeeId: response.employeeId  // ✅ AJOUT DE L'EMPLOYEEID
           };
 
           this.tokenService.saveUser(userInfo);

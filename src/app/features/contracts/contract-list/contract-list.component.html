@@ -133,7 +133,9 @@
                   <p class="flex items-center text-sm text-gray-500">
                     <span>{{ getContractTypeName(contract.type!) }}</span>
                     <span class="mx-1">•</span>
-                    <span>{{ contract.salary }} €</span>
+                    <span>{{ contract.salary }} TND</span>
+                    <span class="mx-1">•</span>
+                    <span>{{ getModePaiementLabel(contract.modePaiement) }}</span>
                     <span class="mx-1">•</span>
                     <span>{{ contract.workHoursPerWeek }} h/semaine</span>
                   </p>

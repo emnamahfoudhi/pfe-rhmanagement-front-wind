@@ -1,0 +1,537 @@
+<!-- admin-messagerie.component.html - MODERN DESIGN -->
+<div class="flex h-screen bg-gray-50">
+  <!-- Sidebar - Liste des employés -->
+  <div class="w-96 bg-white border-r border-gray-200 flex flex-col">
+    <!-- Header -->
+    <div class="p-6 border-b border-gray-200">
+      <div class="mb-4">
+        <h1 class="text-2xl font-bold text-gray-900">Messages</h1>
+      </div>
+
+      <!-- Barre de recherche -->
+      <div class="relative">
+        <input
+          type="text"
+          placeholder="Rechercher conversations..."
+          class="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-sm"
+          [(ngModel)]="searchQuery"
+          (input)="filterConversations()"
+        />
+        <svg
+          class="absolute left-3 top-2.5 w-5 h-5 text-gray-400"
+          fill="none"
+          stroke="currentColor"
+          viewBox="0 0 24 24"
+        >
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+          ></path>
+        </svg>
+      </div>
+    </div>
+
+    <!-- Messages d'alerte -->
+    <div
+      *ngIf="error"
+      class="mx-4 mt-2 bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg text-sm flex items-center justify-between"
+    >
+      <span>{{ error }}</span>
+      <button (click)="error = null" class="text-red-700 hover:text-red-900">
+        <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+          <path
+            fill-rule="evenodd"
+            d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z"
+            clip-rule="evenodd"
+          ></path>
+        </svg>
+      </button>
+    </div>
+    <div
+      *ngIf="success"
+      class="mx-4 mt-2 bg-green-50 border border-green-200 text-green-700 px-4 py-3 rounded-lg text-sm flex items-center justify-between"
+    >
+      <span>{{ success }}</span>
+      <button
+        (click)="success = null"
+        class="text-green-700 hover:text-green-900"
+      >
+        <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+          <path
+            fill-rule="evenodd"
+            d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z"
+            clip-rule="evenodd"
+          ></path>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Liste des employés -->
+    <div class="flex-1 overflow-y-auto">
+      <!-- Loading states -->
+      <div *ngIf="loadingEmployees" class="p-4 text-center">
+        <div
+          class="animate-spin rounded-full h-6 w-6 border-b-2 border-blue-600 mx-auto"
+        ></div>
+        <p class="text-sm text-gray-500 mt-2">Chargement des employés...</p>
+      </div>
+
+      <div
+        *ngIf="loadingConversations && !loadingEmployees"
+        class="p-4 text-center"
+      >
+        <div
+          class="animate-spin rounded-full h-4 w-4 border-b-2 border-blue-600 mx-auto"
+        ></div>
+        <p class="text-xs text-gray-500 mt-1">
+          Chargement des conversations...
+        </p>
+      </div>
+
+      <!-- Empty state -->
+      <div
+        *ngIf="
+          !loadingEmployees &&
+          !loadingConversations &&
+          filteredEmployees.length === 0
+        "
+        class="p-4 text-center text-gray-500"
+      >
+        <svg
+          class="mx-auto h-12 w-12 text-gray-400"
+          fill="none"
+          viewBox="0 0 24 24"
+          stroke="currentColor"
+        >
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"
+          />
+        </svg>
+        <h3 class="mt-2 text-sm font-medium text-gray-900">
+          Aucun employé trouvé
+        </h3>
+      </div>
+
+      <!-- Liste des conversations -->
+      <div
+        *ngFor="let employee of filteredEmployees"
+        (click)="selectEmployee(employee)"
+        [class.bg-blue-50]="selectedEmployee?.id === employee.id"
+        [class.border-l-4]="selectedEmployee?.id === employee.id"
+        [class.border-l-blue-500]="selectedEmployee?.id === employee.id"
+        class="p-4 border-b border-gray-100 hover:bg-gray-50 cursor-pointer transition-all duration-150"
+      >
+        <div class="flex items-start space-x-3">
+          <!-- Avatar -->
+          <div class="flex-shrink-0">
+            <img
+              [src]="getAvatarUrl(employee)"
+              class="w-12 h-12 rounded-full"
+              [alt]="employee.firstName"
+            />
+          </div>
+
+          <!-- Content -->
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-medium text-gray-900 truncate">
+                {{ employee.firstName }} {{ employee.lastName }}
+              </h3>
+              <span class="text-xs text-gray-500">
+                {{ getLastMessageTime(employee) }}
+              </span>
+            </div>
+
+            <div class="flex items-center justify-between mt-1">
+              <p class="text-sm text-gray-500 truncate max-w-[220px]">
+                {{ getLastMessage(employee) }}
+              </p>
+
+              <!-- Unread badge -->
+              <div
+                *ngIf="hasUnreadMessages(employee)"
+                class="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 text-xs font-bold text-white bg-indigo-600 rounded-full ml-2 flex-shrink-0"
+              >
+                {{ getUnreadCount(employee) }}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Chat Area -->
+  <div
+    class="flex-1 flex flex-col h-screen"
+    *ngIf="selectedConversation && selectedEmployee"
+  >
+    <!-- Chat Header -->
+    <div class="bg-white border-b border-gray-200 px-6 py-4 shadow-sm">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center space-x-3">
+          <img
+            [src]="getAvatarUrl(selectedEmployee)"
+            class="w-10 h-10 rounded-full"
+            [alt]="selectedEmployee.firstName"
+          />
+          <div class="flex-1">
+            <h3 class="text-lg font-semibold text-gray-900">
+              {{ selectedEmployee.firstName }} {{ selectedEmployee.lastName }}
+            </h3>
+            <div class="flex items-center space-x-2 text-sm text-gray-500">
+              <span>
+                {{ selectedEmployee.position?.title || "Employé" }}
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Actions -->
+        <div class="flex items-center space-x-2">
+          <button
+            class="p-2 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-full transition-colors"
+            title="Plus d'options"
+          >
+            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+              <path
+                d="M10 6a2 2 0 110-4 2 2 0 010 4zM10 12a2 2 0 110-4 2 2 0 010 4zM10 18a2 2 0 110-4 2 2 0 010 4z"
+              ></path>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Messages Container -->
+    <div
+      #messagesContainer
+      class="flex-1 overflow-y-auto p-6 space-y-4 bg-gradient-to-b from-gray-50 to-white"
+    >
+      <!-- Loading messages -->
+      <div
+        *ngIf="loadingMessages"
+        class="flex justify-center items-center py-8"
+      >
+        <div
+          class="animate-spin rounded-full h-6 w-6 border-b-2 border-blue-600"
+        ></div>
+        <span class="ml-2 text-sm text-gray-500"
+          >Chargement des messages...</span
+        >
+      </div>
+
+      <!-- Messages -->
+      <div *ngFor="let message of messages; let i = index">
+        <!-- Date/heure au-dessus du message -->
+        <div class="flex items-center justify-center my-3">
+          <div
+            class="px-3 py-1 bg-blue-100 rounded-full text-xs font-medium text-blue-800"
+          >
+            {{ formatMessageDateTime(message.createdDate) }}
+          </div>
+        </div>
+
+        <!-- Message bubble -->
+        <div
+          [class.flex-row-reverse]="isCurrentUser(message.sender)"
+          class="flex items-end space-x-2 group mb-4"
+        >
+          <!-- Avatar -->
+          <img
+            *ngIf="!isCurrentUser(message.sender)"
+            [src]="getAvatarUrl(message.sender)"
+            class="w-8 h-8 rounded-full flex-shrink-0"
+            [alt]="message.sender?.firstName"
+          />
+
+          <!-- Message Bubble -->
+          <div
+            class="flex flex-col max-w-xs lg:max-w-md"
+            [class.items-end]="isCurrentUser(message.sender)"
+          >
+            <div
+              [class.bg-blue-500]="isCurrentUser(message.sender)"
+              [class.text-white]="isCurrentUser(message.sender)"
+              [class.bg-white]="!isCurrentUser(message.sender)"
+              [class.shadow-md]="!isCurrentUser(message.sender)"
+              class="rounded-2xl px-4 py-2.5 shadow-sm break-words"
+            >
+              <p class="text-sm leading-relaxed">{{ message.content }}</p>
+
+              <!-- Affichage des fichiers attachés -->
+              <div *ngIf="hasAttachments(message)" class="mt-3 space-y-2">
+                <div
+                  *ngFor="let attachment of getAttachments(message)"
+                  [ngClass]="{
+                    'bg-blue-400 bg-opacity-30 border border-blue-300':
+                      isCurrentUser(message.sender),
+                    'bg-gray-50 border border-gray-200': !isCurrentUser(
+                      message.sender
+                    )
+                  }"
+                  class="flex items-center space-x-2 px-3 py-2.5 rounded-lg hover:shadow-md transition-shadow"
+                >
+                  <!-- Icône fichier -->
+                  <svg
+                    [ngClass]="
+                      isCurrentUser(message.sender)
+                        ? 'text-blue-700'
+                        : 'text-gray-600'
+                    "
+                    class="w-5 h-5 flex-shrink-0"
+                    fill="currentColor"
+                    viewBox="0 0 20 20"
+                  >
+                    <path
+                      d="M8 4a3 3 0 00-3 3v4a5 5 0 0010 0V7a1 1 0 112 0v4a7 7 0 11-14 0V7a5 5 0 0110 0v4a3 3 0 11-6 0V7a1 1 0 012 0v4a1 1 0 102 0V7a3 3 0 00-3-3z"
+                    ></path>
+                  </svg>
+
+                  <!-- Info fichier -->
+                  <div class="flex-1 min-w-0">
+                    <p
+                      [ngClass]="
+                        isCurrentUser(message.sender)
+                          ? 'text-blue-900'
+                          : 'text-gray-800'
+                      "
+                      class="text-sm font-medium truncate"
+                    >
+                      {{ attachment.name }}
+                    </p>
+                    <p
+                      [ngClass]="
+                        isCurrentUser(message.sender)
+                          ? 'text-blue-700'
+                          : 'text-gray-500'
+                      "
+                      class="text-xs"
+                    >
+                      {{ formatFileSize(attachment.size) }}
+                    </p>
+                  </div>
+
+                  <!-- Bouton télécharger -->
+                  <button
+                    (click)="downloadFile(attachment.id, attachment.name)"
+                    [ngClass]="
+                      isCurrentUser(message.sender)
+                        ? 'bg-blue-600 hover:bg-blue-700 text-white'
+                        : 'bg-gray-600 hover:bg-gray-700 text-white'
+                    "
+                    class="p-2 rounded-lg transition-colors flex-shrink-0"
+                    title="Télécharger"
+                  >
+                    <svg
+                      class="w-4 h-4"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="2"
+                        d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"
+                      ></path>
+                    </svg>
+                  </button>
+                </div>
+              </div>
+            </div>
+            <span
+              *ngIf="isCurrentUser(message.sender) && message.read"
+              class="text-xs mt-1 px-2 text-blue-500"
+              >✓✓ Lu</span
+            >
+          </div>
+
+          <!-- Current user avatar -->
+          <img
+            *ngIf="isCurrentUser(message.sender)"
+            [src]="getAvatarUrl(message.sender)"
+            class="w-8 h-8 rounded-full flex-shrink-0"
+            [alt]="message.sender?.firstName"
+          />
+        </div>
+      </div>
+
+      <!-- Empty messages -->
+      <div
+        *ngIf="!loadingMessages && messages.length === 0"
+        class="text-center text-gray-500 py-8"
+      >
+        <svg
+          class="mx-auto h-12 w-12 text-gray-400"
+          fill="none"
+          viewBox="0 0 24 24"
+          stroke="currentColor"
+        >
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"
+          ></path>
+        </svg>
+        <h3 class="mt-2 text-sm font-medium text-gray-900">Aucun message</h3>
+        <p class="mt-1 text-sm text-gray-500">
+          Commencez la conversation en envoyant un message
+        </p>
+      </div>
+    </div>
+
+    <!-- Message Input -->
+    <div class="bg-white border-t border-gray-200 p-4 shadow-lg">
+      <!-- Preview fichiers sélectionnés -->
+      <div *ngIf="selectedFiles.length > 0" class="mb-3 flex flex-wrap gap-2">
+        <div
+          *ngFor="let file of selectedFiles; let i = index"
+          class="flex items-center space-x-2 bg-blue-50 px-3 py-2 rounded-lg text-sm"
+        >
+          <svg
+            class="w-4 h-4 text-blue-600"
+            fill="currentColor"
+            viewBox="0 0 20 20"
+          >
+            <path
+              d="M8 4a3 3 0 00-3 3v4a5 5 0 0010 0V7a1 1 0 112 0v4a7 7 0 11-14 0V7a5 5 0 0110 0v4a3 3 0 11-6 0V7a1 1 0 012 0v4a1 1 0 102 0V7a3 3 0 00-3-3z"
+            ></path>
+          </svg>
+          <span class="text-gray-700 truncate max-w-[150px]">{{
+            file.name
+          }}</span>
+          <span class="text-gray-500 text-xs">{{
+            formatFileSize(file.size)
+          }}</span>
+          <button
+            (click)="removeFile(i)"
+            class="text-red-500 hover:text-red-700"
+          >
+            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+              <path
+                fill-rule="evenodd"
+                d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z"
+                clip-rule="evenodd"
+              ></path>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="flex items-center space-x-3">
+        <!-- Input file caché -->
+        <input
+          #fileInput
+          type="file"
+          (change)="onFileSelected($event)"
+          multiple
+          accept=".pdf,.doc,.docx,.xls,.xlsx,.txt,.jpg,.jpeg,.png,.gif"
+          hidden
+        />
+
+        <!-- Attach button -->
+        <button
+          (click)="fileInput.click()"
+          class="p-2 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-full transition-colors"
+          title="Joindre un fichier"
+        >
+          <svg
+            class="w-6 h-6"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13"
+            ></path>
+          </svg>
+        </button>
+
+        <!-- Message input -->
+        <div class="flex-1 relative">
+          <input
+            type="text"
+            [(ngModel)]="newMessage"
+            (input)="onMessageInput()"
+            (keydown.enter)="sendMessage()"
+            placeholder="Tapez un message..."
+            class="w-full px-4 py-3 border border-gray-300 rounded-full focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-sm"
+            [disabled]="sending"
+          />
+        </div>
+
+        <!-- Send button -->
+        <button
+          (click)="sendMessage()"
+          [disabled]="
+            (!newMessage.trim() && selectedFiles.length === 0) ||
+            sending ||
+            uploadingFiles
+          "
+          class="p-3 bg-blue-600 text-white rounded-full hover:bg-blue-700 focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200 hover:scale-105"
+        >
+          <svg
+            *ngIf="!sending && !uploadingFiles"
+            class="w-5 h-5"
+            fill="currentColor"
+            viewBox="0 0 20 20"
+          >
+            <path
+              d="M10.894 2.553a1 1 0 00-1.788 0l-7 14a1 1 0 001.169 1.409l5-1.429A1 1 0 009 15.571V11a1 1 0 112 0v4.571a1 1 0 00.725.962l5 1.428a1 1 0 001.17-1.408l-7-14z"
+            ></path>
+          </svg>
+          <div
+            *ngIf="sending || uploadingFiles"
+            class="animate-spin rounded-full h-5 w-5 border-b-2 border-white"
+          ></div>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Empty State - Aucun employé sélectionné -->
+  <div
+    *ngIf="!selectedEmployee"
+    class="flex-1 flex items-center justify-center bg-gradient-to-br from-gray-50 to-blue-50"
+  >
+    <div class="text-center">
+      <div
+        class="w-32 h-32 bg-gradient-to-br from-blue-100 to-blue-200 rounded-full flex items-center justify-center mx-auto mb-6 shadow-lg"
+      >
+        <svg
+          class="w-16 h-16 text-blue-600"
+          fill="none"
+          stroke="currentColor"
+          viewBox="0 0 24 24"
+        >
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"
+          ></path>
+        </svg>
+      </div>
+      <h3 class="text-xl font-semibold text-gray-900 mb-2">Messagerie RH</h3>
+      <p class="text-gray-600 mb-4">
+        Sélectionnez un employé pour démarrer une conversation
+      </p>
+      <div
+        class="flex items-center justify-center space-x-2 text-sm text-gray-500"
+      >
+        <span class="w-2 h-2 bg-green-500 rounded-full animate-pulse"></span>
+        <span>{{ filteredEmployees.length }} employé(s) disponible(s)</span>
+      </div>
+    </div>
+  </div>
+</div>

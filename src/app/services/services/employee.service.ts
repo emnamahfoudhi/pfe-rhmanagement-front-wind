@@ -39,7 +39,6 @@ import { UpdateEmployee$Params } from '../fn/employee/update-employee';
 import { updateEmployeeStatus } from '../fn/employee/update-employee-status';
 import { UpdateEmployeeStatus$Params } from '../fn/employee/update-employee-status';
 
-
 /**
  * API pour la gestion des employés
  */
@@ -62,7 +61,10 @@ export class EmployeeService extends BaseService {
    *
    * This method doesn't expect any request body.
    */
-  getEmployeeById$Response(params: GetEmployeeById$Params, context?: HttpContext): Observable<StrictHttpResponse<EmployeeDto>> {
+  getEmployeeById$Response(
+    params: GetEmployeeById$Params,
+    context?: HttpContext
+  ): Observable<StrictHttpResponse<EmployeeDto>> {
     return getEmployeeById(this.http, this.rootUrl, params, context);
   }
 
@@ -76,7 +78,10 @@ export class EmployeeService extends BaseService {
    *
    * This method doesn't expect any request body.
    */
-  getEmployeeById(params: GetEmployeeById$Params, context?: HttpContext): Observable<EmployeeDto> {
+  getEmployeeById(
+    params: GetEmployeeById$Params,
+    context?: HttpContext
+  ): Observable<EmployeeDto> {
     return this.getEmployeeById$Response(params, context).pipe(
       map((r: StrictHttpResponse<EmployeeDto>): EmployeeDto => r.body)
     );
@@ -95,7 +100,10 @@ export class EmployeeService extends BaseService {
    *
    * This method sends `application/json` and handles request body of type `application/json`.
    */
-  updateEmployee$Response(params: UpdateEmployee$Params, context?: HttpContext): Observable<StrictHttpResponse<EmployeeDto>> {
+  updateEmployee$Response(
+    params: UpdateEmployee$Params,
+    context?: HttpContext
+  ): Observable<StrictHttpResponse<EmployeeDto>> {
     return updateEmployee(this.http, this.rootUrl, params, context);
   }
 
@@ -109,7 +117,10 @@ export class EmployeeService extends BaseService {
    *
    * This method sends `application/json` and handles request body of type `application/json`.
    */
-  updateEmployee(params: UpdateEmployee$Params, context?: HttpContext): Observable<EmployeeDto> {
+  updateEmployee(
+    params: UpdateEmployee$Params,
+    context?: HttpContext
+  ): Observable<EmployeeDto> {
     return this.updateEmployee$Response(params, context).pipe(
       map((r: StrictHttpResponse<EmployeeDto>): EmployeeDto => r.body)
     );
@@ -128,7 +139,10 @@ export class EmployeeService extends BaseService {
    *
    * This method doesn't expect any request body.
    */
-  deleteEmployee$Response(params: DeleteEmployee$Params, context?: HttpContext): Observable<StrictHttpResponse<void>> {
+  deleteEmployee$Response(
+    params: DeleteEmployee$Params,
+    context?: HttpContext
+  ): Observable<StrictHttpResponse<void>> {
     return deleteEmployee(this.http, this.rootUrl, params, context);
   }
 
@@ -142,7 +156,10 @@ export class EmployeeService extends BaseService {
    *
    * This method doesn't expect any request body.
    */
-  deleteEmployee(params: DeleteEmployee$Params, context?: HttpContext): Observable<void> {
+  deleteEmployee(
+    params: DeleteEmployee$Params,
+    context?: HttpContext
+  ): Observable<void> {
     return this.deleteEmployee$Response(params, context).pipe(
       map((r: StrictHttpResponse<void>): void => r.body)
     );
@@ -161,7 +178,10 @@ export class EmployeeService extends BaseService {
    *
    * This method doesn't expect any request body.
    */
-  getAllEmployees$Response(params: GetAllEmployees$Params, context?: HttpContext): Observable<StrictHttpResponse<PageEmployeeDto>> {
+  getAllEmployees$Response(
+    params: GetAllEmployees$Params,
+    context?: HttpContext
+  ): Observable<StrictHttpResponse<PageEmployeeDto>> {
     return getAllEmployees(this.http, this.rootUrl, params, context);
   }
 
@@ -175,7 +195,10 @@ export class EmployeeService extends BaseService {
    *
    * This method doesn't expect any request body.
    */
-  getAllEmployees(params: GetAllEmployees$Params, context?: HttpContext): Observable<PageEmployeeDto> {
+  getAllEmployees(
+    params: GetAllEmployees$Params,
+    context?: HttpContext
+  ): Observable<PageEmployeeDto> {
     return this.getAllEmployees$Response(params, context).pipe(
       map((r: StrictHttpResponse<PageEmployeeDto>): PageEmployeeDto => r.body)
     );
@@ -194,7 +217,10 @@ export class EmployeeService extends BaseService {
    *
    * This method sends `application/json` and handles request body of type `application/json`.
    */
-  createEmployee$Response(params: CreateEmployee$Params, context?: HttpContext): Observable<StrictHttpResponse<EmployeeDto>> {
+  createEmployee$Response(
+    params: CreateEmployee$Params,
+    context?: HttpContext
+  ): Observable<StrictHttpResponse<EmployeeDto>> {
     return createEmployee(this.http, this.rootUrl, params, context);
   }
 
@@ -208,7 +234,10 @@ export class EmployeeService extends BaseService {
    *
    * This method sends `application/json` and handles request body of type `application/json`.
    */
-  createEmployee(params: CreateEmployee$Params, context?: HttpContext): Observable<EmployeeDto> {
+  createEmployee(
+    params: CreateEmployee$Params,
+    context?: HttpContext
+  ): Observable<EmployeeDto> {
     return this.createEmployee$Response(params, context).pipe(
       map((r: StrictHttpResponse<EmployeeDto>): EmployeeDto => r.body)
     );
@@ -227,7 +256,10 @@ export class EmployeeService extends BaseService {
    *
    * This method sends `application/json` and handles request body of type `application/json`.
    */
-  updateEmployeeStatus$Response(params: UpdateEmployeeStatus$Params, context?: HttpContext): Observable<StrictHttpResponse<EmployeeDto>> {
+  updateEmployeeStatus$Response(
+    params: UpdateEmployeeStatus$Params,
+    context?: HttpContext
+  ): Observable<StrictHttpResponse<EmployeeDto>> {
     return updateEmployeeStatus(this.http, this.rootUrl, params, context);
   }
 
@@ -241,7 +273,10 @@ export class EmployeeService extends BaseService {
    *
    * This method sends `application/json` and handles request body of type `application/json`.
    */
-  updateEmployeeStatus(params: UpdateEmployeeStatus$Params, context?: HttpContext): Observable<EmployeeDto> {
+  updateEmployeeStatus(
+    params: UpdateEmployeeStatus$Params,
+    context?: HttpContext
+  ): Observable<EmployeeDto> {
     return this.updateEmployeeStatus$Response(params, context).pipe(
       map((r: StrictHttpResponse<EmployeeDto>): EmployeeDto => r.body)
     );
@@ -260,7 +295,10 @@ export class EmployeeService extends BaseService {
    *
    * This method doesn't expect any request body.
    */
-  getSubordinates1$Response(params: GetSubordinates1$Params, context?: HttpContext): Observable<StrictHttpResponse<Array<EmployeeDto>>> {
+  getSubordinates1$Response(
+    params: GetSubordinates1$Params,
+    context?: HttpContext
+  ): Observable<StrictHttpResponse<Array<EmployeeDto>>> {
     return getSubordinates1(this.http, this.rootUrl, params, context);
   }
 
@@ -274,9 +312,15 @@ export class EmployeeService extends BaseService {
    *
    * This method doesn't expect any request body.
    */
-  getSubordinates1(params: GetSubordinates1$Params, context?: HttpContext): Observable<Array<EmployeeDto>> {
+  getSubordinates1(
+    params: GetSubordinates1$Params,
+    context?: HttpContext
+  ): Observable<Array<EmployeeDto>> {
     return this.getSubordinates1$Response(params, context).pipe(
-      map((r: StrictHttpResponse<Array<EmployeeDto>>): Array<EmployeeDto> => r.body)
+      map(
+        (r: StrictHttpResponse<Array<EmployeeDto>>): Array<EmployeeDto> =>
+          r.body
+      )
     );
   }
 
@@ -293,8 +337,16 @@ export class EmployeeService extends BaseService {
    *
    * This method doesn't expect any request body.
    */
-  getEmployeeStatsByDepartment$Response(params?: GetEmployeeStatsByDepartment$Params, context?: HttpContext): Observable<StrictHttpResponse<Array<DepartmentEmployeeStatsDto>>> {
-    return getEmployeeStatsByDepartment(this.http, this.rootUrl, params, context);
+  getEmployeeStatsByDepartment$Response(
+    params?: GetEmployeeStatsByDepartment$Params,
+    context?: HttpContext
+  ): Observable<StrictHttpResponse<Array<DepartmentEmployeeStatsDto>>> {
+    return getEmployeeStatsByDepartment(
+      this.http,
+      this.rootUrl,
+      params,
+      context
+    );
   }
 
   /**
@@ -307,9 +359,16 @@ export class EmployeeService extends BaseService {
    *
    * This method doesn't expect any request body.
    */
-  getEmployeeStatsByDepartment(params?: GetEmployeeStatsByDepartment$Params, context?: HttpContext): Observable<Array<DepartmentEmployeeStatsDto>> {
+  getEmployeeStatsByDepartment(
+    params?: GetEmployeeStatsByDepartment$Params,
+    context?: HttpContext
+  ): Observable<Array<DepartmentEmployeeStatsDto>> {
     return this.getEmployeeStatsByDepartment$Response(params, context).pipe(
-      map((r: StrictHttpResponse<Array<DepartmentEmployeeStatsDto>>): Array<DepartmentEmployeeStatsDto> => r.body)
+      map(
+        (
+          r: StrictHttpResponse<Array<DepartmentEmployeeStatsDto>>
+        ): Array<DepartmentEmployeeStatsDto> => r.body
+      )
     );
   }
 
@@ -326,7 +385,10 @@ export class EmployeeService extends BaseService {
    *
    * This method doesn't expect any request body.
    */
-  searchEmployees$Response(params: SearchEmployees$Params, context?: HttpContext): Observable<StrictHttpResponse<PageEmployeeDto>> {
+  searchEmployees$Response(
+    params: SearchEmployees$Params,
+    context?: HttpContext
+  ): Observable<StrictHttpResponse<PageEmployeeDto>> {
     return searchEmployees(this.http, this.rootUrl, params, context);
   }
 
@@ -340,7 +402,10 @@ export class EmployeeService extends BaseService {
    *
    * This method doesn't expect any request body.
    */
-  searchEmployees(params: SearchEmployees$Params, context?: HttpContext): Observable<PageEmployeeDto> {
+  searchEmployees(
+    params: SearchEmployees$Params,
+    context?: HttpContext
+  ): Observable<PageEmployeeDto> {
     return this.searchEmployees$Response(params, context).pipe(
       map((r: StrictHttpResponse<PageEmployeeDto>): PageEmployeeDto => r.body)
     );
@@ -359,7 +424,10 @@ export class EmployeeService extends BaseService {
    *
    * This method doesn't expect any request body.
    */
-  getRecentHires$Response(params?: GetRecentHires$Params, context?: HttpContext): Observable<StrictHttpResponse<Array<EmployeeDto>>> {
+  getRecentHires$Response(
+    params?: GetRecentHires$Params,
+    context?: HttpContext
+  ): Observable<StrictHttpResponse<Array<EmployeeDto>>> {
     return getRecentHires(this.http, this.rootUrl, params, context);
   }
 
@@ -373,14 +441,21 @@ export class EmployeeService extends BaseService {
    *
    * This method doesn't expect any request body.
    */
-  getRecentHires(params?: GetRecentHires$Params, context?: HttpContext): Observable<Array<EmployeeDto>> {
+  getRecentHires(
+    params?: GetRecentHires$Params,
+    context?: HttpContext
+  ): Observable<Array<EmployeeDto>> {
     return this.getRecentHires$Response(params, context).pipe(
-      map((r: StrictHttpResponse<Array<EmployeeDto>>): Array<EmployeeDto> => r.body)
+      map(
+        (r: StrictHttpResponse<Array<EmployeeDto>>): Array<EmployeeDto> =>
+          r.body
+      )
     );
   }
 
   /** Path part for operation `getEmployeesByDepartment()` */
-  static readonly GetEmployeesByDepartmentPath = '/employees/department/{departmentId}';
+  static readonly GetEmployeesByDepartmentPath =
+    '/employees/department/{departmentId}';
 
   /**
    * Récupérer les employés d'un département.
@@ -392,7 +467,10 @@ export class EmployeeService extends BaseService {
    *
    * This method doesn't expect any request body.
    */
-  getEmployeesByDepartment$Response(params: GetEmployeesByDepartment$Params, context?: HttpContext): Observable<StrictHttpResponse<PageEmployeeDto>> {
+  getEmployeesByDepartment$Response(
+    params: GetEmployeesByDepartment$Params,
+    context?: HttpContext
+  ): Observable<StrictHttpResponse<PageEmployeeDto>> {
     return getEmployeesByDepartment(this.http, this.rootUrl, params, context);
   }
 
@@ -406,7 +484,10 @@ export class EmployeeService extends BaseService {
    *
    * This method doesn't expect any request body.
    */
-  getEmployeesByDepartment(params: GetEmployeesByDepartment$Params, context?: HttpContext): Observable<PageEmployeeDto> {
+  getEmployeesByDepartment(
+    params: GetEmployeesByDepartment$Params,
+    context?: HttpContext
+  ): Observable<PageEmployeeDto> {
     return this.getEmployeesByDepartment$Response(params, context).pipe(
       map((r: StrictHttpResponse<PageEmployeeDto>): PageEmployeeDto => r.body)
     );
@@ -425,7 +506,10 @@ export class EmployeeService extends BaseService {
    *
    * This method doesn't expect any request body.
    */
-  getActiveEmployeeCount$Response(params?: GetActiveEmployeeCount$Params, context?: HttpContext): Observable<StrictHttpResponse<number>> {
+  getActiveEmployeeCount$Response(
+    params?: GetActiveEmployeeCount$Params,
+    context?: HttpContext
+  ): Observable<StrictHttpResponse<number>> {
     return getActiveEmployeeCount(this.http, this.rootUrl, params, context);
   }
 
@@ -439,10 +523,12 @@ export class EmployeeService extends BaseService {
    *
    * This method doesn't expect any request body.
    */
-  getActiveEmployeeCount(params?: GetActiveEmployeeCount$Params, context?: HttpContext): Observable<number> {
+  getActiveEmployeeCount(
+    params?: GetActiveEmployeeCount$Params,
+    context?: HttpContext
+  ): Observable<number> {
     return this.getActiveEmployeeCount$Response(params, context).pipe(
       map((r: StrictHttpResponse<number>): number => r.body)
     );
   }
-
 }

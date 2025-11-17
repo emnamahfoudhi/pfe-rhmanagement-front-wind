@@ -3,11 +3,12 @@ import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import {NavbarComponent} from '../../../shared/components/navbar/navbar.component';
 import {SidebarComponent} from '../../../shared/components/sidebar/sidebar.component';
+import { ChatbotComponent } from '../../../features/chatbot/chatbot.component';
 
 @Component({
   selector: 'app-main-layout',
   standalone: true,
-  imports: [CommonModule, RouterModule, SidebarComponent, NavbarComponent, NavbarComponent, SidebarComponent],
+  imports: [CommonModule, RouterModule, SidebarComponent, NavbarComponent, ChatbotComponent],
   templateUrl: './main-layout.component.html',
   styleUrl: './main-layout.component.css'
 })

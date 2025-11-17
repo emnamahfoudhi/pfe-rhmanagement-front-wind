@@ -6,11 +6,12 @@ import { AuthService } from '../../../services/auth-wrapper-service';
 import { RoleService } from '../../../services/services/role.service';
 import { EmployeeNavbarComponent } from '../../../shared/components/employee-navbar/employee-navbar.component';
 import { EmployeeSidebarComponent } from '../../../shared/components/employee-sidebar/employee-sidebar.component';
+import { ChatbotComponent } from '../../../features/chatbot/chatbot.component';
 
 @Component({
   selector: 'app-employee-layout',
   standalone: true,
-  imports: [CommonModule, RouterModule, EmployeeNavbarComponent, EmployeeSidebarComponent],
+  imports: [CommonModule, RouterModule, EmployeeNavbarComponent, EmployeeSidebarComponent, ChatbotComponent],
   templateUrl: './employee-layout.component.html',
   styleUrl: './employee-layout.component.css'
 })

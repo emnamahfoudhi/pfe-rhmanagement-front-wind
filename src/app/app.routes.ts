@@ -8,110 +8,186 @@ import { PropertiesComponent } from './features/public/properties/properties.com
 import { PropertyDetailsComponent } from './features/public/property-details/property-details.component';
 import { ContactComponent } from './features/public/contact/contact.component';
 
-
 export const routes: Routes = [
   // Routes publiques
- {
+  {
     path: '',
-    loadChildren: () => import('./features/public/public.routes').then(m => m.PUBLIC_ROUTES)
+    loadChildren: () =>
+      import('./features/public/public.routes').then((m) => m.PUBLIC_ROUTES),
   },
-
 
   {
     path: 'login',
-    loadComponent: () => import('./features/auth/login/login.component').then(m => m.LoginComponent),
-    canActivate: [loginGuard]
+    loadComponent: () =>
+      import('./features/auth/login/login.component').then(
+        (m) => m.LoginComponent
+      ),
+    canActivate: [loginGuard],
   },
   {
     path: 'unauthorized',
-    loadComponent: () => import('./features/unauthorized/unauthorized.component').then(m => m.UnauthorizedComponent)
+    loadComponent: () =>
+      import('./features/unauthorized/unauthorized.component').then(
+        (m) => m.UnauthorizedComponent
+      ),
   },
   // Routes pour les administrateurs
   {
     path: 'admin',
-    loadComponent: () => import('./core/layout/main-layout/main-layout.component').then(m => m.MainLayoutComponent),
+    loadComponent: () =>
+      import('./core/layout/main-layout/main-layout.component').then(
+        (m) => m.MainLayoutComponent
+      ),
     canActivate: [authGuard, adminGuard],
     children: [
       {
-      path: '',
-      redirectTo: 'dashboard', // Cette redirection fonctionne car elle est relative au parent 'admin'
-      pathMatch: 'full'
-    },
+        path: '',
+        redirectTo: 'dashboard', // Cette redirection fonctionne car elle est relative au parent 'admin'
+        pathMatch: 'full',
+      },
 
       {
         path: 'dashboard',
-        loadComponent: () => import('./features/dashboard/dashboard.component').then(m => m.DashboardComponent)
+        loadComponent: () =>
+          import('./features/dashboard/dashboard.component').then(
+            (m) => m.DashboardComponent
+          ),
       },
       {
         path: 'employees',
-        loadChildren: () => import('./features/employees/employees.routes').then(r => r.EMPLOYEE_ROUTES)
+        loadChildren: () =>
+          import('./features/employees/employees.routes').then(
+            (r) => r.EMPLOYEE_ROUTES
+          ),
       },
       {
         path: 'departments',
-        loadChildren: () => import('./features/departments/departments.routes').then(r => r.DEPARTMENT_ROUTES)
+        loadChildren: () =>
+          import('./features/departments/departments.routes').then(
+            (r) => r.DEPARTMENT_ROUTES
+          ),
       },
       {
         path: 'positions',
-        loadChildren: () => import('./features/positions/positions.routes').then(r => r.POSITION_ROUTES)
+        loadChildren: () =>
+          import('./features/positions/positions.routes').then(
+            (r) => r.POSITION_ROUTES
+          ),
       },
       {
         path: 'leaves',
-        loadChildren: () => import('./features/leaves/leaves.routes').then(r => r.LEAVES_ROUTES)
+        loadChildren: () =>
+          import('./features/leaves/leaves.routes').then(
+            (r) => r.LEAVES_ROUTES
+          ),
       },
       {
-      path: 'notifications',
-      loadComponent: () => import('./features/notification-list/notification-list.component').then(m => m.NotificationListComponent)
-    },
+        path: 'notifications',
+        loadComponent: () =>
+          import(
+            './features/notification-list/notification-list.component'
+          ).then((m) => m.NotificationListComponent),
+      },
       {
         path: 'contracts',
-        loadChildren: () => import('./features/contracts/contracts.routes').then(r => r.CONTRACT_ROUTES)
+        loadChildren: () =>
+          import('./features/contracts/contracts.routes').then(
+            (r) => r.CONTRACT_ROUTES
+          ),
       },
       {
         path: 'reports',
-        loadChildren: () => import('./features/reports/reports.routes').then(r => r.REPORTS_ROUTES)
-      }
-    ]
+        loadChildren: () =>
+          import('./features/reports/reports.routes').then(
+            (r) => r.REPORTS_ROUTES
+          ),
+      },
+      {
+        path: 'messagerie',
+        loadChildren: () =>
+          import('./features/messagerie/messagerie.routes').then(
+            (r) => r.MESSAGERIE_ROUTES
+          ),
+      },
+      {
+        path: 'payroll',
+        loadChildren: () =>
+          import('./features/payroll/payroll.routes').then(
+            (r) => r.PAYROLL_ROUTES
+          ),
+      },
+    ],
   },
   // Routes pour les employés
   {
     path: 'employee',
-    loadComponent: () => import('./core/layout/employee-layout/employee-layout.component').then(m => m.EmployeeLayoutComponent),
+    loadComponent: () =>
+      import('./core/layout/employee-layout/employee-layout.component').then(
+        (m) => m.EmployeeLayoutComponent
+      ),
     canActivate: [authGuard, employeeGuard],
     children: [
       {
         path: '',
         redirectTo: 'dashboard',
-        pathMatch: 'full'
+        pathMatch: 'full',
       },
       {
         path: 'dashboard',
-        loadComponent: () => import('./features/employee/dashboard/employee-dashboard/employee-dashboard.component').then(m => m.EmployeeDashboardComponent)
+        loadComponent: () =>
+          import(
+            './features/employee/dashboard/employee-dashboard/employee-dashboard.component'
+          ).then((m) => m.EmployeeDashboardComponent),
       },
       {
         path: 'leaves',
-        loadChildren: () => import('./features/employee/leaves/employee-leaves.routes').then(r => r.EMPLOYEE_LEAVES_ROUTES)},
+        loadChildren: () =>
+          import('./features/employee/leaves/employee-leaves.routes').then(
+            (r) => r.EMPLOYEE_LEAVES_ROUTES
+          ),
+      },
       {
         path: 'profile',
-        loadComponent: () => import('./features/employee/profile/employee-profile/employee-profile.component').then(m => m.EmployeeProfileComponent)
+        loadComponent: () =>
+          import(
+            './features/employee/profile/employee-profile/employee-profile.component'
+          ).then((m) => m.EmployeeProfileComponent),
       },
       {
         path: 'contract',
-        loadComponent: () => import('./features/employee/contract/employee-contract/employee-contract.component').then(m => m.EmployeeContractComponent)
+        loadComponent: () =>
+          import(
+            './features/employee/contract/employee-contract/employee-contract.component'
+          ).then((m) => m.EmployeeContractComponent),
       },
       {
         path: 'documents',
-        loadComponent: () => import('./features/employee/documents/employee-documents/employee-documents.component').then(m => m.EmployeeDocumentsComponent)
+        loadComponent: () =>
+          import(
+            './features/employee/documents/employee-documents/employee-documents.component'
+          ).then((m) => m.EmployeeDocumentsComponent),
       },
-    // AJOUTER CETTE ROUTE
-    {
-      path: 'notifications',
-      loadComponent: () => import('./features/employee/employee-notification-list/employee-notification-list.component').then(m => m.EmployeeNotificationListComponent)
-    }
-    ]
+     
+      {
+        path: 'notifications',
+        loadComponent: () =>
+          import(
+            './features/employee/employee-notification-list/employee-notification-list.component'
+          ).then((m) => m.EmployeeNotificationListComponent),
+      },
+{
+  path: 'messagerie',
+  loadChildren: () => import('./features/employee/messagerie/messagerie.routes').then(r => r.EMPLOYEE_MESSAGERIE_ROUTES)
+},
+{
+  path: 'payroll',
+  loadChildren: () => import('./features/employee/payroll/employee-payroll.routes').then(r => r.EMPLOYEE_PAYROLL_ROUTES)
+}
+    ],
   },
   // Route par défaut - rediriger vers login
   {
     path: '**',
-    redirectTo: 'home'
-  }
+    redirectTo: 'home',
+  },
 ];

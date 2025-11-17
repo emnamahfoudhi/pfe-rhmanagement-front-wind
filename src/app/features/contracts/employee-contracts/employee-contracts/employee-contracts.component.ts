@@ -456,4 +456,13 @@ export class EmployeeContractsComponent implements OnInit {
     };
     return typeMap[type] || type;
   }
+
+  getModePaiementLabel(mode: string | undefined): string {
+    const labels: { [key: string]: string } = {
+      'VIREMENT': '💳 Virement',
+      'CHEQUE': '📝 Chèque',
+      'ESPECES': '💵 Espèces'
+    };
+    return labels[mode || ''] || '';
+  }
 }

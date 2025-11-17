@@ -33,4 +33,4 @@ export function deletePosition(http: HttpClient, rootUrl: string, params: Delete
   );
 }
 
-deletePosition.PATH = '/api/positions/{id}';
+deletePosition.PATH = '/positions/{id}';

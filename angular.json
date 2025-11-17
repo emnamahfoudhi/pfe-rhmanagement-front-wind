@@ -19,6 +19,10 @@
             "polyfills": [
               "zone.js"
             ],
+            "allowedCommonJsDependencies": [
+              "sockjs-client",
+              "stompjs"
+            ],
 
             "tsConfig": "tsconfig.app.json",
             "assets": [

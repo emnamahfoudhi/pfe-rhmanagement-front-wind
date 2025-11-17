@@ -35,4 +35,4 @@ export function getAllPositions(http: HttpClient, rootUrl: string, params: GetAl
   );
 }
 
-getAllPositions.PATH = '/api/positions';
+getAllPositions.PATH = '/positions';
