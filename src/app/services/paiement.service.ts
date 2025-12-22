@@ -41,16 +41,14 @@ export interface VirementDTO {
 }
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class PaiementService {
   private apiUrl: string;
 
-  constructor(
-    private http: HttpClient,
-    private apiConfig: ApiConfiguration
-  ) {
-    this.apiUrl = `${this.apiConfig.rootUrl}/api/paiements`;
+  constructor(private http: HttpClient, private apiConfig: ApiConfiguration) {
+    // ✅ FIX: Retirer /api car rootUrl contient déjà /api/v1
+    this.apiUrl = `${this.apiConfig.rootUrl}/paiements`;
   }
 
   /**
@@ -63,52 +61,69 @@ export class PaiementService {
   /**
    * Liste des bulletins à payer groupés par mode de paiement
    */
-  getBulletinsParMode(mois: number, annee: number): Observable<{[key: string]: PaiementInfoDTO[]}> {
+  getBulletinsParMode(
+    mois: number,
+    annee: number
+  ): Observable<{ [key: string]: PaiementInfoDTO[] }> {
     const params = new HttpParams()
       .set('mois', mois.toString())
       .set('annee', annee.toString());
-    
-    return this.http.get<{[key: string]: PaiementInfoDTO[]}>(`${this.apiUrl}/par-mode`, { params });
+
+    return this.http.get<{ [key: string]: PaiementInfoDTO[] }>(
+      `${this.apiUrl}/par-mode`,
+      { params }
+    );
   }
 
   /**
    * Liste des virements à préparer pour une période
    */
-  getVirementsAPreparer(mois: number, annee: number): Observable<VirementDTO[]> {
+  getVirementsAPreparer(
+    mois: number,
+    annee: number
+  ): Observable<VirementDTO[]> {
     const params = new HttpParams()
       .set('mois', mois.toString())
       .set('annee', annee.toString());
-    
+
     return this.http.get<VirementDTO[]>(`${this.apiUrl}/virements`, { params });
   }
 
   /**
    * Export fichier virement SEPA (XML)
    */
-  exporterVirementsSEPA(mois: number, annee: number, dateExecution: string): Observable<Blob> {
+  exporterVirementsSEPA(
+    mois: number,
+    annee: number,
+    dateExecution: string
+  ): Observable<Blob> {
     const params = new HttpParams()
       .set('mois', mois.toString())
       .set('annee', annee.toString())
       .set('dateExecution', dateExecution);
-    
+
     return this.http.get(`${this.apiUrl}/virements/export-sepa`, {
       params,
-      responseType: 'blob'
+      responseType: 'blob',
     });
   }
 
   /**
    * Export fichier virement CSV format tunisien
    */
-  exporterVirementsCSV(mois: number, annee: number, dateExecution: string): Observable<Blob> {
+  exporterVirementsCSV(
+    mois: number,
+    annee: number,
+    dateExecution: string
+  ): Observable<Blob> {
     const params = new HttpParams()
       .set('mois', mois.toString())
       .set('annee', annee.toString())
       .set('dateExecution', dateExecution);
-    
+
     return this.http.get(`${this.apiUrl}/virements/export-csv`, {
       params,
-      responseType: 'blob'
+      responseType: 'blob',
     });
   }
 
@@ -117,17 +132,22 @@ export class PaiementService {
    */
   genererRecuEspeces(bulletinId: number): Observable<Blob> {
     return this.http.get(`${this.apiUrl}/especes/recu/${bulletinId}`, {
-      responseType: 'blob'
+      responseType: 'blob',
     });
   }
 
   /**
    * Marquer des bulletins comme payés
    */
-  marquerCommePayes(bulletinIds: number[], datePaiement: string): Observable<void> {
+  marquerCommePayes(
+    bulletinIds: number[],
+    datePaiement: string
+  ): Observable<void> {
     const params = new HttpParams().set('datePaiement', datePaiement);
-    
-    return this.http.post<void>(`${this.apiUrl}/marquer-payes`, bulletinIds, { params });
+
+    return this.http.post<void>(`${this.apiUrl}/marquer-payes`, bulletinIds, {
+      params,
+    });
   }
 
   /**

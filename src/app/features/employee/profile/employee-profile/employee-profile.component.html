@@ -1,237 +1,731 @@
-<div class="px-4 sm:px-6 lg:px-8 py-8">
-  <!-- Loading state -->
-  <div *ngIf="loading" class="flex flex-col items-center justify-center py-20">
-    <div class="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-blue-500"></div>
-    <p class="mt-4 text-gray-600">Chargement de votre profil...</p>
-  </div>
-
-  <!-- Error state -->
-  <div *ngIf="error" class="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded mb-4">
-    <div class="flex">
-      <div class="flex-shrink-0">
-        <svg class="h-5 w-5 text-red-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
-          <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd" />
-        </svg>
-      </div>
-      <div class="ml-3">
-        <p>{{ error }}</p>
-        <div class="mt-2">
-          <button (click)="loadEmployeeData()" class="text-sm font-medium text-red-600 hover:text-red-500">
-            Réessayer
-          </button>
+<div
+  class="container-fluid"
+  style="background: #f8fafb; min-height: 100vh; padding-bottom: 60px"
+>
+  <!-- HEADER SIMPLE ET SOBRE -->
+  <div class="bg-white border-bottom shadow-sm" style="padding: 30px 0">
+    <div class="container">
+      <div class="row align-items-center">
+        <div class="col-auto">
+          <div
+            class="rounded-circle border d-flex align-items-center justify-content-center shadow-sm"
+            style="
+              width: 100px;
+              height: 100px;
+              border-width: 3px !important;
+              border-color: #2196f3 !important;
+              background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);
+              font-size: 36px;
+              font-weight: 700;
+              color: #1565c0;
+            "
+          >
+            {{ getInitials(employee?.firstName, employee?.lastName) }}
+          </div>
+        </div>
+        <div class="col">
+          <h1 class="h3 fw-bold mb-1" style="color: #5a6c7d">
+            {{ employee?.lastName || "Nom" }}
+            {{ employee?.firstName || "Prénom" }}
+          </h1>
+          <p class="mb-2" style="color: #8b9daf">
+            <i class="bi bi-briefcase me-2"></i
+            >{{ employee?.position?.title || "Aucun poste" }}
+          </p>
+          <div class="d-flex gap-3 small">
+            <span *ngIf="employee?.departement?.name" style="color: #8b9daf">
+              <i class="bi bi-building me-1"></i
+              >{{ employee?.departement?.name }}
+            </span>
+            <span *ngIf="employee?.phone" style="color: #8b9daf">
+              <i class="bi bi-telephone me-1"></i>{{ employee?.phone }}
+            </span>
+          </div>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- Content when loaded -->
-  <div *ngIf="!loading && !error && employee">
-    <!-- Header with employee info -->
-    <div class="bg-white shadow overflow-hidden sm:rounded-lg mb-6">
-      <div class="px-4 py-5 sm:px-6 flex justify-between items-start">
-        <div class="flex items-center">
-          <div class="h-16 w-16 rounded-full overflow-hidden bg-gray-100 flex-shrink-0 mr-4">
-            <img
-              class="h-16 w-16 rounded-full"
-              src="https://ui-avatars.com/api/?name={{employee.firstName}}+{{employee.lastName}}&background=0D8ABC&color=fff"
-              alt="Photo de profil">
+  <!-- STATS CARDS SIMPLES ET SOBRES -->
+  <div class="container mt-4">
+    <div class="row g-3 mb-4">
+      <!-- Stat 2: Poste -->
+      <div class="col-md-4">
+        <div
+          class="card border-0 shadow-sm h-100"
+          style="
+            background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);
+            border-left: 4px solid #2196f3;
+          "
+        >
+          <div class="card-body p-4">
+            <div class="d-flex align-items-center mb-2">
+              <i
+                class="bi bi-briefcase text-white rounded-circle p-2 me-3"
+                style="
+                  font-size: 28px;
+                  background: linear-gradient(135deg, #42a5f5, #1e88e5);
+                "
+              ></i>
+              <div>
+                <h3 class="h5 mb-0 fw-bold" style="color: #1565c0">
+                  {{ employee?.position?.title || "Aucun poste" }}
+                </h3>
+                <p class="mb-0 small" style="color: #42a5f5">Poste</p>
+              </div>
+            </div>
+            <p class="mb-0 small fw-semibold" style="color: #1565c0">
+              <i class="bi bi-building me-1"></i>
+              {{ employee?.departement?.name || "Département non défini" }}
+            </p>
           </div>
-          <div>
-            <h1 class="text-2xl font-bold text-gray-900">
-              {{ employee.firstName }} {{ employee.lastName }}
-            </h1>
-            <div class="flex items-center mt-1">
-              <p class="text-sm text-gray-500 mr-4">
-                {{ employee.position?.title || 'Aucun poste' }}
-              </p>
-              <span class="inline-flex rounded-full px-2 text-xs font-semibold leading-5"
-                    [ngClass]="getStatusClass(employee.status!)">
-                {{ employee.status }}
-              </span>
+        </div>
+      </div>
+
+      <!-- Stat 1: Statut -->
+      <div class="col-md-4">
+        <div
+          class="card border-0 shadow-sm h-100"
+          style="
+            background: linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 100%);
+            border-left: 4px solid #4caf50;
+          "
+        >
+          <div class="card-body p-4">
+            <div class="d-flex align-items-center mb-2">
+              <i
+                class="bi bi-check-circle text-white rounded-circle p-2 me-3"
+                style="
+                  font-size: 28px;
+                  background: linear-gradient(135deg, #66bb6a, #43a047);
+                "
+              ></i>
+              <div>
+                <h3 class="h5 mb-0 fw-bold" style="color: #2e7d32">
+                  {{
+                    employee?.status === "ACTIVE"
+                      ? "ACTIF"
+                      : employee?.status === "ON_LEAVE"
+                      ? "EN CONGÉ"
+                      : employee?.status === "INACTIVE"
+                      ? "INACTIF"
+                      : "TERMINÉ"
+                  }}
+                </h3>
+                <p class="mb-0 small" style="color: #66bb6a">Statut</p>
+              </div>
+            </div>
+            <p class="mb-0 small fw-semibold" style="color: #2e7d32">
+              <i class="bi bi-shield-check me-1"></i>
+              Employé en service
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Stat 3: Département -->
+      <div class="col-md-4">
+        <div
+          class="card border-0 shadow-sm h-100"
+          style="
+            background: linear-gradient(135deg, #f3e5f5 0%, #e1bee7 100%);
+            border-left: 4px solid #9c27b0;
+          "
+        >
+          <div class="card-body p-4">
+            <div class="d-flex align-items-center mb-2">
+              <i
+                class="bi bi-building text-white rounded-circle p-2 me-3"
+                style="
+                  font-size: 28px;
+                  background: linear-gradient(135deg, #ab47bc, #8e24aa);
+                "
+              ></i>
+              <div>
+                <h3 class="h5 mb-0 fw-bold" style="color: #6a1b9a">
+                  {{ employee?.departement?.name || "Non renseigné" }}
+                </h3>
+                <p class="mb-0 small" style="color: #ab47bc">Département</p>
+              </div>
+            </div>
+            <p class="mb-0 small fw-semibold" style="color: #6a1b9a">
+              <i class="bi bi-hash me-1"></i>
+              Code: {{ employee?.departement?.code || "Non renseigné" }}
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- NAVIGATION TABS SOBRE -->
+    <ul class="nav nav-pills bg-white rounded shadow-sm p-2 mb-4">
+      <li class="nav-item flex-fill">
+        <button
+          class="nav-link w-100 text-center"
+          [class.active]="activeTab === 'info'"
+          (click)="activeTab = 'info'"
+          [style.background]="
+            activeTab === 'info'
+              ? 'linear-gradient(135deg, #42A5F5, #1E88E5)'
+              : 'transparent'
+          "
+          [style.color]="activeTab === 'info' ? 'white' : '#5a6c7d'"
+          style="border-radius: 6px; font-weight: 500"
+        >
+          <i class="bi bi-person me-2"></i>Informations Personnelles
+        </button>
+      </li>
+      <li class="nav-item flex-fill">
+        <button
+          class="nav-link w-100 text-center"
+          [class.active]="activeTab === 'professional'"
+          (click)="activeTab = 'professional'"
+          [style.background]="
+            activeTab === 'professional'
+              ? 'linear-gradient(135deg, #42A5F5, #1E88E5)'
+              : 'transparent'
+          "
+          [style.color]="activeTab === 'professional' ? 'white' : '#5a6c7d'"
+          style="border-radius: 6px; font-weight: 500"
+        >
+          <i class="bi bi-briefcase me-2"></i>Carrière Professionnelle
+        </button>
+      </li>
+      <li class="nav-item flex-fill">
+        <button
+          class="nav-link w-100 text-center"
+          [class.active]="activeTab === 'emergency'"
+          (click)="activeTab = 'emergency'"
+          [style.background]="
+            activeTab === 'emergency'
+              ? 'linear-gradient(135deg, #42A5F5, #1E88E5)'
+              : 'transparent'
+          "
+          [style.color]="activeTab === 'emergency' ? 'white' : '#5a6c7d'"
+          style="border-radius: 6px; font-weight: 500"
+        >
+          <i class="bi bi-telephone me-2"></i>Contact d'Urgence
+        </button>
+      </li>
+    </ul>
+
+    <!-- TAB CONTENT: INFORMATIONS PERSONNELLES -->
+    <div *ngIf="activeTab === 'info'">
+      <div class="row g-4">
+        <!-- Identité -->
+        <div class="col-lg-6">
+          <div class="card border-0 shadow-sm">
+            <div
+              class="card-header bg-white border-bottom"
+              style="padding: 20px"
+            >
+              <h5 class="mb-0 fw-bold" style="color: #5a6c7d">
+                <i class="bi bi-person-badge me-2" style="color: #6c9bcf"></i>
+                Identité & Informations Civiles
+              </h5>
+            </div>
+            <div class="card-body p-4">
+              <div class="row g-4">
+                <div class="col-md-6">
+                  <div class="d-flex align-items-start">
+                    <div class="rounded p-2 me-3" style="background: #b4d2e7">
+                      <i
+                        class="bi bi-person-badge fs-4"
+                        style="color: #6c9bcf"
+                      ></i>
+                    </div>
+                    <div>
+                      <label class="small text-muted mb-1">Nom complet</label>
+                      <p class="mb-0 fw-bold fs-5" style="color: #5a6c7d">
+                        {{ employee?.lastName || "-" }}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="col-md-6">
+                  <div class="d-flex align-items-start">
+                    <div class="rounded p-2 me-3" style="background: #b4d2e7">
+                      <i class="bi bi-person fs-4" style="color: #6c9bcf"></i>
+                    </div>
+                    <div>
+                      <label class="small text-muted mb-1">Prénom</label>
+                      <p class="mb-0 fw-bold fs-5" style="color: #5a6c7d">
+                        {{ employee?.firstName || "-" }}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="col-md-6">
+                  <div class="d-flex align-items-start">
+                    <div class="rounded p-2 me-3" style="background: #d4e7dc">
+                      <i
+                        class="bi bi-gender-ambiguous fs-4"
+                        style="color: #a8d5ba"
+                      ></i>
+                    </div>
+                    <div>
+                      <label class="small text-muted mb-1">Genre</label>
+                      <p class="mb-0 fw-semibold" style="color: #5a6c7d">
+                        {{ getGenderLabel(employee?.gender || "") }}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="col-md-6">
+                  <div class="d-flex align-items-start">
+                    <div class="rounded p-2 me-3" style="background: #d4e7dc">
+                      <i
+                        class="bi bi-calendar3 fs-4"
+                        style="color: #a8d5ba"
+                      ></i>
+                    </div>
+                    <div>
+                      <label class="small text-muted mb-1"
+                        >Date de naissance</label
+                      >
+                      <p class="mb-0 fw-semibold" style="color: #5a6c7d">
+                        {{ formatDate(employee?.birthDate) }}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="col-12">
+                  <div
+                    class="alert mb-0"
+                    style="
+                      background: #e8f4fd;
+                      border-left: 4px solid #6c9bcf;
+                      border-radius: 8px;
+                    "
+                  >
+                    <div class="d-flex align-items-center">
+                      <i
+                        class="bi bi-shield-check fs-4 me-3"
+                        style="color: #6c9bcf"
+                      ></i>
+                      <div>
+                        <label
+                          class="small fw-semibold mb-1"
+                          style="color: #5a6c7d"
+                          >Numéro de sécurité sociale</label
+                        >
+                        <p class="mb-0 fw-bold fs-6" style="color: #5a6c7d">
+                          {{
+                            employee?.socialSecurityNumber || "Non renseigné"
+                          }}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
         </div>
-        <div class="flex space-x-3">
-          <a [routerLink]="['/employee/dashboard']" class="inline-flex items-center px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">
-            Retour au tableau de bord
-          </a>
-        </div>
-      </div>
 
-      <!-- Tabs -->
-      <div class="border-b border-gray-200">
-        <nav class="-mb-px flex space-x-8 px-6" aria-label="Tabs">
-          <button (click)="setActiveTab('info')"
-                  class="py-4 px-1 border-b-2 font-medium text-sm"
-                  [class.border-blue-500]="activeTab === 'info'"
-                  [class.text-blue-600]="activeTab === 'info'"
-                  [class.border-transparent]="activeTab !== 'info'"
-                  [class.text-gray-500]="activeTab !== 'info'"
-                  [class.hover:text-gray-700]="activeTab !== 'info'"
-                  [class.hover:border-gray-300]="activeTab !== 'info'">
-            Informations
-          </button>
-          <button (click)="setActiveTab('documents')"
-                  class="py-4 px-1 border-b-2 font-medium text-sm"
-                  [class.border-blue-500]="activeTab === 'documents'"
-                  [class.text-blue-600]="activeTab === 'documents'"
-                  [class.border-transparent]="activeTab !== 'documents'"
-                  [class.text-gray-500]="activeTab !== 'documents'"
-                  [class.hover:text-gray-700]="activeTab !== 'documents'"
-                  [class.hover:border-gray-300]="activeTab !== 'documents'">
-            Mes documents
-          </button>
-          <button (click)="setActiveTab('contracts')"
-                  class="py-4 px-1 border-b-2 font-medium text-sm"
-                  [class.border-blue-500]="activeTab === 'contracts'"
-                  [class.text-blue-600]="activeTab === 'contracts'"
-                  [class.border-transparent]="activeTab !== 'contracts'"
-                  [class.text-gray-500]="activeTab !== 'contracts'"
-                  [class.hover:text-gray-700]="activeTab !== 'contracts'"
-                  [class.hover:border-gray-300]="activeTab !== 'contracts'">
-            Mes contrats
-          </button>
-          <button (click)="setActiveTab('leaves')"
-                  class="py-4 px-1 border-b-2 font-medium text-sm"
-                  [class.border-blue-500]="activeTab === 'leaves'"
-                  [class.text-blue-600]="activeTab === 'leaves'"
-                  [class.border-transparent]="activeTab !== 'leaves'"
-                  [class.text-gray-500]="activeTab !== 'leaves'"
-                  [class.hover:text-gray-700]="activeTab !== 'leaves'"
-                  [class.hover:border-gray-300]="activeTab !== 'leaves'">
-            Mes congés
-          </button>
-        </nav>
-      </div>
+        <!-- Coordonnées -->
+        <div class="col-lg-6">
+          <div class="card border-0 shadow-sm">
+            <div
+              class="card-header bg-white border-bottom"
+              style="padding: 20px"
+            >
+              <h5 class="mb-0 fw-bold" style="color: #5a6c7d">
+                <i class="bi bi-geo-alt me-2" style="color: #6c9bcf"></i>
+                Coordonnées & Contact
+              </h5>
+            </div>
+            <div class="card-body p-4">
+              <div class="row g-4">
+                <div class="col-12">
+                  <div class="d-flex align-items-start">
+                    <div class="rounded p-2 me-3" style="background: #b4d2e7">
+                      <i
+                        class="bi bi-house-door fs-4"
+                        style="color: #6c9bcf"
+                      ></i>
+                    </div>
+                    <div class="flex-grow-1">
+                      <label class="small text-muted mb-1"
+                        >Adresse complète</label
+                      >
+                      <p class="mb-0 fw-semibold" style="color: #5a6c7d">
+                        {{ employee?.address || "Non renseignée" }}
+                      </p>
+                    </div>
+                  </div>
+                </div>
 
-      <!-- Tab content -->
-      <div *ngIf="activeTab === 'info'" class="px-4 py-5 sm:p-6">
-        <div class="grid grid-cols-1 gap-y-8 sm:grid-cols-2 gap-x-8">
-          <!-- Informations personnelles -->
-          <div>
-            <h3 class="text-lg font-medium leading-6 text-gray-900 mb-4">Informations personnelles</h3>
-            <dl class="grid grid-cols-1 gap-x-4 gap-y-4">
-              <div class="sm:col-span-1">
-                <dt class="text-sm font-medium text-gray-500">Nom</dt>
-                <dd class="mt-1 text-sm text-gray-900">{{employee.lastName}}</dd>
-              </div>
-              <div class="sm:col-span-1">
-                <dt class="text-sm font-medium text-gray-500">Prénom</dt>
-                <dd class="mt-1 text-sm text-gray-900">{{employee.firstName}}</dd>
-              </div>
-              <div class="sm:col-span-1">
-                <dt class="text-sm font-medium text-gray-500">Genre</dt>
-                <dd class="mt-1 text-sm text-gray-900">{{getGenderLabel(employee.gender!)}}</dd>
-              </div>
-              <div class="sm:col-span-1">
-                <dt class="text-sm font-medium text-gray-500">Date de naissance</dt>
-                <dd class="mt-1 text-sm text-gray-900">{{formatDate(employee.birthDate)}}</dd>
-              </div>
-              <div class="sm:col-span-1">
-                <dt class="text-sm font-medium text-gray-500">Numéro de sécurité sociale</dt>
-                <dd class="mt-1 text-sm text-gray-900">{{employee.socialSecurityNumber || '-'}}</dd>
-              </div>
-              <div class="sm:col-span-1">
-                <dt class="text-sm font-medium text-gray-500">Téléphone</dt>
-                <dd class="mt-1 text-sm text-gray-900">{{employee.phone || '-'}}</dd>
-              </div>
-              <div class="sm:col-span-2">
-                <dt class="text-sm font-medium text-gray-500">Adresse</dt>
-                <dd class="mt-1 text-sm text-gray-900">{{employee.address || '-'}}</dd>
-              </div>
-              <div class="sm:col-span-1">
-                <dt class="text-sm font-medium text-gray-500">Ville</dt>
-                <dd class="mt-1 text-sm text-gray-900">{{employee.city || '-'}}</dd>
-              </div>
-            </dl>
-          </div>
+                <div class="col-md-6">
+                  <div class="d-flex align-items-start">
+                    <div class="rounded p-2 me-3" style="background: #d4e7dc">
+                      <i
+                        class="bi bi-geo-alt-fill fs-4"
+                        style="color: #a8d5ba"
+                      ></i>
+                    </div>
+                    <div>
+                      <label class="small text-muted mb-1">Ville</label>
+                      <p class="mb-0 fw-semibold" style="color: #5a6c7d">
+                        {{ employee?.city || "-" }}
+                      </p>
+                    </div>
+                  </div>
+                </div>
 
-          <!-- Informations professionnelles -->
-          <div>
-            <h3 class="text-lg font-medium leading-6 text-gray-900 mb-4">Informations professionnelles</h3>
-            <dl class="grid grid-cols-1 gap-x-4 gap-y-4">
-              <div class="sm:col-span-1">
-                <dt class="text-sm font-medium text-gray-500">Date d'embauche</dt>
-                <dd class="mt-1 text-sm text-gray-900">{{formatDate(employee.hireDate)}}</dd>
+                <div class="col-md-6">
+                  <div class="d-flex align-items-start">
+                    <div class="rounded p-2 me-3" style="background: #d4e7dc">
+                      <i
+                        class="bi bi-telephone fs-4"
+                        style="color: #a8d5ba"
+                      ></i>
+                    </div>
+                    <div>
+                      <label class="small text-muted mb-1">Téléphone</label>
+                      <p class="mb-0 fw-semibold" style="color: #5a6c7d">
+                        {{ employee?.phone || "-" }}
+                      </p>
+                    </div>
+                  </div>
+                </div>
               </div>
-              <div class="sm:col-span-1">
-                <dt class="text-sm font-medium text-gray-500">Statut</dt>
-                <dd class="mt-1 text-sm">
-                  <span class="inline-flex rounded-full px-2 text-xs font-semibold leading-5"
-                        [ngClass]="getStatusClass(employee.status!)">
-                    {{ employee.status }}
-                  </span>
-                </dd>
-              </div>
-              <div class="sm:col-span-1">
-                <dt class="text-sm font-medium text-gray-500">Date de fin</dt>
-                <dd class="mt-1 text-sm text-gray-900">{{formatDate(employee.endDate)}}</dd>
-              </div>
-              <div class="sm:col-span-2">
-                <dt class="text-sm font-medium text-gray-500">Département</dt>
-                <dd class="mt-1 text-sm text-gray-900">
-                  {{employee.departement?.name}} ({{employee.departement?.code}})
-                </dd>
-              </div>
-              <div class="sm:col-span-2">
-                <dt class="text-sm font-medium text-gray-500">Poste</dt>
-                <dd class="mt-1 text-sm text-gray-900">{{employee.position?.title || '-'}}</dd>
-              </div>
-              <div class="sm:col-span-2">
-                <dt class="text-sm font-medium text-gray-500">Manager</dt>
-                <dd class="mt-1 text-sm text-gray-900">
-                  {{employee.manager?.firstName}} {{employee.manager?.lastName}}
-                </dd>
-              </div>
-            </dl>
-          </div>
-
-          <!-- Informations d'urgence -->
-          <div>
-            <h3 class="text-lg font-medium leading-6 text-gray-900 mb-4">Contact d'urgence</h3>
-            <dl class="grid grid-cols-1 gap-x-4 gap-y-4">
-              <div class="sm:col-span-2">
-                <dt class="text-sm font-medium text-gray-500">Nom du contact</dt>
-                <dd class="mt-1 text-sm text-gray-900">{{employee.emergencyContactName || '-'}}</dd>
-              </div>
-              <div class="sm:col-span-2">
-                <dt class="text-sm font-medium text-gray-500">Téléphone du contact</dt>
-                <dd class="mt-1 text-sm text-gray-900">{{employee.emergencyContactPhone || '-'}}</dd>
-              </div>
-            </dl>
-          </div>
-
-          <!-- Informations bancaires -->
-          <div>
-            <h3 class="text-lg font-medium leading-6 text-gray-900 mb-4">Informations bancaires</h3>
-            <dl class="grid grid-cols-1 gap-x-4 gap-y-4">
-              <div class="sm:col-span-2">
-                <dt class="text-sm font-medium text-gray-500">Coordonnées bancaires</dt>
-                <dd class="mt-1 text-sm text-gray-900">{{employee.bankAccountInfo || '-'}}</dd>
-              </div>
-            </dl>
+            </div>
           </div>
         </div>
       </div>
+    </div>
 
-      <!-- Documents tab -->
-      <div *ngIf="activeTab === 'documents'" class="px-4 py-5 sm:p-6">
-        <div class="text-center py-8">
-          <p class="text-gray-500">La gestion des documents sera implémentée ultérieurement</p>
+    <!-- TAB CONTENT: CARRIÈRE PROFESSIONNELLE -->
+    <div *ngIf="activeTab === 'professional'">
+      <div class="row g-4">
+        <!-- Informations Professionnelles -->
+        <div class="col-lg-8">
+          <div class="card border-0 shadow-sm">
+            <div
+              class="card-header bg-white border-bottom"
+              style="padding: 20px"
+            >
+              <h5 class="mb-0 fw-bold" style="color: #5a6c7d">
+                <i class="bi bi-briefcase me-2" style="color: #6c9bcf"></i>
+                Informations Professionnelles
+              </h5>
+            </div>
+            <div class="card-body p-4">
+              <div class="row g-4">
+                <div class="col-md-6">
+                  <div class="d-flex align-items-start">
+                    <div class="rounded p-2 me-3" style="background: #b4d2e7">
+                      <i
+                        class="bi bi-person-workspace fs-4"
+                        style="color: #6c9bcf"
+                      ></i>
+                    </div>
+                    <div>
+                      <label class="small text-muted mb-1">Poste actuel</label>
+                      <p class="mb-0 fw-bold fs-5" style="color: #5a6c7d">
+                        {{ employee?.position?.title || "Non défini" }}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="col-md-6">
+                  <div class="d-flex align-items-start">
+                    <div class="rounded p-2 me-3" style="background: #b4d2e7">
+                      <i class="bi bi-building fs-4" style="color: #6c9bcf"></i>
+                    </div>
+                    <div>
+                      <label class="small text-muted mb-1">Département</label>
+                      <p class="mb-0 fw-bold fs-5" style="color: #5a6c7d">
+                        {{ employee?.departement?.name || "Non renseigné" }}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="col-md-6">
+                  <div class="d-flex align-items-start">
+                    <div class="rounded p-2 me-3" style="background: #d4e7dc">
+                      <i class="bi bi-hash fs-4" style="color: #a8d5ba"></i>
+                    </div>
+                    <div>
+                      <label class="small text-muted mb-1"
+                        >Code département</label
+                      >
+                      <p class="mb-0 fw-semibold" style="color: #5a6c7d">
+                        {{ employee?.departement?.code || "-" }}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="col-md-6">
+                  <div class="d-flex align-items-start">
+                    <div class="rounded p-2 me-3" style="background: #d4e7dc">
+                      <i
+                        class="bi bi-calendar-check fs-4"
+                        style="color: #a8d5ba"
+                      ></i>
+                    </div>
+                    <div>
+                      <label class="small text-muted mb-1"
+                        >Date d'embauche</label
+                      >
+                      <p class="mb-0 fw-semibold" style="color: #5a6c7d">
+                        {{ formatDate(employee?.hireDate) }}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="col-12">
+                  <div
+                    class="border-start border-3 ps-3"
+                    style="border-color: #6c9bcf !important"
+                  >
+                    <h6 class="fw-bold mb-3" style="color: #5a6c7d">
+                      Parcours Professionnel
+                    </h6>
+                    <div class="d-flex mb-3">
+                      <div class="me-3 text-center" style="width: 40px">
+                        <div
+                          class="rounded-circle d-inline-flex align-items-center justify-content-center"
+                          style="width: 32px; height: 32px; background: #6c9bcf"
+                        >
+                          <i class="bi bi-calendar-event text-white small"></i>
+                        </div>
+                        <div
+                          class="border-start border-2 mx-auto"
+                          style="
+                            width: 2px;
+                            height: 40px;
+                            border-color: #e8edf2 !important;
+                          "
+                        ></div>
+                      </div>
+                      <div class="flex-grow-1">
+                        <p class="mb-1 fw-semibold" style="color: #5a6c7d">
+                          Date d'embauche
+                        </p>
+                        <p class="mb-0 small text-muted">
+                          {{ formatDate(employee?.hireDate) }}
+                        </p>
+                        <p class="mb-0 small" style="color: #8b9daf">
+                          Il y a {{ getYearsOfService() }} années
+                        </p>
+                      </div>
+                    </div>
+
+                    <div class="d-flex mb-3">
+                      <div class="me-3 text-center" style="width: 40px">
+                        <div
+                          class="rounded-circle d-inline-flex align-items-center justify-content-center"
+                          style="width: 32px; height: 32px; background: #a8d5ba"
+                        >
+                          <i class="bi bi-check-circle text-white small"></i>
+                        </div>
+                        <div
+                          class="border-start border-2 mx-auto"
+                          style="
+                            width: 2px;
+                            height: 40px;
+                            border-color: #e8edf2 !important;
+                          "
+                        ></div>
+                      </div>
+                      <div class="flex-grow-1">
+                        <p class="mb-1 fw-semibold" style="color: #5a6c7d">
+                          Statut actuel
+                        </p>
+                        <span
+                          class="badge px-3 py-2"
+                          style="background: #a8d5ba; color: white"
+                        >
+                          {{
+                            employee?.status === "ACTIVE"
+                              ? "ACTIF"
+                              : employee?.status === "ON_LEAVE"
+                              ? "EN CONGÉ"
+                              : employee?.status === "INACTIVE"
+                              ? "INACTIF"
+                              : "TERMINÉ"
+                          }}
+                        </span>
+                        <p class="mb-0 small mt-1" style="color: #8b9daf">
+                          Employé en service
+                        </p>
+                      </div>
+                    </div>
+
+                    <div class="d-flex">
+                      <div class="me-3 text-center" style="width: 40px">
+                        <div
+                          class="rounded-circle d-inline-flex align-items-center justify-content-center"
+                          style="width: 32px; height: 32px; background: #8b9daf"
+                        >
+                          <i class="bi bi-briefcase text-white small"></i>
+                        </div>
+                      </div>
+                      <div class="flex-grow-1">
+                        <p class="mb-1 fw-semibold" style="color: #5a6c7d">
+                          Poste
+                        </p>
+                        <span
+                          class="badge px-3 py-2"
+                          style="background: #8b9daf; color: white"
+                          >{{
+                            employee?.position?.title || "Non renseigné"
+                          }}</span
+                        >
+                        <p class="mb-0 small mt-1" style="color: #8b9daf">
+                          {{
+                            employee?.departement?.name ||
+                              "Département non défini"
+                          }}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sidebar Statut -->
+        <div class="col-lg-4">
+          <div class="card border-0 shadow-sm">
+            <div
+              class="card-header bg-white border-bottom"
+              style="padding: 20px"
+            >
+              <h5 class="mb-0 fw-bold" style="color: #5a6c7d">
+                <i class="bi bi-info-circle me-2" style="color: #6c9bcf"></i>
+                Statut Employé
+              </h5>
+            </div>
+            <div class="card-body p-4">
+              <div class="text-center mb-4">
+                <div
+                  class="rounded-circle d-inline-flex align-items-center justify-content-center shadow-sm mb-3"
+                  style="width: 80px; height: 80px; background: #a8d5ba"
+                >
+                  <i
+                    class="bi bi-check-circle text-white"
+                    style="font-size: 40px"
+                  ></i>
+                </div>
+                <h4 class="fw-bold mb-1" style="color: #5a6c7d">
+                  {{
+                    employee?.status === "ACTIVE"
+                      ? "ACTIF"
+                      : employee?.status === "ON_LEAVE"
+                      ? "EN CONGÉ"
+                      : employee?.status === "INACTIVE"
+                      ? "INACTIF"
+                      : "TERMINÉ"
+                  }}
+                </h4>
+                <p class="text-muted small mb-0">Statut actuel</p>
+              </div>
+
+              <div class="border-top pt-3">
+                <div class="mb-3">
+                  <label class="small text-muted mb-1">Ancienneté</label>
+                  <p class="mb-0 fw-bold" style="color: #5a6c7d">
+                    {{ getYearsOfService() }} ans
+                  </p>
+                </div>
+                <div class="mb-3">
+                  <label class="small text-muted mb-1">Poste</label>
+                  <p class="mb-0 fw-bold" style="color: #5a6c7d">
+                    {{ employee?.position?.title || "Non disponible" }}
+                  </p>
+                </div>
+                <div>
+                  <label class="small text-muted mb-1">Département</label>
+                  <p class="mb-0 fw-bold" style="color: #5a6c7d">
+                    {{ employee?.departement?.name || "Non disponible" }}
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
+    </div>
 
-      <!-- Contracts tab -->
-      <div *ngIf="activeTab === 'contracts'" class="px-4 py-5 sm:p-6">
-        <div class="text-center py-8">
-          <p class="text-gray-500">La gestion des contrats sera implémentée ultérieurement</p>
+    <!-- TAB CONTENT: CONTACT D'URGENCE -->
+    <div *ngIf="activeTab === 'emergency'">
+      <div class="card border-0 shadow-sm">
+        <div class="card-header bg-white border-bottom" style="padding: 20px">
+          <h5 class="mb-0 fw-bold" style="color: #5a6c7d">
+            <i class="bi bi-telephone-forward me-2" style="color: #e8a5a5"></i>
+            Contact d'Urgence
+          </h5>
         </div>
-      </div>
+        <div class="card-body p-4">
+          <div class="row g-4">
+            <div class="col-md-6">
+              <div class="d-flex align-items-start">
+                <div class="rounded p-2 me-3" style="background: #f5d9d9">
+                  <i class="bi bi-person-fill fs-4" style="color: #e8a5a5"></i>
+                </div>
+                <div>
+                  <label class="small text-muted mb-1">Nom du contact</label>
+                  <p class="mb-0 fw-bold fs-5" style="color: #5a6c7d">
+                    {{ employee?.emergencyContactName || "Non renseigné" }}
+                  </p>
+                </div>
+              </div>
+            </div>
 
-      <!-- Leaves tab -->
-      <div *ngIf="activeTab === 'leaves'" class="px-4 py-5 sm:p-6">
-        <div class="text-center py-8">
-          <p class="text-gray-500">La gestion des congés sera implémentée ultérieurement</p>
+            <div class="col-md-6">
+              <div class="d-flex align-items-start">
+                <div class="rounded p-2 me-3" style="background: #f5d9d9">
+                  <i
+                    class="bi bi-telephone-fill fs-4"
+                    style="color: #e8a5a5"
+                  ></i>
+                </div>
+                <div>
+                  <label class="small text-muted mb-1">Téléphone</label>
+                  <p class="mb-0 fw-bold fs-5" style="color: #5a6c7d">
+                    {{ employee?.emergencyContactPhone || "Non renseigné" }}
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-12">
+              <div
+                class="alert mb-0"
+                style="
+                  background: #fff5f5;
+                  border-left: 4px solid #e8a5a5;
+                  border-radius: 8px;
+                "
+              >
+                <div class="d-flex">
+                  <i
+                    class="bi bi-info-circle-fill fs-4 me-3"
+                    style="color: #e8a5a5"
+                  ></i>
+                  <div>
+                    <p class="mb-0 fw-semibold" style="color: #5a6c7d">
+                      Ce contact sera appelé en cas d'urgence ou de situation
+                      critique nécessitant une intervention rapide.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </div>

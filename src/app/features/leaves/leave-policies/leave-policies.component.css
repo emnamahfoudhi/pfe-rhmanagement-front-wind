@@ -1,0 +1,15 @@
+/* Styles pour leave-policies component */
+.table thead th {
+  font-weight: 600;
+  text-transform: uppercase;
+  font-size: 0.85rem;
+  letter-spacing: 0.5px;
+}
+
+.btn-group-sm .btn {
+  padding: 0.25rem 0.5rem;
+}
+
+.modal.show {
+  display: block !important;
+}

@@ -1,0 +1,20 @@
+/* Styles pour leave-balances component */
+.table thead th {
+  font-weight: 600;
+  text-transform: uppercase;
+  font-size: 0.85rem;
+  letter-spacing: 0.5px;
+}
+
+.modal.show {
+  display: block !important;
+}
+
+.progress {
+  border-radius: 10px;
+}
+
+.progress-bar {
+  font-weight: 600;
+  font-size: 0.75rem;
+}

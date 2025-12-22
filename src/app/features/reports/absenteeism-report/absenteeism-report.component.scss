@@ -1,0 +1,87 @@
+// Styles personnalisés pour le rapport d'absentéisme
+
+// Bordures supérieures colorées pour les cartes KPI
+.border-top-primary {
+  border-top: 3px solid #1e5ba8 !important;
+}
+
+.border-top-success {
+  border-top: 3px solid #28a745 !important;
+}
+
+.border-top-warning {
+  border-top: 3px solid #ffc107 !important;
+}
+
+.border-top-danger {
+  border-top: 3px solid #dc3545 !important;
+}
+
+.border-top-info {
+  border-top: 3px solid #17a2b8 !important;
+}
+
+// Styles pour les containers de graphiques
+.chart-container {
+  position: relative;
+  width: 100%;
+
+  canvas {
+    max-width: 100%;
+    height: auto !important;
+  }
+}
+
+// Amélioration des cartes
+.card {
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15) !important;
+  }
+}
+
+// Styles des tableaux
+.table-hover tbody tr {
+  transition: background-color 0.2s ease;
+
+  &:hover {
+    background-color: rgba(30, 91, 168, 0.05) !important;
+  }
+}
+
+// Breadcrumbs
+.breadcrumb {
+  font-size: 0.875rem;
+
+  a {
+    color: #1e5ba8;
+    text-decoration: none;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+}
+
+// Progress bars dans les tableaux
+.progress {
+  background-color: rgba(0, 0, 0, 0.1);
+}
+
+// Badges
+.badge {
+  font-weight: 600;
+}
+
+// Responsive
+@media (max-width: 768px) {
+  .chart-container {
+    height: 250px !important;
+  }
+
+  h2.h3 {
+    font-size: 1.5rem;
+  }
+}

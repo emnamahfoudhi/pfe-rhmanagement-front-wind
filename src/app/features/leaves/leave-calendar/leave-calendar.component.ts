@@ -18,7 +18,20 @@ export class LeaveCalendarComponent implements OnInit {
 
   currentMonth: number = new Date().getMonth();
   currentYear: number = new Date().getFullYear();
-  months = ['Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin', 'Juillet', 'Août', 'Septembre', 'Octobre', 'Novembre', 'Décembre'];
+  months = [
+    'Janvier',
+    'Février',
+    'Mars',
+    'Avril',
+    'Mai',
+    'Juin',
+    'Juillet',
+    'Août',
+    'Septembre',
+    'Octobre',
+    'Novembre',
+    'Décembre',
+  ];
 
   loading = true;
   error: string | null = null;
@@ -36,21 +49,29 @@ export class LeaveCalendarComponent implements OnInit {
     const firstDay = new Date(this.currentYear, this.currentMonth, 1);
     const lastDay = new Date(this.currentYear, this.currentMonth + 1, 0);
 
-    this.congesService.getLeavesInPeriod({
-      startDate: this.formatDateForApi(firstDay),
-      endDate: this.formatDateForApi(lastDay)
-    }).subscribe({
-      next: (leaves) => {
-        this.leaves = leaves;
-        this.buildCalendar();
-        this.loading = false;
-      },
-      error: (error) => {
-        console.error('Erreur lors du chargement des congés', error);
-        this.error = 'Impossible de charger les congés pour cette période';
-        this.loading = false;
-      }
-    });
+    this.congesService
+      .getLeavesInPeriod({
+        startDate: this.formatDateForApi(firstDay),
+        endDate: this.formatDateForApi(lastDay),
+      })
+      .subscribe({
+        next: (leaves) => {
+          // Filtrer pour afficher seulement APPROVED, IN_PROGRESS et COMPLETED
+          this.leaves = leaves.filter(
+            (leave) =>
+              leave.status === 'APPROVED' ||
+              leave.status === 'IN_PROGRESS' ||
+              leave.status === 'COMPLETED'
+          );
+          this.buildCalendar();
+          this.loading = false;
+        },
+        error: (error) => {
+          console.error('Erreur lors du chargement des congés', error);
+          this.error = 'Impossible de charger les congés pour cette période';
+          this.loading = false;
+        },
+      });
   }
 
   buildCalendar(): void {
@@ -75,7 +96,8 @@ export class LeaveCalendarComponent implements OnInit {
       const date = new Date(this.currentYear, this.currentMonth, day);
       const dayOfWeek = date.getDay();
       const isWeekend = dayOfWeek === 0 || dayOfWeek === 6;
-      const isToday = date.getDate() === today.getDate() &&
+      const isToday =
+        date.getDate() === today.getDate() &&
         date.getMonth() === today.getMonth() &&
         date.getFullYear() === today.getFullYear();
 
@@ -83,14 +105,14 @@ export class LeaveCalendarComponent implements OnInit {
         day,
         date,
         isToday,
-        isWeekend
+        isWeekend,
       });
     }
 
     // Organiser les événements par jour
     this.calendarEvents = {};
 
-    this.leaves.forEach(leave => {
+    this.leaves.forEach((leave) => {
       if (!leave.startDate || !leave.endDate) return;
 
       const startDate = new Date(leave.startDate);
@@ -100,7 +122,10 @@ export class LeaveCalendarComponent implements OnInit {
       let currentDate = new Date(startDate);
       while (currentDate <= endDate) {
         // Ne traiter que les jours dans le mois affiché
-        if (currentDate.getMonth() === this.currentMonth && currentDate.getFullYear() === this.currentYear) {
+        if (
+          currentDate.getMonth() === this.currentMonth &&
+          currentDate.getFullYear() === this.currentYear
+        ) {
           const dayKey = currentDate.getDate().toString();
 
           if (!this.calendarEvents[dayKey]) {
@@ -113,10 +138,10 @@ export class LeaveCalendarComponent implements OnInit {
             employee: leave.employee,
             type: leave.leaveType,
             status: leave.status,
-            halfDay: leave.halfDay && (
-              currentDate.getTime() === startDate.getTime() ||
-              currentDate.getTime() === endDate.getTime()
-            )
+            halfDay:
+              leave.halfDay &&
+              (currentDate.getTime() === startDate.getTime() ||
+                currentDate.getTime() === endDate.getTime()),
           });
         }
 
@@ -152,32 +177,35 @@ export class LeaveCalendarComponent implements OnInit {
 
   getLeaveTypeColor(type: string): string {
     const colorMap: { [key: string]: string } = {
-      'ANNUAL_LEAVE': 'bg-blue-100 text-blue-800',
-      'SICK_LEAVE': 'bg-red-100 text-red-800',
-      'MATERNITY_LEAVE': 'bg-pink-100 text-pink-800',
-      'PATERNITY_LEAVE': 'bg-purple-100 text-purple-800',
-      'UNPAID_LEAVE': 'bg-yellow-100 text-yellow-800',
-      'BEREAVEMENT_LEAVE': 'bg-gray-100 text-gray-800',
-      'MARRIAGE_LEAVE': 'bg-indigo-100 text-indigo-800',
-      'TRAINING_LEAVE': 'bg-green-100 text-green-800',
-      'SABBATICAL_LEAVE': 'bg-orange-100 text-orange-800',
-      'OTHER': 'bg-gray-100 text-gray-800'
+      ANNUAL_LEAVE: 'bg-blue-100 text-blue-800',
+      SICK_LEAVE: 'bg-red-100 text-red-800',
+      UNJUSTIFIED_ABSENCE:
+        'bg-red-600 text-white font-bold border-2 border-red-800', // ROUGE VIF
+      MATERNITY_LEAVE: 'bg-pink-100 text-pink-800',
+      PATERNITY_LEAVE: 'bg-purple-100 text-purple-800',
+      UNPAID_LEAVE: 'bg-yellow-100 text-yellow-800',
+      BEREAVEMENT_LEAVE: 'bg-gray-100 text-gray-800',
+      MARRIAGE_LEAVE: 'bg-indigo-100 text-indigo-800',
+      TRAINING_LEAVE: 'bg-green-100 text-green-800',
+      SABBATICAL_LEAVE: 'bg-orange-100 text-orange-800',
+      OTHER: 'bg-gray-100 text-gray-800',
     };
     return colorMap[type] || 'bg-gray-100 text-gray-800';
   }
 
   getShortLeaveType(type: string): string {
     const typeMap: { [key: string]: string } = {
-      'ANNUAL_LEAVE': 'CP',
-      'SICK_LEAVE': 'M',
-      'MATERNITY_LEAVE': 'MAT',
-      'PATERNITY_LEAVE': 'PAT',
-      'UNPAID_LEAVE': 'SS',
-      'BEREAVEMENT_LEAVE': 'DC',
-      'MARRIAGE_LEAVE': 'MR',
-      'TRAINING_LEAVE': 'FOR',
-      'SABBATICAL_LEAVE': 'SAB',
-      'OTHER': 'AUT'
+      ANNUAL_LEAVE: 'CP',
+      SICK_LEAVE: 'M',
+      UNJUSTIFIED_ABSENCE: '⚠️ ABS', // Marquage visible
+      MATERNITY_LEAVE: 'MAT',
+      PATERNITY_LEAVE: 'PAT',
+      UNPAID_LEAVE: 'SS',
+      BEREAVEMENT_LEAVE: 'DC',
+      MARRIAGE_LEAVE: 'MR',
+      TRAINING_LEAVE: 'FOR',
+      SABBATICAL_LEAVE: 'SAB',
+      OTHER: 'AUT',
     };
     return typeMap[type] || type;
   }

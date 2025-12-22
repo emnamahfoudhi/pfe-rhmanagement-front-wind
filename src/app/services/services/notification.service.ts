@@ -48,7 +48,10 @@ export class NotificationService extends BaseService {
    *
    * This method doesn't expect any request body.
    */
-  getMyNotifications$Response(params?: GetMyNotifications$Params, context?: HttpContext): Observable<StrictHttpResponse<PageNotificationDTO>> {
+  getMyNotifications$Response(
+    params?: GetMyNotifications$Params,
+    context?: HttpContext
+  ): Observable<StrictHttpResponse<PageNotificationDTO>> {
     return getMyNotifications(this.http, this.rootUrl, params, context);
   }
 
@@ -62,9 +65,15 @@ export class NotificationService extends BaseService {
    *
    * This method doesn't expect any request body.
    */
-  getMyNotifications(params?: GetMyNotifications$Params, context?: HttpContext): Observable<PageNotificationDTO> {
+  getMyNotifications(
+    params?: GetMyNotifications$Params,
+    context?: HttpContext
+  ): Observable<PageNotificationDTO> {
     return this.getMyNotifications$Response(params, context).pipe(
-      map((r: StrictHttpResponse<PageNotificationDTO>): PageNotificationDTO => r.body)
+      map(
+        (r: StrictHttpResponse<PageNotificationDTO>): PageNotificationDTO =>
+          r.body
+      )
     );
   }
 
@@ -81,7 +90,10 @@ export class NotificationService extends BaseService {
    *
    * This method doesn't expect any request body.
    */
-  getUnreadNotifications$Response(params?: GetUnreadNotifications$Params, context?: HttpContext): Observable<StrictHttpResponse<PageNotificationDTO>> {
+  getUnreadNotifications$Response(
+    params?: GetUnreadNotifications$Params,
+    context?: HttpContext
+  ): Observable<StrictHttpResponse<PageNotificationDTO>> {
     return getUnreadNotifications(this.http, this.rootUrl, params, context);
   }
 
@@ -95,9 +107,15 @@ export class NotificationService extends BaseService {
    *
    * This method doesn't expect any request body.
    */
-  getUnreadNotifications(params?: GetUnreadNotifications$Params, context?: HttpContext): Observable<PageNotificationDTO> {
+  getUnreadNotifications(
+    params?: GetUnreadNotifications$Params,
+    context?: HttpContext
+  ): Observable<PageNotificationDTO> {
     return this.getUnreadNotifications$Response(params, context).pipe(
-      map((r: StrictHttpResponse<PageNotificationDTO>): PageNotificationDTO => r.body)
+      map(
+        (r: StrictHttpResponse<PageNotificationDTO>): PageNotificationDTO =>
+          r.body
+      )
     );
   }
 
@@ -114,7 +132,10 @@ export class NotificationService extends BaseService {
    *
    * This method doesn't expect any request body.
    */
-  countUnreadNotifications$Response(params?: CountUnreadNotifications$Params, context?: HttpContext): Observable<StrictHttpResponse<NotificationCountResponse>> {
+  countUnreadNotifications$Response(
+    params?: CountUnreadNotifications$Params,
+    context?: HttpContext
+  ): Observable<StrictHttpResponse<NotificationCountResponse>> {
     return countUnreadNotifications(this.http, this.rootUrl, params, context);
   }
 
@@ -128,9 +149,16 @@ export class NotificationService extends BaseService {
    *
    * This method doesn't expect any request body.
    */
-  countUnreadNotifications(params?: CountUnreadNotifications$Params, context?: HttpContext): Observable<NotificationCountResponse> {
+  countUnreadNotifications(
+    params?: CountUnreadNotifications$Params,
+    context?: HttpContext
+  ): Observable<NotificationCountResponse> {
     return this.countUnreadNotifications$Response(params, context).pipe(
-      map((r: StrictHttpResponse<NotificationCountResponse>): NotificationCountResponse => r.body)
+      map(
+        (
+          r: StrictHttpResponse<NotificationCountResponse>
+        ): NotificationCountResponse => r.body
+      )
     );
   }
 
@@ -147,7 +175,10 @@ export class NotificationService extends BaseService {
    *
    * This method doesn't expect any request body.
    */
-  markAsRead$Response(params: MarkAsRead$Params, context?: HttpContext): Observable<StrictHttpResponse<NotificationDTO>> {
+  markAsRead$Response(
+    params: MarkAsRead$Params,
+    context?: HttpContext
+  ): Observable<StrictHttpResponse<NotificationDTO>> {
     return markAsRead(this.http, this.rootUrl, params, context);
   }
 
@@ -161,7 +192,10 @@ export class NotificationService extends BaseService {
    *
    * This method doesn't expect any request body.
    */
-  markAsRead(params: MarkAsRead$Params, context?: HttpContext): Observable<NotificationDTO> {
+  markAsRead(
+    params: MarkAsRead$Params,
+    context?: HttpContext
+  ): Observable<NotificationDTO> {
     return this.markAsRead$Response(params, context).pipe(
       map((r: StrictHttpResponse<NotificationDTO>): NotificationDTO => r.body)
     );
@@ -180,7 +214,10 @@ export class NotificationService extends BaseService {
    *
    * This method doesn't expect any request body.
    */
-  markAllAsRead$Response(params?: MarkAllAsRead$Params, context?: HttpContext): Observable<StrictHttpResponse<void>> {
+  markAllAsRead$Response(
+    params?: MarkAllAsRead$Params,
+    context?: HttpContext
+  ): Observable<StrictHttpResponse<void>> {
     return markAllAsRead(this.http, this.rootUrl, params, context);
   }
 
@@ -194,7 +231,10 @@ export class NotificationService extends BaseService {
    *
    * This method doesn't expect any request body.
    */
-  markAllAsRead(params?: MarkAllAsRead$Params, context?: HttpContext): Observable<void> {
+  markAllAsRead(
+    params?: MarkAllAsRead$Params,
+    context?: HttpContext
+  ): Observable<void> {
     return this.markAllAsRead$Response(params, context).pipe(
       map((r: StrictHttpResponse<void>): void => r.body)
     );

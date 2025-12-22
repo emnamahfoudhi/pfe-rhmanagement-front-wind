@@ -1,18 +1,22 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, AfterViewInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { RapportsService } from '../../../services/services/rapports.service';
 import { AbsenteeismReportDto } from '../../../services/models/absenteeism-report-dto';
 import { RouterModule } from '@angular/router';
 import { HttpResponse } from '@angular/common/http';
+import { ChartService } from '../../../shared/services/chart.service';
 
 @Component({
   selector: 'app-absenteeism-report',
   standalone: true,
   imports: [CommonModule, ReactiveFormsModule, RouterModule],
   templateUrl: './absenteeism-report.component.html',
+  styleUrls: ['./absenteeism-report.component.scss'],
 })
-export class AbsenteeismReportComponent implements OnInit {
+export class AbsenteeismReportComponent
+  implements OnInit, AfterViewInit, OnDestroy
+{
   // Filtres
   filterForm: FormGroup;
   currentYear = new Date().getFullYear();
@@ -27,7 +31,8 @@ export class AbsenteeismReportComponent implements OnInit {
 
   constructor(
     private rapportsService: RapportsService,
-    private fb: FormBuilder
+    private fb: FormBuilder,
+    private chartService: ChartService
   ) {
     this.filterForm = this.fb.group({
       year: [this.currentYear],
@@ -45,6 +50,15 @@ export class AbsenteeismReportComponent implements OnInit {
         this.loadReport();
       }
     });
+  }
+
+  ngAfterViewInit(): void {
+    // Les graphiques seront initialisés après le chargement des données
+  }
+
+  ngOnDestroy(): void {
+    // Nettoyer les graphiques
+    this.chartService.destroyAllCharts();
   }
 
   togglePeriodMode(): void {
@@ -74,6 +88,8 @@ export class AbsenteeismReportComponent implements OnInit {
           next: (data) => {
             this.report = data;
             this.loading = false;
+            // Initialiser les graphiques après le chargement
+            setTimeout(() => this.initializeCharts(), 100);
           },
           error: (err) => {
             console.error(
@@ -92,6 +108,8 @@ export class AbsenteeismReportComponent implements OnInit {
         next: (data) => {
           this.report = data;
           this.loading = false;
+          // Initialiser les graphiques après le chargement
+          setTimeout(() => this.initializeCharts(), 100);
         },
         error: (err) => {
           console.error(
@@ -200,7 +218,224 @@ export class AbsenteeismReportComponent implements OnInit {
     });
   }
 
-  // Méthodes d'assistance pour le template
+  // ========== MÉTHODES CHART.JS ==========
+
+  /**
+   * Initialise tous les graphiques Chart.js
+   */
+  initializeCharts(): void {
+    if (!this.report) return;
+
+    this.createMonthlyAbsenteeismChart();
+    this.createTopAbsenteesChart();
+    this.createDepartmentChart();
+  }
+
+  /**
+   * Graphique Line: Évolution Mensuelle
+   */
+  private createMonthlyAbsenteeismChart(): void {
+    if (
+      !this.report?.monthlyAbsenteeism ||
+      this.report.monthlyAbsenteeism.length === 0
+    ) {
+      return;
+    }
+
+    const labels = this.report.monthlyAbsenteeism.map((m) =>
+      this.getMonthName(m.month || 0)
+    );
+    // Backend envoie déjà un pourcentage (ex: 33.00), pas besoin de *100
+    const data = this.report.monthlyAbsenteeism.map(
+      (m) => m.absenteeismRate || 0
+    );
+
+    this.chartService.createLineChart(
+      'monthlyAbsenteeismChart',
+      labels,
+      [
+        {
+          label: "Taux d'Absentéisme (%)",
+          data: data,
+          color: this.chartService.colors.danger,
+          fill: true,
+        },
+      ],
+      {
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            callbacks: {
+              label: (context: any) => {
+                return `Taux: ${context.parsed.y.toFixed(2)}%`;
+              },
+            },
+          },
+        },
+        scales: {
+          y: {
+            beginAtZero: true,
+            ticks: {
+              callback: (value: any) => value + '%',
+            },
+          },
+        },
+      }
+    );
+  }
+
+  /**
+   * Graphique Bar Horizontal: Top 10 Employés Absents
+   */
+  private createTopAbsenteesChart(): void {
+    if (!this.report?.topAbsentees || this.report.topAbsentees.length === 0) {
+      return;
+    }
+
+    const labels = this.report.topAbsentees.map(
+      (a) => `${a.firstName} ${a.lastName}`
+    );
+    const data = this.report.topAbsentees.map((a) => a.totalAbsenceDays || 0);
+
+    this.chartService.createBarChart(
+      'topAbsenteesChart',
+      labels,
+      [
+        {
+          label: "Jours d'Absence",
+          data: data,
+          color: this.chartService.colors.danger,
+        },
+      ],
+      {
+        indexAxis: 'y' as const, // Barres horizontales
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            callbacks: {
+              title: (context: any) => {
+                const absentee =
+                  this.report!.topAbsentees![context[0].dataIndex];
+                return `${absentee.firstName} ${absentee.lastName}`;
+              },
+              label: (context: any) => {
+                const absentee = this.report!.topAbsentees![context.dataIndex];
+                const labels = [
+                  `Total jours : ${absentee.totalAbsenceDays}`,
+                  `Occurrences : ${absentee.absenceCount}`,
+                  `Département : ${absentee.departmentName}`,
+                ];
+
+                // Ajouter les dates d'absence si disponibles
+                const detail = this.report?.absenceDetails?.find(
+                  (d) => d.employeeId === absentee.employeeId
+                );
+
+                if (
+                  detail &&
+                  detail.absencePeriods &&
+                  detail.absencePeriods.length > 0
+                ) {
+                  labels.push('---');
+                  labels.push("Dates d'absence :");
+                  detail.absencePeriods.forEach((p, i) => {
+                    if (p.startDate && p.endDate) {
+                      const start = new Date(p.startDate).toLocaleDateString(
+                        'fr-FR',
+                        {
+                          day: '2-digit',
+                          month: '2-digit',
+                        }
+                      );
+                      const end = new Date(p.endDate).toLocaleDateString(
+                        'fr-FR',
+                        {
+                          day: '2-digit',
+                          month: '2-digit',
+                        }
+                      );
+                      const dateStr =
+                        start === end ? start : `${start} - ${end}`;
+                      labels.push(`${i + 1}. ${dateStr} (${p.days}j)`);
+                    }
+                  });
+                }
+
+                return labels;
+              },
+            },
+          },
+        },
+        scales: {
+          x: {
+            beginAtZero: true,
+            ticks: {
+              stepSize: 1,
+            },
+            title: {
+              display: true,
+              text: "Jours d'Absence",
+            },
+          },
+        },
+      }
+    );
+  }
+
+  /**
+   * Graphique Bar: Par Département
+   */
+  private createDepartmentChart(): void {
+    if (
+      !this.report?.departmentAbsenteeism ||
+      this.report.departmentAbsenteeism.length === 0
+    ) {
+      return;
+    }
+
+    const labels = this.report.departmentAbsenteeism.map(
+      (d) => d.departmentName || 'Non défini'
+    );
+    // Backend envoie déjà un pourcentage (ex: 33.00), pas besoin de *100
+    const data = this.report.departmentAbsenteeism.map(
+      (d) => d.absenteeismRate || 0
+    );
+
+    this.chartService.createBarChart(
+      'departmentAbsenteeismChart',
+      labels,
+      [
+        {
+          label: "Taux d'Absentéisme (%)",
+          data: data,
+          color: this.chartService.colors.warning,
+        },
+      ],
+      {
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            callbacks: {
+              label: (context: any) => {
+                return `Taux: ${context.parsed.y.toFixed(2)}%`;
+              },
+            },
+          },
+        },
+        scales: {
+          y: {
+            beginAtZero: true,
+            ticks: {
+              callback: (value: any) => value + '%',
+            },
+          },
+        },
+      }
+    );
+  }
+
+  // ========== MÉTHODES D'ASSISTANCE ==========
+
   getMonthName(month: number): string {
     const monthNames = [
       'Janvier',
@@ -225,13 +460,13 @@ export class AbsenteeismReportComponent implements OnInit {
       ...this.report.monthlyAbsenteeism.map((m) => m.absenteeismRate || 0)
     );
   }
-getBarHeight(absenteeismRate: number): string {
-  const max = this.getMaxAbsenteeismRate();
-  if (max === 0) return '0%';
-  const percentage = (absenteeismRate / max) * 100;
-  // Minimum de 5% pour que les petites valeurs soient visibles
-  return Math.max(percentage, 5) + '%';
-}
+  getBarHeight(absenteeismRate: number): string {
+    const max = this.getMaxAbsenteeismRate();
+    if (max === 0) return '0%';
+    const percentage = (absenteeismRate / max) * 100;
+    // Minimum de 5% pour que les petites valeurs soient visibles
+    return Math.max(percentage, 5) + '%';
+  }
 
   // Ajoutez cette méthode utilitaire dans votre composant
   private handleDownloadError(error: any): void {

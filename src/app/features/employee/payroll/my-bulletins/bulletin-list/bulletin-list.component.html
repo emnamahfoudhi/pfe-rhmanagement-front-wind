@@ -2,65 +2,83 @@
   <!-- Header -->
   <div class="mb-8">
     <h1 class="text-3xl font-bold text-gray-900">Mes Bulletins de Paie</h1>
-    <p class="mt-2 text-sm text-gray-600">Consultez et téléchargez vos bulletins de paie</p>
+    <p class="mt-2 text-sm text-gray-600">
+      Consultez et téléchargez vos bulletins de paie
+    </p>
   </div>
 
-  <!-- Filtres -->
+  <!-- Filtres (Année uniquement pour employé) -->
   <div class="mb-6 bg-white shadow rounded-lg p-4">
-    <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
-      <div>
-        <label for="filterAnnee" class="block text-sm font-medium text-gray-700">Année</label>
-        <select 
-          id="filterAnnee" 
-          [(ngModel)]="filterAnnee" 
+    <div class="flex items-center gap-4">
+      <div class="flex-grow-1" style="max-width: 300px">
+        <label
+          for="filterAnnee"
+          class="block text-sm font-medium text-gray-700 mb-2"
+        >
+          <i class="bi bi-calendar3 me-1"></i>
+          Filtrer par année
+        </label>
+        <select
+          id="filterAnnee"
+          [(ngModel)]="filterAnnee"
           (change)="applyFilters()"
-          class="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm rounded-md">
+          class="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm rounded-md"
+        >
           <option [ngValue]="null">Toutes les années</option>
           <option *ngFor="let a of annees" [ngValue]="a">{{ a }}</option>
         </select>
       </div>
 
-      <div>
-        <label for="filterStatut" class="block text-sm font-medium text-gray-700">Statut</label>
-        <select 
-          id="filterStatut" 
-          [(ngModel)]="filterStatut" 
-          (change)="applyFilters()"
-          class="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm rounded-md">
-          <option [ngValue]="null">Tous les statuts</option>
-          <option *ngFor="let s of statuts" [ngValue]="s">{{ s }}</option>
-        </select>
-      </div>
-
       <div class="flex items-end">
-        <button 
-          (click)="resetFilters()" 
+        <button
+          (click)="resetFilters()"
           type="button"
-          class="w-full inline-flex justify-center items-center px-4 py-2 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50">
-          <svg class="-ml-1 mr-2 h-5 w-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
-            <path fill-rule="evenodd" d="M4 2a1 1 0 011 1v2.101a7.002 7.002 0 0111.601 2.566 1 1 0 11-1.885.666A5.002 5.002 0 005.999 7H9a1 1 0 010 2H4a1 1 0 01-1-1V3a1 1 0 011-1zm.008 9.057a1 1 0 011.276.61A5.002 5.002 0 0014.001 13H11a1 1 0 110-2h5a1 1 0 011 1v5a1 1 0 11-2 0v-2.101a7.002 7.002 0 01-11.601-2.566 1 1 0 01.61-1.276z" clip-rule="evenodd" />
+          class="inline-flex items-center px-4 py-2 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50"
+        >
+          <svg
+            class="-ml-1 mr-2 h-5 w-5"
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 20 20"
+            fill="currentColor"
+          >
+            <path
+              fill-rule="evenodd"
+              d="M4 2a1 1 0 011 1v2.101a7.002 7.002 0 0111.601 2.566 1 1 0 11-1.885.666A5.002 5.002 0 005.999 7H9a1 1 0 010 2H4a1 1 0 01-1-1V3a1 1 0 011-1zm.008 9.057a1 1 0 011.276.61A5.002 5.002 0 0014.001 13H11a1 1 0 110-2h5a1 1 0 011 1v5a1 1 0 11-2 0v-2.101a7.002 7.002 0 01-11.601-2.566 1 1 0 01.61-1.276z"
+              clip-rule="evenodd"
+            />
           </svg>
           Réinitialiser
         </button>
       </div>
+
+      
     </div>
   </div>
 
   <!-- Loading -->
   <div *ngIf="loading" class="flex justify-center py-12">
-    <div class="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-blue-500"></div>
+    <div
+      class="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-blue-500"
+    ></div>
   </div>
 
   <!-- Error -->
-  <div *ngIf="error" class="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded">
+  <div
+    *ngIf="error"
+    class="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded"
+  >
     {{ error }}
   </div>
 
   <!-- Cards Grid -->
-  <div *ngIf="!loading && !error && filteredBulletins.length > 0" 
-       class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-    <div *ngFor="let bulletin of filteredBulletins" 
-         class="bg-white overflow-hidden shadow rounded-lg hover:shadow-lg transition-shadow duration-200">
+  <div
+    *ngIf="!loading && !error && filteredBulletins.length > 0"
+    class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3"
+  >
+    <div
+      *ngFor="let bulletin of filteredBulletins"
+      class="bg-white overflow-hidden shadow rounded-lg hover:shadow-lg transition-shadow duration-200"
+    >
       <div class="p-6">
         <!-- Header Card -->
         <div class="flex justify-between items-start mb-4">
@@ -69,11 +87,15 @@
               {{ getMoisLabel(bulletin.mois) }} {{ bulletin.annee }}
             </h3>
             <p class="text-xs text-gray-500 mt-1">
-              <code class="bg-gray-100 px-2 py-0.5 rounded">{{ bulletin.reference }}</code>
+              <code class="bg-gray-100 px-2 py-0.5 rounded">{{
+                bulletin.reference
+              }}</code>
             </p>
           </div>
-          <span [ngClass]="getStatutClass(bulletin.statut)"
-                class="inline-flex rounded-full px-2 py-1 text-xs font-semibold">
+          <span
+            [ngClass]="getStatutClass(bulletin.statut)"
+            class="inline-flex rounded-full px-2 py-1 text-xs font-semibold"
+          >
             {{ bulletin.statut }}
           </span>
         </div>
@@ -83,19 +105,23 @@
           <div class="flex justify-between items-center">
             <span class="text-sm text-gray-600">Salaire Brut</span>
             <span class="text-sm font-semibold text-gray-900">
-              {{ bulletin.salaireBrut | number:'1.3-3' }} TND
+              {{ bulletin.salaireBrut | number : "1.3-3" }} TND
             </span>
           </div>
           <div class="flex justify-between items-center">
             <span class="text-sm text-gray-600">Déductions</span>
             <span class="text-sm font-semibold text-red-600">
-              - {{ bulletin.totalDeductions | number:'1.3-3' }} TND
+              - {{ bulletin.totalDeductions | number : "1.3-3" }} TND
             </span>
           </div>
-          <div class="flex justify-between items-center pt-2 border-t border-gray-200">
-            <span class="text-base font-semibold text-gray-900">Salaire Net</span>
+          <div
+            class="flex justify-between items-center pt-2 border-t border-gray-200"
+          >
+            <span class="text-base font-semibold text-gray-900"
+              >Salaire Net</span
+            >
             <span class="text-lg font-bold text-blue-700">
-              {{ bulletin.salaireNet | number:'1.3-3' }} TND
+              {{ bulletin.salaireNet | number : "1.3-3" }} TND
             </span>
           </div>
         </div>
@@ -103,35 +129,76 @@
         <!-- Informations supplémentaires -->
         <div class="text-xs text-gray-500 space-y-1 mb-4">
           <div class="flex items-center">
-            <svg class="h-4 w-4 mr-1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
-              <path fill-rule="evenodd" d="M6 2a1 1 0 00-1 1v1H4a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V6a2 2 0 00-2-2h-1V3a1 1 0 10-2 0v1H7V3a1 1 0 00-1-1zm0 5a1 1 0 000 2h8a1 1 0 100-2H6z" clip-rule="evenodd" />
+            <svg
+              class="h-4 w-4 mr-1"
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 20 20"
+              fill="currentColor"
+            >
+              <path
+                fill-rule="evenodd"
+                d="M6 2a1 1 0 00-1 1v1H4a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V6a2 2 0 00-2-2h-1V3a1 1 0 10-2 0v1H7V3a1 1 0 00-1-1zm0 5a1 1 0 000 2h8a1 1 0 100-2H6z"
+                clip-rule="evenodd"
+              />
             </svg>
             <span>Jours travaillés: {{ bulletin.joursTravailles }} / 26</span>
           </div>
           <div *ngIf="bulletin.dateConfirmation" class="flex items-center">
-            <svg class="h-4 w-4 mr-1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
-              <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
+            <svg
+              class="h-4 w-4 mr-1"
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 20 20"
+              fill="currentColor"
+            >
+              <path
+                fill-rule="evenodd"
+                d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
+                clip-rule="evenodd"
+              />
             </svg>
-            <span>Confirmé le {{ bulletin.dateConfirmation | date:'dd/MM/yyyy' }}</span>
+            <span
+              >Confirmé le
+              {{ bulletin.dateConfirmation | date : "dd/MM/yyyy" }}</span
+            >
           </div>
         </div>
 
         <!-- Actions -->
         <div class="flex space-x-2">
-          <a 
+          <a
             [routerLink]="['/employee/payroll/bulletins', bulletin.id]"
-            class="flex-1 inline-flex justify-center items-center px-3 py-2 border border-transparent text-sm leading-4 font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700">
-            <svg class="-ml-0.5 mr-2 h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
+            class="flex-1 inline-flex justify-center items-center px-3 py-2 border border-transparent text-sm leading-4 font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700"
+          >
+            <svg
+              class="-ml-0.5 mr-2 h-4 w-4"
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 20 20"
+              fill="currentColor"
+            >
               <path d="M10 12a2 2 0 100-4 2 2 0 000 4z" />
-              <path fill-rule="evenodd" d="M.458 10C1.732 5.943 5.522 3 10 3s8.268 2.943 9.542 7c-1.274 4.057-5.064 7-9.542 7S1.732 14.057.458 10zM14 10a4 4 0 11-8 0 4 4 0 018 0z" clip-rule="evenodd" />
+              <path
+                fill-rule="evenodd"
+                d="M.458 10C1.732 5.943 5.522 3 10 3s8.268 2.943 9.542 7c-1.274 4.057-5.064 7-9.542 7S1.732 14.057.458 10zM14 10a4 4 0 11-8 0 4 4 0 018 0z"
+                clip-rule="evenodd"
+              />
             </svg>
             Détails
           </a>
-          <button 
+          <button
             (click)="telechargerPDF(bulletin)"
-            class="flex-1 inline-flex justify-center items-center px-3 py-2 border border-gray-300 text-sm leading-4 font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50">
-            <svg class="-ml-0.5 mr-2 h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
-              <path fill-rule="evenodd" d="M3 17a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm3.293-7.707a1 1 0 011.414 0L9 10.586V3a1 1 0 112 0v7.586l1.293-1.293a1 1 0 111.414 1.414l-3 3a1 1 0 01-1.414 0l-3-3a1 1 0 010-1.414z" clip-rule="evenodd" />
+            class="flex-1 inline-flex justify-center items-center px-3 py-2 border border-gray-300 text-sm leading-4 font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50"
+          >
+            <svg
+              class="-ml-0.5 mr-2 h-4 w-4"
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 20 20"
+              fill="currentColor"
+            >
+              <path
+                fill-rule="evenodd"
+                d="M3 17a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm3.293-7.707a1 1 0 011.414 0L9 10.586V3a1 1 0 112 0v7.586l1.293-1.293a1 1 0 111.414 1.414l-3 3a1 1 0 01-1.414 0l-3-3a1 1 0 010-1.414z"
+                clip-rule="evenodd"
+              />
             </svg>
             PDF
           </button>
@@ -141,11 +208,28 @@
   </div>
 
   <!-- Empty State -->
-  <div *ngIf="!loading && !error && filteredBulletins.length === 0" class="text-center py-12">
-    <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+  <div
+    *ngIf="!loading && !error && filteredBulletins.length === 0"
+    class="text-center py-12"
+  >
+    <svg
+      class="mx-auto h-12 w-12 text-gray-400"
+      fill="none"
+      viewBox="0 0 24 24"
+      stroke="currentColor"
+    >
+      <path
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        stroke-width="2"
+        d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+      />
     </svg>
-    <h3 class="mt-2 text-sm font-medium text-gray-900">Aucun bulletin de paie</h3>
-    <p class="mt-1 text-sm text-gray-500">Vous n'avez pas encore de bulletins de paie disponibles.</p>
+    <h3 class="mt-2 text-sm font-medium text-gray-900">
+      Aucun bulletin de paie
+    </h3>
+    <p class="mt-1 text-sm text-gray-500">
+      Vous n'avez pas encore de bulletins de paie disponibles.
+    </p>
   </div>
 </div>

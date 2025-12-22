@@ -1,0 +1,414 @@
+<!-- Header professionnel -->
+<div class="container-fluid py-4">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <h2 class="h3 mb-1 text-gray-800">
+        <i class="fas fa-calendar-check text-success me-2"></i>
+        Rapport de Gestion des Congés
+      </h2>
+      <nav aria-label="breadcrumb">
+        <ol class="breadcrumb mb-0">
+          <li class="breadcrumb-item">
+            <a [routerLink]="['/admin/dashboard']">Tableau de bord</a>
+          </li>
+          <li class="breadcrumb-item">
+            <a [routerLink]="['/admin/reports']">Rapports</a>
+          </li>
+          <li class="breadcrumb-item active">Gestion des Congés</li>
+        </ol>
+      </nav>
+    </div>
+    <div>
+      <button
+        (click)="downloadReport()"
+        [disabled]="loading || !report"
+        class="btn btn-success"
+        title="Télécharger en PDF"
+      >
+        <i class="fas fa-download me-1"></i>
+        Export PDF
+      </button>
+    </div>
+  </div>
+
+  <!-- Filtres -->
+  <div class="card shadow-sm mb-4">
+    <div class="card-body">
+      <form [formGroup]="filterForm">
+        <div class="row g-3 align-items-end">
+          <div class="col-auto">
+            <button
+              type="button"
+              (click)="togglePeriodMode()"
+              class="btn btn-outline-secondary btn-sm"
+            >
+              <i class="fas fa-calendar-alt me-1"></i>
+              <span *ngIf="!isPeriodMode">Mode Période</span>
+              <span *ngIf="isPeriodMode">Mode Année</span>
+            </button>
+          </div>
+
+          <ng-container *ngIf="!isPeriodMode">
+            <div class="col-md-3">
+              <label for="year" class="form-label fw-bold small">Année</label>
+              <select id="year" formControlName="year" class="form-select">
+                <option [value]="currentYear - 2">{{ currentYear - 2 }}</option>
+                <option [value]="currentYear - 1">{{ currentYear - 1 }}</option>
+                <option [value]="currentYear">{{ currentYear }}</option>
+              </select>
+            </div>
+          </ng-container>
+
+          <ng-container *ngIf="isPeriodMode">
+            <div class="col-md-3">
+              <label for="startDate" class="form-label fw-bold small"
+                >Date de début</label
+              >
+              <input
+                type="date"
+                id="startDate"
+                formControlName="startDate"
+                class="form-control"
+              />
+            </div>
+            <div class="col-md-3">
+              <label for="endDate" class="form-label fw-bold small"
+                >Date de fin</label
+              >
+              <input
+                type="date"
+                id="endDate"
+                formControlName="endDate"
+                class="form-control"
+              />
+            </div>
+            <div class="col-auto">
+              <button
+                type="button"
+                (click)="loadReport()"
+                class="btn btn-success"
+              >
+                <i class="fas fa-search me-1"></i>
+                Appliquer
+              </button>
+            </div>
+          </ng-container>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Loading state -->
+  <div *ngIf="loading" class="text-center py-5">
+    <div class="spinner-border text-success" role="status">
+      <span class="visually-hidden">Chargement...</span>
+    </div>
+    <p class="mt-3 text-muted">Chargement des données...</p>
+  </div>
+
+  <!-- Error state -->
+  <div
+    *ngIf="error"
+    class="alert alert-danger alert-dismissible fade show"
+    role="alert"
+  >
+    <i class="fas fa-exclamation-triangle me-2"></i>
+    <strong>Erreur!</strong> {{ error }}
+    <button type="button" class="btn-close" (click)="error = null"></button>
+  </div>
+
+  <!-- Report content -->
+  <div *ngIf="!loading && !error && report">
+    <!-- Cartes KPI Professionnelles -->
+    <div class="row g-4 mb-4">
+      <!-- Carte 1: Total Jours de Congés -->
+      <div class="col-xl-3 col-md-6">
+        <div class="card border-top-success shadow-sm h-100">
+          <div class="card-body">
+            <div class="d-flex align-items-center">
+              <div class="flex-shrink-0">
+                <i class="fas fa-calendar-check fa-2x text-success"></i>
+              </div>
+              <div class="flex-grow-1 ms-3">
+                <div class="text-muted small fw-bold">Jours de Congés Pris</div>
+                <div class="h4 mb-0 font-weight-bold text-gray-800">
+                  {{ report.totalLeaveDays || 0 }} jours
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Carte 2: Taux d'Utilisation des Soldes -->
+      <div class="col-xl-3 col-md-6">
+        <div class="card border-top-info shadow-sm h-100">
+          <div class="card-body">
+            <div class="d-flex align-items-center">
+              <div class="flex-shrink-0">
+                <i class="fas fa-percentage fa-2x text-info"></i>
+              </div>
+              <div class="flex-grow-1 ms-3">
+                <div class="text-muted small fw-bold">Taux d'Utilisation</div>
+                <div class="h4 mb-0 font-weight-bold text-gray-800">
+                  {{ report.leaveUtilizationRate || 0 | number : "1.2-2" }}%
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Carte 3: Solde Moyen Restant -->
+      <div class="col-xl-3 col-md-6">
+        <div class="card border-top-warning shadow-sm h-100">
+          <div class="card-body">
+            <div class="d-flex align-items-center">
+              <div class="flex-shrink-0">
+                <i class="fas fa-hourglass-half fa-2x text-warning"></i>
+              </div>
+              <div class="flex-grow-1 ms-3">
+                <div class="text-muted small fw-bold">Solde Moyen Restant</div>
+                <div class="h4 mb-0 font-weight-bold text-gray-800">
+                  {{ report.averageRemainingBalance || 0 | number : "1.1-1" }} j
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Carte 4: Nombre de Demandes -->
+      <div class="col-xl-3 col-md-6">
+        <div class="card border-top-primary shadow-sm h-100">
+          <div class="card-body">
+            <div class="d-flex align-items-center">
+              <div class="flex-shrink-0">
+                <i class="fas fa-file-alt fa-2x text-primary"></i>
+              </div>
+              <div class="flex-grow-1 ms-3">
+                <div class="text-muted small fw-bold">Demandes de Congés</div>
+                <div class="h4 mb-0 font-weight-bold text-gray-800">
+                  {{ report.totalLeaveRequests || 0 }}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Graphiques principaux -->
+    <div class="row g-4 mb-4">
+      <!-- Graphique 1: Évolution Mensuelle -->
+      <div class="col-xl-8">
+        <div class="card shadow-sm h-100">
+          <div class="card-header py-3 bg-white">
+            <h6 class="m-0 font-weight-bold text-success">
+              <i class="fas fa-chart-line me-2"></i>
+              Évolution Mensuelle des Congés
+            </h6>
+          </div>
+          <div class="card-body">
+            <div
+              class="chart-container"
+              style="position: relative; height: 300px"
+            >
+              <canvas id="monthlyLeaveChart"></canvas>
+            </div>
+            <div class="text-muted small mt-3">
+              <i class="fas fa-info-circle me-1"></i>
+              Ce graphique montre le nombre total de jours de congés pris chaque
+              mois.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Graphique 2: Répartition par Type -->
+      <div class="col-xl-4">
+        <div class="card shadow-sm h-100">
+          <div class="card-header py-3 bg-white">
+            <h6 class="m-0 font-weight-bold text-success">
+              <i class="fas fa-chart-pie me-2"></i>
+              Répartition par Type
+            </h6>
+          </div>
+          <div class="card-body">
+            <div
+              class="chart-container"
+              style="position: relative; height: 300px"
+            >
+              <canvas id="leaveTypeChart"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Statistiques détaillées -->
+    <div class="row g-4 mb-4">
+      <!-- Table: Statistiques par Type de Congé -->
+      <div class="col-xl-6">
+        <div class="card shadow-sm h-100">
+          <div class="card-header py-3 bg-white">
+            <h6 class="m-0 font-weight-bold text-success">
+              <i class="fas fa-list me-2"></i>
+              Détail par Type de Congé
+            </h6>
+          </div>
+          <div class="card-body">
+            <div class="table-responsive">
+              <table class="table table-hover table-sm">
+                <thead class="table-light">
+                  <tr>
+                    <th>Type</th>
+                    <th class="text-center">Demandes</th>
+                    <th class="text-center">Jours</th>
+                    <th class="text-center">% Total</th>
+                    <th class="text-center">Durée Moy.</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let stat of report.leaveTypeStats">
+                    <td class="fw-bold">{{ stat.leaveTypeName }}</td>
+                    <td class="text-center">{{ stat.requestCount }}</td>
+                    <td class="text-center">{{ stat.totalDays }}</td>
+                    <td class="text-center">
+                      <span class="badge bg-success">
+                        {{ stat.percentageOfTotal | number : "1.1-1" }}%
+                      </span>
+                    </td>
+                    <td class="text-center">
+                      {{ stat.averageDuration | number : "1.1-1" }} j
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Graphique 3: Taux d'Utilisation par Département -->
+      <div class="col-xl-6">
+        <div class="card shadow-sm h-100">
+          <div class="card-header py-3 bg-white">
+            <h6 class="m-0 font-weight-bold text-success">
+              <i class="fas fa-chart-bar me-2"></i>
+              Taux d'Utilisation par Département
+            </h6>
+          </div>
+          <div class="card-body">
+            <div
+              class="chart-container"
+              style="position: relative; height: 300px"
+            >
+              <canvas id="departmentUtilizationChart"></canvas>
+            </div>
+            <div class="text-muted small mt-3">
+              <i class="fas fa-info-circle me-1"></i>
+              Pourcentage du solde de congés utilisé par département.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Table: Top Consommateurs -->
+    <div class="row g-4 mb-4">
+      <div class="col-12">
+        <div class="card shadow-sm">
+          <div class="card-header py-3 bg-white">
+            <h6 class="m-0 font-weight-bold text-success">
+              <i class="fas fa-trophy me-2"></i>
+              Top 10 Consommateurs de Congés
+            </h6>
+          </div>
+          <div class="card-body">
+            <div class="table-responsive">
+              <table class="table table-hover table-sm">
+                <thead class="table-light">
+                  <tr>
+                    <th>Rang</th>
+                    <th>Employé</th>
+                    <th>Département</th>
+                    <th class="text-center">Jours Pris</th>
+                    <th class="text-center">Demandes</th>
+                    <th class="text-center">Taux d'Utilisation</th>
+                    <th class="text-center">Progression</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr
+                    *ngFor="let consumer of report.topConsumers; let i = index"
+                  >
+                    <td>
+                      <span class="badge bg-secondary">{{ i + 1 }}</span>
+                    </td>
+                    <td class="fw-bold">
+                      {{ consumer.employeeFirstName }}
+                      {{ consumer.employeeLastName }}
+                    </td>
+                    <td>{{ consumer.departmentName }}</td>
+                    <td class="text-center">
+                      <span class="badge bg-success">
+                        {{ consumer.totalLeaveDays }} jours
+                      </span>
+                    </td>
+                    <td class="text-center">
+                      {{ consumer.leaveRequestCount }}
+                    </td>
+                    <td class="text-center">
+                      <span
+                        [class]="
+                          getUtilizationClass(consumer.utilizationRate || 0)
+                        "
+                      >
+                        {{ consumer.utilizationRate | number : "1.1-1" }}%
+                      </span>
+                    </td>
+                    <td class="text-center">
+                      <div class="d-flex align-items-center">
+                        <div
+                          class="progress flex-grow-1 me-2"
+                          style="height: 20px"
+                        >
+                          <div
+                            [class]="
+                              'progress-bar ' +
+                              getProgressBarClass(consumer.utilizationRate || 0)
+                            "
+                            role="progressbar"
+                            [style.width.%]="consumer.utilizationRate || 0"
+                            [attr.aria-valuenow]="consumer.utilizationRate || 0"
+                            aria-valuemin="0"
+                            aria-valuemax="100"
+                          >
+                            <span
+                              *ngIf="(consumer.utilizationRate || 0) >= 15"
+                              class="text-white"
+                            >
+                              {{ consumer.utilizationRate | number : "1.0-0" }}%
+                            </span>
+                          </div>
+                        </div>
+                        <span
+                          *ngIf="(consumer.utilizationRate || 0) < 15"
+                          class="text-muted small"
+                          style="min-width: 35px"
+                        >
+                          {{ consumer.utilizationRate | number : "1.0-0" }}%
+                        </span>
+                      </div>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

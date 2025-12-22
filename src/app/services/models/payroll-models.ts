@@ -11,13 +11,13 @@ export enum CategorieRegle {
   IMPOT = 'IMPOT',
   NET = 'NET',
   AUTRE_ALLOCATION = 'AUTRE_ALLOCATION',
-  AUTRE_DEDUCTION = 'AUTRE_DEDUCTION'
+  AUTRE_DEDUCTION = 'AUTRE_DEDUCTION',
 }
 
 export enum StatutBulletin {
   BROUILLON = 'BROUILLON',
   CONFIRME = 'CONFIRME',
-  ANNULE = 'ANNULE'
+  ANNULE = 'ANNULE',
 }
 
 export interface RegleSalarialeDTO {
@@ -91,6 +91,15 @@ export interface LignePaieDTO {
   note?: string;
 }
 
+export interface UnpaidDayDetailDTO {
+  leaveType?: string;
+  leaveTypeLabel?: string;
+  daysCount?: number;
+  deductedAmount?: number;
+  dailyRate?: number;
+  isUnjustified?: boolean;
+}
+
 export interface BulletinDTO {
   id?: number;
   reference?: string;
@@ -118,6 +127,7 @@ export interface BulletinDTO {
   bulletinPdfPath?: string;
   commentaire?: string;
   lignes?: LignePaieDTO[];
+  unpaidDaysDetails?: UnpaidDayDetailDTO[]; // ✅ NOUVEAU
   createdDate?: string;
   lastModifiedDate?: string;
 }

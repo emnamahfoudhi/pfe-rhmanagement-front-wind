@@ -13,7 +13,7 @@ import { catchError, map, switchMap } from 'rxjs/operators';
   standalone: true,
   imports: [CommonModule, RouterModule],
   templateUrl: './position-detail.component.html',
-  styleUrl: './position-detail.component.css'
+  styleUrl: './position-detail.component.css',
 })
 export class PositionDetailComponent implements OnInit {
   positionId: number = 0;
@@ -31,7 +31,7 @@ export class PositionDetailComponent implements OnInit {
   ) {}
 
   ngOnInit(): void {
-    this.route.paramMap.subscribe(params => {
+    this.route.paramMap.subscribe((params) => {
       const id = params.get('id');
       if (!id) {
         this.router.navigate(['/admin/positions/list']);
@@ -48,29 +48,35 @@ export class PositionDetailComponent implements OnInit {
     this.error = null;
 
     // Récupérer les données de la position et les employés associés
-    this.positionsService.getPositionById({ id: positionId })
+    this.positionsService
+      .getPositionById({ id: positionId })
       .pipe(
-        catchError(error => {
-          console.error('Erreur lors du chargement des détails du poste', error);
+        catchError((error) => {
+          console.error(
+            'Erreur lors du chargement des détails du poste',
+            error
+          );
           this.error = 'Impossible de charger les détails du poste.';
           return of(null);
         }),
-        switchMap(position => {
+        switchMap((position) => {
           if (!position) return of({ position: null, employees: [] });
 
           // Si on a la position, récupérer les employés qui ont ce poste
-          return this.employeeService.searchEmployees({
-            pageable: { page: 0, size: 100, sort: [] },
-          }).pipe(
-            map(employeesPage => {
-              // Filtrer les employés qui ont ce poste
-              const employeesWithPosition = (employeesPage.content || []).filter(
-                emp => emp.position?.id === position.id
-              );
-              return { position, employees: employeesWithPosition };
-            }),
-            catchError(() => of({ position, employees: [] }))
-          );
+          return this.employeeService
+            .searchEmployees({
+              pageable: { page: 0, size: 100, sort: [] },
+            })
+            .pipe(
+              map((employeesPage) => {
+                // Filtrer les employés qui ont ce poste
+                const employeesWithPosition = (
+                  employeesPage.content || []
+                ).filter((emp) => emp.position?.id === position.id);
+                return { position, employees: employeesWithPosition };
+              }),
+              catchError(() => of({ position, employees: [] }))
+            );
         })
       )
       .subscribe({
@@ -80,9 +86,10 @@ export class PositionDetailComponent implements OnInit {
           this.loading = false;
         },
         error: () => {
-          this.error = 'Une erreur est survenue lors du chargement des données.';
+          this.error =
+            'Une erreur est survenue lors du chargement des données.';
           this.loading = false;
-        }
+        },
       });
   }
 
@@ -91,42 +98,52 @@ export class PositionDetailComponent implements OnInit {
 
     const newStatus = !this.position.active;
 
-    this.positionsService.updatePositionStatus({
-      id: this.position.id,
-      active: newStatus
-    }).subscribe({
-      next: (updatedPosition) => {
-        this.position = updatedPosition;
-      },
-      error: (error) => {
-        console.error('Erreur lors de la mise à jour du statut', error);
-        alert('Impossible de mettre à jour le statut. Veuillez réessayer.');
-      }
-    });
+    this.positionsService
+      .updatePositionStatus({
+        id: this.position.id,
+        active: newStatus,
+      })
+      .subscribe({
+        next: (updatedPosition) => {
+          this.position = updatedPosition;
+        },
+        error: (error) => {
+          console.error('Erreur lors de la mise à jour du statut', error);
+          alert('Impossible de mettre à jour le statut. Veuillez réessayer.');
+        },
+      });
   }
 
   deletePosition(): void {
     if (!this.position || this.position.id === undefined) return;
 
-    if (confirm(`Êtes-vous sûr de vouloir supprimer le poste "${this.position.title}" ?`)) {
-      this.positionsService.deletePosition({
-        id: this.position.id
-      }).subscribe({
-        next: () => {
-          this.router.navigate(['/admin/positions/list']);
-        },
-        error: (error) => {
-          console.error('Erreur lors de la suppression', error);
-          alert('Impossible de supprimer ce poste. Il est peut-être utilisé par des employés.');
-        }
-      });
+    if (
+      confirm(
+        `Êtes-vous sûr de vouloir supprimer le poste "${this.position.title}" ?`
+      )
+    ) {
+      this.positionsService
+        .deletePosition({
+          id: this.position.id,
+        })
+        .subscribe({
+          next: () => {
+            this.router.navigate(['/admin/positions/list']);
+          },
+          error: (error) => {
+            console.error('Erreur lors de la suppression', error);
+            alert(
+              'Impossible de supprimer ce poste. Il est peut-être utilisé par des employés.'
+            );
+          },
+        });
     }
   }
 
   formatSalaryRange(min?: number, max?: number): string {
     if (min === undefined && max === undefined) return '-';
-    if (min === undefined) return `jusqu'à ${max} FCFA`;
-    if (max === undefined) return `à partir de ${min} FCFA`;
-    return `${min} FCFA - ${max} FCFA`;
+    if (min === undefined) return `jusqu'à ${max} DT`;
+    if (max === undefined) return `à partir de ${min} DT`;
+    return `${min} DT - ${max} DT`;
   }
 }

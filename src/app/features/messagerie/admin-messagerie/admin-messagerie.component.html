@@ -262,7 +262,12 @@
               [class.shadow-md]="!isCurrentUser(message.sender)"
               class="rounded-2xl px-4 py-2.5 shadow-sm break-words"
             >
-              <p class="text-sm leading-relaxed">{{ message.content }}</p>
+              <p
+                [class.text-white]="isCurrentUser(message.sender)"
+                class="text-sm leading-relaxed"
+              >
+                {{ message.content }}
+              </p>
 
               <!-- Affichage des fichiers attachés -->
               <div *ngIf="hasAttachments(message)" class="mt-3 space-y-2">
@@ -281,7 +286,7 @@
                   <svg
                     [ngClass]="
                       isCurrentUser(message.sender)
-                        ? 'text-blue-700'
+                        ? 'text-white'
                         : 'text-gray-600'
                     "
                     class="w-5 h-5 flex-shrink-0"
@@ -298,7 +303,7 @@
                     <p
                       [ngClass]="
                         isCurrentUser(message.sender)
-                          ? 'text-blue-900'
+                          ? 'text-white'
                           : 'text-gray-800'
                       "
                       class="text-sm font-medium truncate"
@@ -308,7 +313,7 @@
                     <p
                       [ngClass]="
                         isCurrentUser(message.sender)
-                          ? 'text-blue-700'
+                          ? 'text-white text-opacity-90'
                           : 'text-gray-500'
                       "
                       class="text-xs"
@@ -345,6 +350,15 @@
                 </div>
               </div>
             </div>
+            <!-- Date d'envoi visible tout le temps -->
+            <span
+              [class.text-blue-500]="isCurrentUser(message.sender)"
+              [class.text-gray-500]="!isCurrentUser(message.sender)"
+              class="text-xs mt-1 px-2"
+            >
+              {{ formatMessageTime(message.createdDate) }}
+            </span>
+            <!-- Statut de lecture sous le message -->
             <span
               *ngIf="isCurrentUser(message.sender) && message.read"
               class="text-xs mt-1 px-2 text-blue-500"

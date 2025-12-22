@@ -1,0 +1,384 @@
+/**
+ * ETAP - Thème Corporate
+ * Palette de couleurs inspirée du logo ETAP
+ * Bleu corporate avec accents clairs
+ */
+
+:root {
+  /* === Couleurs Principales ETAP === */
+  --etap-primary: #1e5ba8; /* Bleu ETAP principal */
+  --etap-primary-dark: #164682; /* Bleu foncé */
+  --etap-primary-light: #3b7bc4; /* Bleu clair */
+  --etap-primary-50: #ebf3fc; /* Bleu très clair (backgrounds) */
+  --etap-primary-100: #d6e7f9; /* Bleu clair pastel */
+  --etap-primary-200: #adcff3; /* Bleu pastel */
+  --etap-primary-300: #85b7ed; /* Bleu moyen clair */
+  --etap-primary-400: #5c9fe7; /* Bleu moyen */
+  --etap-primary-500: #1e5ba8; /* Bleu ETAP (couleur principale) */
+  --etap-primary-600: #184b8d; /* Bleu foncé */
+  --etap-primary-700: #133b71; /* Bleu très foncé */
+  --etap-primary-800: #0d2b56; /* Bleu nuit */
+  --etap-primary-900: #081b3a; /* Bleu très nuit */
+
+  /* === Couleurs Secondaires === */
+  --etap-secondary: #4a90e2; /* Bleu accent */
+  --etap-accent: #60a5fa; /* Bleu clair moderne */
+  --etap-info: #3b82f6; /* Bleu information */
+
+  /* === Couleurs Fonctionnelles === */
+  --etap-success: #10b981; /* Vert succès */
+  --etap-warning: #f59e0b; /* Orange warning */
+  --etap-danger: #ef4444; /* Rouge danger */
+  --etap-gray: #6b7280; /* Gris neutre */
+
+  /* === Backgrounds === */
+  --etap-bg-primary: #ffffff; /* Blanc principal */
+  --etap-bg-secondary: #f9fafb; /* Gris très clair */
+  --etap-bg-tertiary: #f3f4f6; /* Gris clair */
+  --etap-bg-hover: #ebf3fc; /* Bleu clair hover */
+
+  /* === Textes === */
+  --etap-text-primary: #111827; /* Noir principal */
+  --etap-text-secondary: #6b7280; /* Gris moyen */
+  --etap-text-tertiary: #9ca3af; /* Gris clair */
+  --etap-text-white: #ffffff; /* Blanc */
+
+  /* === Bordures === */
+  --etap-border-light: #e5e7eb; /* Bordure claire */
+  --etap-border-medium: #d1d5db; /* Bordure moyenne */
+  --etap-border-dark: #9ca3af; /* Bordure foncée */
+
+  /* === Shadows === */
+  --etap-shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+  --etap-shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1),
+    0 2px 4px -1px rgba(0, 0, 0, 0.06);
+  --etap-shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1),
+    0 4px 6px -2px rgba(0, 0, 0, 0.05);
+  --etap-shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1),
+    0 10px 10px -5px rgba(0, 0, 0, 0.04);
+  --etap-shadow-blue: 0 4px 14px 0 rgba(30, 91, 168, 0.15);
+
+  /* === Transitions === */
+  --etap-transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  --etap-transition-fast: all 0.15s ease;
+
+  /* === Border Radius === */
+  --etap-radius-sm: 0.375rem; /* 6px */
+  --etap-radius-md: 0.5rem; /* 8px */
+  --etap-radius-lg: 0.75rem; /* 12px */
+  --etap-radius-xl: 1rem; /* 16px */
+  --etap-radius-full: 9999px; /* Rond complet */
+
+  /* === Spacing === */
+  --etap-spacing-xs: 0.25rem; /* 4px */
+  --etap-spacing-sm: 0.5rem; /* 8px */
+  --etap-spacing-md: 1rem; /* 16px */
+  --etap-spacing-lg: 1.5rem; /* 24px */
+  --etap-spacing-xl: 2rem; /* 32px */
+  --etap-spacing-2xl: 3rem; /* 48px */
+}
+
+/* === Classes Utilitaires ETAP === */
+
+/* Backgrounds */
+.bg-etap-primary {
+  background-color: var(--etap-primary);
+}
+.bg-etap-primary-light {
+  background-color: var(--etap-primary-light);
+}
+.bg-etap-primary-50 {
+  background-color: var(--etap-primary-50);
+}
+.bg-etap-gradient {
+  background: linear-gradient(
+    135deg,
+    var(--etap-primary) 0%,
+    var(--etap-primary-light) 100%
+  );
+}
+
+/* Textes */
+.text-etap-primary {
+  color: var(--etap-primary);
+}
+.text-etap-primary-dark {
+  color: var(--etap-primary-dark);
+}
+.text-etap-secondary {
+  color: var(--etap-text-secondary);
+}
+
+/* Bordures */
+.border-etap {
+  border-color: var(--etap-border-light);
+}
+.border-etap-primary {
+  border-color: var(--etap-primary);
+}
+
+/* Boutons ETAP */
+.btn-etap {
+  background-color: var(--etap-primary);
+  color: var(--etap-text-white);
+  padding: 0.625rem 1.25rem;
+  border-radius: var(--etap-radius-md);
+  font-weight: 500;
+  transition: var(--etap-transition);
+  border: none;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.btn-etap:hover {
+  background-color: var(--etap-primary-dark);
+  box-shadow: var(--etap-shadow-blue);
+  transform: translateY(-1px);
+}
+
+.btn-etap:active {
+  transform: translateY(0);
+}
+
+.btn-etap-outline {
+  background-color: transparent;
+  color: var(--etap-primary);
+  border: 2px solid var(--etap-primary);
+  padding: 0.625rem 1.25rem;
+  border-radius: var(--etap-radius-md);
+  font-weight: 500;
+  transition: var(--etap-transition);
+  cursor: pointer;
+}
+
+.btn-etap-outline:hover {
+  background-color: var(--etap-primary);
+  color: var(--etap-text-white);
+}
+
+/* Cartes ETAP */
+.card-etap {
+  background-color: var(--etap-bg-primary);
+  border-radius: var(--etap-radius-lg);
+  box-shadow: var(--etap-shadow-md);
+  padding: var(--etap-spacing-lg);
+  transition: var(--etap-transition);
+  border: 1px solid var(--etap-border-light);
+}
+
+.card-etap:hover {
+  box-shadow: var(--etap-shadow-lg);
+  transform: translateY(-2px);
+}
+
+.card-etap-stat {
+  background: linear-gradient(135deg, #ffffff 0%, var(--etap-primary-50) 100%);
+  border-radius: var(--etap-radius-lg);
+  padding: var(--etap-spacing-lg);
+  border: 1px solid var(--etap-border-light);
+  position: relative;
+  overflow: hidden;
+}
+
+.card-etap-stat::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 4px;
+  height: 100%;
+  background: linear-gradient(
+    180deg,
+    var(--etap-primary) 0%,
+    var(--etap-primary-light) 100%
+  );
+}
+
+/* Badges ETAP */
+.badge-etap {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.25rem 0.75rem;
+  border-radius: var(--etap-radius-full);
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.badge-etap-primary {
+  background-color: var(--etap-primary-100);
+  color: var(--etap-primary-700);
+}
+
+.badge-etap-success {
+  background-color: #d1fae5;
+  color: #065f46;
+}
+
+.badge-etap-warning {
+  background-color: #fef3c7;
+  color: #92400e;
+}
+
+.badge-etap-danger {
+  background-color: #fee2e2;
+  color: #991b1b;
+}
+
+/* Inputs ETAP */
+.input-etap {
+  width: 100%;
+  padding: 0.625rem 1rem;
+  border: 1px solid var(--etap-border-light);
+  border-radius: var(--etap-radius-md);
+  font-size: 0.875rem;
+  transition: var(--etap-transition-fast);
+}
+
+.input-etap:focus {
+  outline: none;
+  border-color: var(--etap-primary);
+  box-shadow: 0 0 0 3px rgba(30, 91, 168, 0.1);
+}
+
+/* Tableaux ETAP */
+.table-etap {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.table-etap thead {
+  background-color: var(--etap-primary-50);
+}
+
+.table-etap th {
+  padding: 0.75rem 1rem;
+  text-align: left;
+  font-weight: 600;
+  color: var(--etap-primary-700);
+  font-size: 0.875rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.table-etap td {
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid var(--etap-border-light);
+  color: var(--etap-text-primary);
+}
+
+.table-etap tbody tr:hover {
+  background-color: var(--etap-bg-hover);
+}
+
+/* Charts & Graphs */
+.chart-container-etap {
+  background: white;
+  border-radius: var(--etap-radius-lg);
+  padding: var(--etap-spacing-lg);
+  box-shadow: var(--etap-shadow-md);
+  border: 1px solid var(--etap-border-light);
+}
+
+/* Animations */
+@keyframes slideInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-slide-in {
+  animation: slideInUp 0.4s ease-out;
+}
+
+/* Gradient Overlays */
+.gradient-overlay-etap {
+  position: relative;
+}
+
+.gradient-overlay-etap::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(
+    135deg,
+    rgba(30, 91, 168, 0.05) 0%,
+    rgba(59, 123, 196, 0.05) 100%
+  );
+  pointer-events: none;
+}
+
+/* Header Styles */
+.page-header-etap {
+  background: linear-gradient(
+    135deg,
+    var(--etap-primary) 0%,
+    var(--etap-primary-light) 100%
+  );
+  color: white;
+  padding: 2rem;
+  border-radius: var(--etap-radius-lg);
+  margin-bottom: 2rem;
+  box-shadow: var(--etap-shadow-blue);
+}
+
+/* Scrollbar Custom */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--etap-bg-secondary);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--etap-primary-300);
+  border-radius: var(--etap-radius-full);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--etap-primary);
+}
+
+/* Loading States */
+.skeleton-etap {
+  background: linear-gradient(
+    90deg,
+    var(--etap-bg-tertiary) 0%,
+    var(--etap-bg-hover) 50%,
+    var(--etap-bg-tertiary) 100%
+  );
+  background-size: 200% 100%;
+  animation: loading 1.5s infinite;
+  border-radius: var(--etap-radius-md);
+}
+
+@keyframes loading {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+/* Responsive Utilities */
+@media (max-width: 768px) {
+  .card-etap {
+    padding: var(--etap-spacing-md);
+  }
+
+  .page-header-etap {
+    padding: 1.5rem;
+  }
+}

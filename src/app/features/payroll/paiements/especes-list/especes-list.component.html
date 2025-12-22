@@ -2,7 +2,7 @@
   <!-- En-tête -->
   <div class="mb-6 flex items-center justify-between">
     <div>
-      <button 
+      <button
         (click)="retourDashboard()"
         class="mb-2 inline-flex items-center text-sm text-blue-600 hover:text-blue-800">
         <svg class="mr-1 h-5 w-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
@@ -46,8 +46,8 @@
     <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
       <div>
         <label class="block text-sm font-medium text-gray-700">Mois</label>
-        <select 
-          [(ngModel)]="selectedMois" 
+        <select
+          [(ngModel)]="selectedMois"
           (change)="chargerPaiements()"
           class="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-blue-500 focus:border-blue-500 rounded-md">
           <option *ngFor="let m of mois" [value]="m.value">{{ m.label }}</option>
@@ -56,8 +56,8 @@
 
       <div>
         <label class="block text-sm font-medium text-gray-700">Année</label>
-        <select 
-          [(ngModel)]="selectedAnnee" 
+        <select
+          [(ngModel)]="selectedAnnee"
           (change)="chargerPaiements()"
           class="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-blue-500 focus:border-blue-500 rounded-md">
           <option *ngFor="let a of annees" [value]="a">{{ a }}</option>
@@ -65,7 +65,7 @@
       </div>
 
       <div class="flex items-end">
-        <button 
+        <button
           (click)="chargerPaiements()"
           [disabled]="loading"
           class="px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 disabled:opacity-50">
@@ -111,7 +111,7 @@
           ⚠️ ATTENTION: Montant dépasse la limite légale de 5,000 TND
         </p>
       </div>
-      <div *ngIf="!depasseLimiteLegale(paiement.montant) && pourcentageLimite(paiement.montant) > 80" 
+      <div *ngIf="!depasseLimiteLegale(paiement.montant) && pourcentageLimite(paiement.montant) > 80"
            class="bg-orange-500 px-4 py-2">
         <p class="text-sm font-medium text-white">
           ⚠️ Proche de la limite ({{ pourcentageLimite(paiement.montant) | number:'1.0-0' }}%)
@@ -135,7 +135,7 @@
 
           <!-- Montant -->
           <div class="ml-6 text-right">
-            <p class="text-3xl font-bold" 
+            <p class="text-3xl font-bold"
                [ngClass]="{
                  'text-red-600': depasseLimiteLegale(paiement.montant),
                  'text-orange-600': !depasseLimiteLegale(paiement.montant)
@@ -145,7 +145,7 @@
             <div class="mt-2">
               <!-- Barre de progression limite -->
               <div class="w-32 bg-gray-200 rounded-full h-2">
-                <div 
+                <div
                   class="h-2 rounded-full transition-all"
                   [ngClass]="{
                     'bg-green-500': pourcentageLimite(paiement.montant) <= 50,
@@ -179,7 +179,7 @@
             </div>
           </div>
 
-          <button 
+          <button
             (click)="genererRecu(paiement.bulletinId)"
             [disabled]="loading"
             class="inline-flex items-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-orange-600 hover:bg-orange-700 disabled:opacity-50">
@@ -194,28 +194,5 @@
   </div>
 
   <!-- Procédure -->
-  <div *ngIf="!loading && paiements.length > 0" class="mt-6 bg-blue-50 border-l-4 border-blue-400 p-4">
-    <div class="flex">
-      <div class="flex-shrink-0">
-        <svg class="h-5 w-5 text-blue-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
-          <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd" />
-        </svg>
-      </div>
-      <div class="ml-3">
-        <h3 class="text-sm font-medium text-blue-800">Procédure de paiement en espèces</h3>
-        <div class="mt-2 text-sm text-blue-700">
-          <ol class="list-decimal list-inside space-y-1">
-            <li>Cliquez sur "Générer reçu PDF" pour chaque employé</li>
-            <li>Imprimez le reçu en 2 exemplaires</li>
-            <li>Retirez les espèces à la banque (avec justificatifs)</li>
-            <li>Convoquez l'employé avec sa CIN</li>
-            <li>Remettez l'enveloppe + bulletin de paie</li>
-            <li>Faites signer les 2 exemplaires du reçu (employé + témoin)</li>
-            <li>Scannez un exemplaire signé pour archivage numérique</li>
-            <li>Conservez l'original signé au coffre (durée légale: 5 ans)</li>
-          </ol>
-        </div>
-      </div>
-    </div>
-  </div>
+  
 </div>

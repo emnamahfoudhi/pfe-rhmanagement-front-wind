@@ -166,9 +166,9 @@ export class PositionListComponent implements OnInit {
 
   formatSalaryRange(min?: number, max?: number): string {
     if (min === undefined && max === undefined) return '-';
-    if (min === undefined) return `jusqu'à ${max} FCFA`;
-    if (max === undefined) return `à partir de ${min} FCFA`;
-    return `${min} FCFA - ${max} FCFA`;
+    if (min === undefined) return `jusqu'à ${max} DT`;
+    if (max === undefined) return `à partir de ${min} DT`;
+    return `${min} DT - ${max} DT`;
   }
 
   protected readonly Math = Math;

@@ -1,0 +1,503 @@
+<div class="px-4 sm:px-6 lg:px-8 py-8">
+  <!-- En-tête -->
+  <div class="sm:flex sm:items-center">
+    <div class="sm:flex-auto">
+      <h1 class="text-2xl font-semibold text-gray-900">
+        Gestion des Politiques de Congés
+      </h1>
+      <p class="mt-2 text-sm text-gray-700">
+        Gérez les règles et limites pour chaque type de congé
+      </p>
+    </div>
+    <div class="mt-4 sm:mt-0 sm:ml-16 sm:flex-none space-x-2">
+      <button
+        routerLink="/admin/leaves/policies/create"
+        class="inline-flex items-center justify-center rounded-md border border-transparent bg-blue-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
+      >
+        <svg
+          class="-ml-1 mr-2 h-5 w-5"
+          fill="none"
+          stroke="currentColor"
+          viewBox="0 0 24 24"
+        >
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="M12 6v6m0 0v6m0-6h6m-6 0H6"
+          />
+        </svg>
+        Nouvelle Politique
+      </button>
+      <button
+        (click)="openDuplicationModal()"
+        class="inline-flex items-center justify-center rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 shadow-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
+      >
+        <svg
+          class="-ml-1 mr-2 h-5 w-5"
+          fill="none"
+          stroke="currentColor"
+          viewBox="0 0 24 24"
+        >
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="M8 7v8a2 2 0 002 2h6M8 7V5a2 2 0 012-2h4.586a1 1 0 01.707.293l4.414 4.414a1 1 0 01.293.707V15a2 2 0 01-2 2h-2M8 7H6a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2v-2"
+          />
+        </svg>
+        Dupliquer Année
+      </button>
+    </div>
+  </div>
+
+  <!-- Filtre Année -->
+  <div class="mt-6 bg-white shadow rounded-lg p-4">
+    <div class="grid grid-cols-1 gap-4 sm:grid-cols-4">
+      <div>
+        <label for="yearSelect" class="block text-sm font-medium text-gray-700"
+          >Année</label
+        >
+        <div class="mt-1">
+          <select
+            id="yearSelect"
+            [(ngModel)]="selectedYear"
+            (ngModelChange)="onYearChange()"
+            class="shadow-sm focus:ring-blue-500 focus:border-blue-500 block w-full sm:text-sm border-gray-300 rounded-md"
+          >
+            <option *ngFor="let year of availableYears" [value]="year">
+              {{ year }}
+            </option>
+          </select>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Messages -->
+  <div
+    *ngIf="error"
+    class="mt-8 bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded"
+  >
+    <div class="flex">
+      <div class="flex-shrink-0">
+        <svg
+          class="h-5 w-5 text-red-400"
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 20 20"
+          fill="currentColor"
+        >
+          <path
+            fill-rule="evenodd"
+            d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z"
+            clip-rule="evenodd"
+          />
+        </svg>
+      </div>
+      <div class="ml-3">
+        <p>{{ error }}</p>
+      </div>
+    </div>
+  </div>
+
+  <div
+    *ngIf="successMessage"
+    class="mt-8 bg-green-50 border border-green-200 text-green-700 px-4 py-3 rounded"
+  >
+    <div class="flex">
+      <div class="flex-shrink-0">
+        <svg
+          class="h-5 w-5 text-green-400"
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 20 20"
+          fill="currentColor"
+        >
+          <path
+            fill-rule="evenodd"
+            d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
+            clip-rule="evenodd"
+          />
+        </svg>
+      </div>
+      <div class="ml-3">
+        <p>{{ successMessage }}</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Loader -->
+  <div *ngIf="loading" class="mt-8 flex justify-center">
+    <div
+      class="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-blue-500"
+    ></div>
+  </div>
+
+  <!-- Table des politiques -->
+  <div *ngIf="!loading && policies.length > 0" class="mt-8 flex flex-col">
+    <div class="-my-2 -mx-4 overflow-x-auto sm:-mx-6 lg:-mx-8">
+      <div class="inline-block min-w-full py-2 align-middle md:px-6 lg:px-8">
+        <div
+          class="overflow-hidden shadow ring-1 ring-black ring-opacity-5 md:rounded-lg"
+        >
+          <table class="min-w-full divide-y divide-gray-300">
+            <thead class="bg-gray-50">
+              <tr>
+                <th
+                  scope="col"
+                  class="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-gray-900 sm:pl-6"
+                >
+                  Type de Congé
+                </th>
+                <th
+                  scope="col"
+                  class="px-3 py-3.5 text-center text-sm font-semibold text-gray-900"
+                >
+                  Jours
+                </th>
+                <th
+                  scope="col"
+                  class="px-3 py-3.5 text-center text-sm font-semibold text-gray-900"
+                >
+                  Max Consécutifs
+                </th>
+                <th
+                  scope="col"
+                  class="px-3 py-3.5 text-center text-sm font-semibold text-gray-900"
+                >
+                  Préavis
+                </th>
+                <th
+                  scope="col"
+                  class="px-3 py-3.5 text-center text-sm font-semibold text-gray-900"
+                >
+                  Payé
+                </th>
+                <th
+                  scope="col"
+                  class="px-3 py-3.5 text-center text-sm font-semibold text-gray-900"
+                >
+                  Approbation
+                </th>
+                <th
+                  scope="col"
+                  class="px-3 py-3.5 text-center text-sm font-semibold text-gray-900"
+                >
+                  Docs
+                </th>
+                <th
+                  scope="col"
+                  class="px-3 py-3.5 text-center text-sm font-semibold text-gray-900"
+                >
+                  Report
+                </th>
+                <th scope="col" class="relative py-3.5 pl-3 pr-4 sm:pr-6">
+                  <span class="sr-only">Actions</span>
+                </th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-200 bg-white">
+              <tr *ngFor="let policy of policies">
+                <td class="whitespace-nowrap py-4 pl-4 pr-3 text-sm sm:pl-6">
+                  <div class="font-medium text-gray-900">
+                    {{ getLeaveTypeName(policy.leaveType || "") }}
+                  </div>
+                  <div class="text-gray-500 text-xs">
+                    {{ policy.leaveType }}
+                  </div>
+                </td>
+                <td class="whitespace-nowrap px-3 py-4 text-center text-sm">
+                  <span
+                    class="inline-flex rounded-full bg-blue-100 px-2 text-xs font-semibold leading-5 text-blue-800"
+                  >
+                    {{ policy.defaultDays }} j
+                  </span>
+                </td>
+                <td
+                  class="whitespace-nowrap px-3 py-4 text-center text-sm text-gray-500"
+                >
+                  <span
+                    *ngIf="policy.maxConsecutiveDays"
+                    class="inline-flex rounded-full bg-cyan-100 px-2 text-xs font-semibold leading-5 text-cyan-800"
+                  >
+                    {{ policy.maxConsecutiveDays }} j
+                  </span>
+                  <span *ngIf="!policy.maxConsecutiveDays">-</span>
+                </td>
+                <td
+                  class="whitespace-nowrap px-3 py-4 text-center text-sm text-gray-500"
+                >
+                  <span
+                    *ngIf="policy.minRequestNoticeDays"
+                    class="inline-flex rounded-full bg-amber-100 px-2 text-xs font-semibold leading-5 text-amber-800"
+                  >
+                    {{ policy.minRequestNoticeDays }} j
+                  </span>
+                  <span *ngIf="!policy.minRequestNoticeDays">-</span>
+                </td>
+                <td class="whitespace-nowrap px-3 py-4 text-center text-sm">
+                  <span
+                    *ngIf="policy.isPaid"
+                    class="inline-flex rounded-full bg-green-100 px-2 text-xs font-semibold leading-5 text-green-800"
+                  >
+                    ✓ Oui
+                  </span>
+                  <span
+                    *ngIf="!policy.isPaid"
+                    class="inline-flex rounded-full bg-gray-100 px-2 text-xs font-semibold leading-5 text-gray-800"
+                  >
+                    ✗ Non
+                  </span>
+                </td>
+                <td
+                  class="whitespace-nowrap px-3 py-4 text-center text-sm text-gray-500"
+                >
+                  <span
+                    *ngIf="policy.requiresApproval"
+                    class="inline-flex rounded-full bg-amber-100 px-2 text-xs font-semibold leading-5 text-amber-800"
+                  >
+                    ✓ Requis
+                  </span>
+                  <span *ngIf="!policy.requiresApproval">-</span>
+                </td>
+                <td
+                  class="whitespace-nowrap px-3 py-4 text-center text-sm text-gray-500"
+                >
+                  <span
+                    *ngIf="policy.requiresDocumentation"
+                    class="inline-flex rounded-full bg-cyan-100 px-2 text-xs font-semibold leading-5 text-cyan-800"
+                  >
+                    ✓ Requis
+                  </span>
+                  <span *ngIf="!policy.requiresDocumentation">-</span>
+                </td>
+                <td class="whitespace-nowrap px-3 py-4 text-center text-sm">
+                  <span
+                    *ngIf="policy.carryForwardAllowed"
+                    class="inline-flex rounded-full bg-green-100 px-2 text-xs font-semibold leading-5 text-green-800"
+                  >
+                    {{ policy.maxCarryForwardDays || 0 }} j
+                  </span>
+                  <span
+                    *ngIf="!policy.carryForwardAllowed"
+                    class="inline-flex rounded-full bg-gray-100 px-2 text-xs font-semibold leading-5 text-gray-800"
+                  >
+                    Non
+                  </span>
+                </td>
+                <td
+                  class="relative whitespace-nowrap py-4 pl-3 pr-4 text-right text-sm font-medium sm:pr-6"
+                >
+                  <button
+                    [routerLink]="['/admin/leaves/policies/edit', policy.id]"
+                    class="text-blue-600 hover:text-blue-900 mr-3"
+                    title="Modifier"
+                  >
+                    Modifier
+                  </button>
+                  <button
+                    (click)="deletePolicy(policy.id!)"
+                    class="text-red-600 hover:text-red-900"
+                    title="Supprimer"
+                  >
+                    Supprimer
+                  </button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Message si aucune politique -->
+  <div
+    *ngIf="!loading && policies.length === 0"
+    class="mt-8 text-center py-12 bg-white rounded-lg shadow"
+  >
+    <svg
+      class="mx-auto h-12 w-12 text-gray-400"
+      fill="none"
+      viewBox="0 0 24 24"
+      stroke="currentColor"
+    >
+      <path
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        stroke-width="2"
+        d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+      />
+    </svg>
+    <h3 class="mt-2 text-sm font-medium text-gray-900">
+      Aucune politique trouvée
+    </h3>
+    <p class="mt-1 text-sm text-gray-500">
+      Aucune politique de congés n'a été définie pour l'année
+      {{ selectedYear }}.
+    </p>
+    <div class="mt-6">
+      <button
+        routerLink="/admin/leaves/policies/create"
+        class="inline-flex items-center px-4 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
+      >
+        <svg
+          class="-ml-1 mr-2 h-5 w-5"
+          fill="none"
+          stroke="currentColor"
+          viewBox="0 0 24 24"
+        >
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="M12 6v6m0 0v6m0-6h6m-6 0H6"
+          />
+        </svg>
+        Créer la première politique
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Duplication -->
+<div
+  *ngIf="showDuplicationModal"
+  class="fixed z-10 inset-0 overflow-y-auto"
+  aria-labelledby="modal-title"
+  role="dialog"
+  aria-modal="true"
+>
+  <div
+    class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0"
+  >
+    <div
+      class="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity"
+      aria-hidden="true"
+    ></div>
+    <span
+      class="hidden sm:inline-block sm:align-middle sm:h-screen"
+      aria-hidden="true"
+      >&#8203;</span
+    >
+    <div
+      class="inline-block align-bottom bg-white rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full"
+    >
+      <div class="bg-white px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
+        <div class="sm:flex sm:items-start">
+          <div class="mt-3 text-center sm:mt-0 sm:text-left w-full">
+            <h3
+              class="text-lg leading-6 font-medium text-gray-900"
+              id="modal-title"
+            >
+              Dupliquer les Politiques
+            </h3>
+            <div class="mt-4">
+              <p class="text-sm text-gray-500 mb-4">
+                Copiez toutes les politiques d'une année vers une autre année.
+                Cela permet de préparer rapidement les politiques pour la
+                nouvelle année fiscale.
+              </p>
+
+              <div class="mb-4">
+                <label
+                  for="sourceYear"
+                  class="block text-sm font-medium text-gray-700"
+                  >Année Source</label
+                >
+                <select
+                  id="sourceYear"
+                  [(ngModel)]="duplicationSourceYear"
+                  class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm"
+                >
+                  <option *ngFor="let year of availableYears" [value]="year">
+                    {{ year }}
+                  </option>
+                </select>
+              </div>
+
+              <div class="mb-4">
+                <label
+                  for="targetYear"
+                  class="block text-sm font-medium text-gray-700"
+                  >Année Cible</label
+                >
+                <select
+                  id="targetYear"
+                  [(ngModel)]="duplicationTargetYear"
+                  class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm"
+                >
+                  <option *ngFor="let year of availableYears" [value]="year">
+                    {{ year }}
+                  </option>
+                </select>
+              </div>
+
+              <div class="rounded-md bg-yellow-50 p-4">
+                <div class="flex">
+                  <div class="flex-shrink-0">
+                    <svg
+                      class="h-5 w-5 text-yellow-400"
+                      xmlns="http://www.w3.org/2000/svg"
+                      viewBox="0 0 20 20"
+                      fill="currentColor"
+                    >
+                      <path
+                        fill-rule="evenodd"
+                        d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z"
+                        clip-rule="evenodd"
+                      />
+                    </svg>
+                  </div>
+                  <div class="ml-3">
+                    <p class="text-sm text-yellow-700">
+                      <strong>Attention:</strong> Les politiques existantes pour
+                      l'année cible ne seront pas écrasées.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="bg-gray-50 px-4 py-3 sm:px-6 sm:flex sm:flex-row-reverse">
+        <button
+          type="button"
+          (click)="duplicatePolicies()"
+          [disabled]="duplicating"
+          class="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-blue-600 text-base font-medium text-white hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 sm:ml-3 sm:w-auto sm:text-sm disabled:opacity-50"
+        >
+          <svg
+            *ngIf="duplicating"
+            class="animate-spin -ml-1 mr-2 h-4 w-4 text-white"
+            fill="none"
+            viewBox="0 0 24 24"
+          >
+            <circle
+              class="opacity-25"
+              cx="12"
+              cy="12"
+              r="10"
+              stroke="currentColor"
+              stroke-width="4"
+            ></circle>
+            <path
+              class="opacity-75"
+              fill="currentColor"
+              d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+            ></path>
+          </svg>
+          {{ duplicating ? "Duplication..." : "Dupliquer" }}
+        </button>
+        <button
+          type="button"
+          (click)="closeDuplicationModal()"
+          [disabled]="duplicating"
+          class="mt-3 w-full inline-flex justify-center rounded-md border border-gray-300 shadow-sm px-4 py-2 bg-white text-base font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 sm:mt-0 sm:ml-3 sm:w-auto sm:text-sm disabled:opacity-50"
+        >
+          Annuler
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

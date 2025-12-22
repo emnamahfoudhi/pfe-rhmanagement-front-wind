@@ -1,0 +1,612 @@
+<div class="dashboard-wrapper">
+  <div class="dashboard-content">
+    <div class="container-fluid">
+      <!-- Page Header -->
+      <div class="row">
+        <div class="col-12">
+          <div class="page-header">
+            <h2 class="pageheader-title">
+              <i class="fas fa-brain me-2"></i>
+              Prévisions ML - Charge de Congés Par Département
+            </h2>
+            <p class="pageheader-text">
+              Utilisez l'intelligence artificielle pour anticiper les absences
+              et optimiser la planification
+            </p>
+            <div class="page-breadcrumb">
+              <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                  <li class="breadcrumb-item">
+                    <a routerLink="/admin/dashboard" class="breadcrumb-link"
+                      >Tableau de bord</a
+                    >
+                  </li>
+                  <li class="breadcrumb-item active" aria-current="page">
+                    Prévisions Absences
+                  </li>
+                </ol>
+              </nav>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Message d'Erreur Professionnel -->
+      <div class="row" *ngIf="showError">
+        <div class="col-12">
+          <!-- DEBUG: Indicateur visible du type d'erreur -->
+          <div class="alert alert-dark mb-2" role="alert">
+            <small>
+              <strong>🔍 DEBUG:</strong>
+              errorType = <code>{{ errorType }}</code> | showError =
+              <code>{{ showError }}</code>
+            </small>
+          </div>
+
+          <div
+            class="alert alert-dismissible fade show"
+            [ngClass]="{
+              'alert-warning': errorType === 'empty_department',
+              'alert-danger':
+                errorType === 'service_unavailable' || errorType === 'unknown',
+              'alert-info': errorType === 'invalid_data'
+            }"
+            role="alert"
+          >
+            <div class="d-flex align-items-start">
+              <div class="me-3">
+                <i
+                  class="fas fa-3x"
+                  [ngClass]="{
+                    'fa-users-slash': errorType === 'empty_department',
+                    'fa-exclamation-circle':
+                      errorType === 'service_unavailable' ||
+                      errorType === 'unknown',
+                    'fa-info-circle': errorType === 'invalid_data'
+                  }"
+                ></i>
+              </div>
+              <div class="flex-grow-1">
+                <h4 class="alert-heading">
+                  <ng-container [ngSwitch]="errorType">
+                    <span *ngSwitchCase="'empty_department'"
+                      >⚠️ Département Sans Employés</span
+                    >
+                    <span *ngSwitchCase="'service_unavailable'"
+                      >🔧 Service Temporairement Indisponible</span
+                    >
+                    <span *ngSwitchCase="'invalid_data'"
+                      >📋 Données Invalides</span
+                    >
+                    <span *ngSwitchDefault>❌ Erreur de Prédiction</span>
+                  </ng-container>
+                </h4>
+                <p class="mb-2">{{ errorMessage }}</p>
+                <hr />
+                <div class="mt-3">
+                  <ng-container [ngSwitch]="errorType">
+                    <div *ngSwitchCase="'empty_department'">
+                      <p class="mb-2">
+                        <strong>Pourquoi cette erreur ?</strong>
+                      </p>
+                      <ul class="mb-3">
+                        <li>
+                          Le département sélectionné ne contient aucun employé
+                          actif
+                        </li>
+                        <li>
+                          Impossible de calculer des prédictions sans données
+                          historiques
+                        </li>
+                      </ul>
+                      <p class="mb-2"><strong>Solution :</strong></p>
+                      <ul>
+                        <li>
+                          Affecter des employés à ce département via la gestion
+                          des employés
+                        </li>
+                        <li>
+                          Sélectionner un autre département contenant des
+                          employés
+                        </li>
+                      </ul>
+                    </div>
+                    <div *ngSwitchCase="'service_unavailable'">
+                      <p class="mb-2"><strong>Que s'est-il passé ?</strong></p>
+                      <p>
+                        Le service de prédiction Machine Learning (Python Flask)
+                        est actuellement indisponible.
+                      </p>
+                      <p class="mb-2"><strong>Actions possibles :</strong></p>
+                      <ul>
+                        <li>
+                          Vérifier que le service Python est démarré (port 5000)
+                        </li>
+                        <li>
+                          Contacter l'administrateur système si le problème
+                          persiste
+                        </li>
+                        <li>Réessayer dans quelques instants</li>
+                      </ul>
+                    </div>
+                    <div *ngSwitchCase="'invalid_data'">
+                      <p class="mb-2"><strong>Problème détecté :</strong></p>
+                      <p>
+                        Les données saisies ne respectent pas les contraintes
+                        attendues.
+                      </p>
+                      <p class="mb-2"><strong>Vérifier :</strong></p>
+                      <ul>
+                        <li>Le département sélectionné est valide</li>
+                        <li>Le mois est compris entre 1 et 12</li>
+                        <li>Les données du département sont complètes</li>
+                      </ul>
+                    </div>
+                    <div *ngSwitchDefault>
+                      <p>
+                        Une erreur inattendue s'est produite. Veuillez réessayer
+                        ou contacter le support technique.
+                      </p>
+                    </div>
+                  </ng-container>
+                  <button
+                    type="button"
+                    class="btn btn-sm btn-outline-dark mt-2"
+                    (click)="closeError()"
+                  >
+                    <i class="fas fa-times me-2"></i>Fermer
+                  </button>
+                </div>
+              </div>
+              <button
+                type="button"
+                class="btn-close"
+                (click)="closeError()"
+                aria-label="Close"
+              ></button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Statut du service ML -->
+      <div class="row" *ngIf="mlServiceChecked && !showError">
+        <div class="col-12">
+          <div
+            class="alert"
+            [ngClass]="mlServiceAvailable ? 'alert-success' : 'alert-warning'"
+            role="alert"
+          >
+            <i
+              class="fas me-2"
+              [ngClass]="
+                mlServiceAvailable
+                  ? 'fa-check-circle'
+                  : 'fa-exclamation-triangle'
+              "
+            ></i>
+            <strong>{{
+              mlServiceAvailable
+                ? "✅ Service ML opérationnel"
+                : "⚠️ Service ML indisponible - Prédictions limitées"
+            }}</strong>
+          </div>
+        </div>
+      </div>
+
+      <!-- Formulaire de prédiction -->
+      <div class="row">
+        <div class="col-12">
+          <div class="card border-3 border-top border-top-primary">
+            <div class="card-header bg-transparent">
+              <h5 class="mb-0">
+                <i class="fas fa-sliders-h me-2"></i>
+                Paramètres de Prédiction
+              </h5>
+            </div>
+            <div class="card-body">
+              <form [formGroup]="predictionForm" (ngSubmit)="onPredict()">
+                <div class="alert alert-info" role="alert">
+                  <i class="fas fa-info-circle me-2"></i>
+                  <strong>Prévisions Absences Futures</strong> **Système de
+                  Prédiction Intelligente** utilisant le Machine Learning
+                  (Gradient Boosting) pour prévoir la charge de congés mensuelle
+                  par département. Sélectionnez le département et le mois . Tous
+                  les autres paramètres (taille équipe, ancienneté, historique)
+                  sont calculés automatiquement depuis la base de données.
+                </div>
+                <div class="alert alert-primary" role="alert">
+                  <i class="fas fa-calendar-alt me-2"></i>
+                  <strong>Logique de prévision :</strong> Les prédictions sont
+                  calculées pour des <strong>mois complets futurs</strong>. Vous
+                  pouvez prédire à partir du
+                  <strong>mois prochain</strong> jusqu'à la fin de l'année.
+                </div>
+
+                <div class="row">
+                  <!-- Département -->
+                  <div class="col-md-6 mb-3">
+                    <label for="departmentId" class="form-label fw-bold">
+                      <i class="fas fa-building text-primary me-2"></i>
+                      Département
+                    </label>
+                    <select
+                      id="departmentId"
+                      class="form-select form-select-lg"
+                      formControlName="departmentId"
+                      [class.is-invalid]="
+                        predictionForm.get('departmentId')?.invalid &&
+                        predictionForm.get('departmentId')?.touched
+                      "
+                    >
+                      <option [value]="null" disabled>
+                        -- Sélectionner un département --
+                      </option>
+                      <option
+                        *ngFor="let dept of departments"
+                        [value]="dept.id"
+                      >
+                        {{ dept.name }} ({{ dept.employeeCount }} employés)
+                      </option>
+                    </select>
+                    <div
+                      class="invalid-feedback"
+                      *ngIf="
+                        predictionForm.get('departmentId')?.invalid &&
+                        predictionForm.get('departmentId')?.touched
+                      "
+                    >
+                      Le département est requis
+                    </div>
+                    <small class="text-muted" *ngIf="loadingDepartments">
+                      <i class="fas fa-spinner fa-spin"></i> Chargement des
+                      départements...
+                    </small>
+                  </div>
+
+                  <!-- Mois -->
+                  <div class="col-md-6 mb-3">
+                    <label for="month" class="form-label fw-bold">
+                      <i class="fas fa-calendar text-primary me-2"></i> Mois de
+                      prédiction
+                    </label>
+                    <select
+                      id="month"
+                      class="form-select form-select-lg"
+                      formControlName="month"
+                      [class.is-invalid]="
+                        predictionForm.get('month')?.invalid &&
+                        predictionForm.get('month')?.touched
+                      "
+                    >
+                      <option *ngFor="let m of months" [value]="m.value">
+                        {{ m.name }} {{ m.year }}
+                      </option>
+                    </select>
+                    <div
+                      class="invalid-feedback"
+                      *ngIf="
+                        predictionForm.get('month')?.invalid &&
+                        predictionForm.get('month')?.touched
+                      "
+                    >
+                      Le mois est requis
+                    </div>
+                    <small class="text-muted mt-1 d-block">
+                      Valeur actuelle: {{ predictionForm.get("month")?.value }}
+                    </small>
+                  </div>
+                </div>
+
+                <!-- Boutons -->
+                <div class="d-flex gap-2 justify-content-end mt-4">
+                  <button
+                    type="button"
+                    class="btn btn-outline-secondary btn-lg"
+                    (click)="onReset()"
+                    [disabled]="isLoading"
+                  >
+                    <i class="fas fa-redo me-2"></i>
+                    Réinitialiser
+                  </button>
+                  <button
+                    type="submit"
+                    class="btn btn-primary btn-lg"
+                    [disabled]="predictionForm.invalid || isLoading"
+                  >
+                    <span
+                      *ngIf="isLoading"
+                      class="spinner-border spinner-border-sm me-2"
+                    ></span>
+                    <i *ngIf="!isLoading" class="fas fa-brain me-2"></i>
+                    {{
+                      isLoading ? "Calcul en cours..." : "🔮 Prédire la charge"
+                    }}
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Résultats de la prédiction -->
+      <div class="row" *ngIf="predictionResult && !showError">
+        <div class="col-12 mb-3">
+          <div
+            class="alert"
+            [ngClass]="'alert-' + getRiskClass(predictionResult.riskLevel)"
+            role="alert"
+          >
+            <div class="d-flex align-items-center justify-content-between">
+              <h4 class="mb-0">
+                <i class="fas fa-chart-line me-2"></i>
+                Prévision pour
+                {{ getMonthName(getSelectedMonth()) }}
+                {{ getSelectedMonthYear() }}
+              </h4>
+              <span
+                class="badge fs-5"
+                [ngClass]="'bg-' + getRiskClass(predictionResult.riskLevel)"
+              >
+                {{ predictionResult.riskLevel }}
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Cartes de métriques -->
+      <div class="row" *ngIf="predictionResult && !showError">
+        <!-- Absences prévues -->
+        <div class="col-xl-4 col-lg-6 col-md-6 col-sm-12 col-12 mb-3">
+          <div class="card border-3 border-top border-top-primary">
+            <div class="card-body">
+              <h5 class="text-muted mb-3">👤 Absences Prévues</h5>
+              <div class="metric-value">
+                <h1 class="mb-1 text-primary">
+                  {{ predictionResult.predictedAbsences }}
+                </h1>
+              </div>
+              <p class="text-muted mb-0">
+                <i class="fas fa-users me-1"></i>
+                sur {{ predictionResult.details?.teamSize || "N/A" }} employés
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Taux d'absentéisme -->
+        <div class="col-xl-4 col-lg-6 col-md-6 col-sm-12 col-12 mb-3">
+          <div class="card border-3 border-top border-top-warning">
+            <div class="card-body">
+              <h5 class="text-muted mb-3">📊 Taux d'Absentéisme</h5>
+              <div class="metric-value">
+                <h1 class="mb-1 text-white">
+                  {{ predictionResult.predictedPercentage | number : "1.1-1" }}%
+                </h1>
+              </div>
+              <p class="text-muted mb-0">
+                <i class="fas fa-percentage me-1"></i>
+                du département
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Niveau de risque -->
+        <div class="col-xl-4 col-lg-6 col-md-6 col-sm-12 col-12 mb-3">
+          <div
+            class="card border-3 border-top"
+            [ngClass]="'border-top-' + getRiskClass(predictionResult.riskLevel)"
+          >
+            <div class="card-body">
+              <h5 class="text-muted mb-3">⚠️ Niveau de Risque</h5>
+              <div class="metric-value mb-2">
+                <span
+                  class="badge fs-4"
+                  [ngClass]="'bg-' + getRiskClass(predictionResult.riskLevel)"
+                >
+                  <i
+                    class="fas"
+                    [ngClass]="getRiskIcon(predictionResult.riskLevel)"
+                  ></i>
+                  {{ predictionResult.riskLevel }}
+                </span>
+              </div>
+              <p class="text-muted mb-0">
+                <i class="fas fa-chart-line me-1"></i>
+                Confiance:
+                {{ predictionResult.confidence * 100 | number : "1.0-0" }}%
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Graphique (si disponible) -->
+      <div class="row" *ngIf="predictionResult && !showError && chartData">
+        <div class="col-12 mb-3">
+          <div class="card">
+            <div class="card-header bg-transparent">
+              <h5 class="mb-0">
+                <i class="fas fa-chart-bar me-2"></i>
+                Répartition Hebdomadaire Estimée
+              </h5>
+            </div>
+            <div class="card-body">
+              <canvas id="leaveChart" #leaveChart></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recommandations -->
+      <div class="row" *ngIf="predictionResult && !showError">
+        <div class="col-12 mb-3">
+          <div class="card border-3 border-top border-top-info">
+            <div class="card-header bg-transparent">
+              <h5 class="mb-0">
+                <i class="fas fa-lightbulb me-2 text-info"></i>
+                Recommandations Intelligentes
+              </h5>
+            </div>
+            <div class="card-body">
+              <ul class="list-unstyled mb-0">
+                <li
+                  *ngFor="
+                    let recommendation of predictionResult.recommendations
+                  "
+                  class="mb-2 pb-2 border-bottom"
+                >
+                  <i class="fas fa-check-circle text-success me-2"></i>
+                  {{ recommendation }}
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Explication Niveaux de Risque -->
+      <div class="row" *ngIf="predictionResult && !showError">
+        <div class="col-12 mb-3">
+          <div class="card border-3 border-top border-top-info">
+            <div class="card-header bg-transparent">
+              <h5 class="mb-0">
+                <i class="fas fa-info-circle me-2"></i>
+                Comprendre les Niveaux de Risque
+              </h5>
+            </div>
+            <div class="card-body">
+              <div class="row">
+                <div class="col-md-6 col-lg-3 mb-3">
+                  <div class="d-flex align-items-start">
+                    <span class="badge bg-success fs-6 me-2">LOW</span>
+                    <div>
+                      <strong>Risque Faible</strong>
+                      <p class="text-muted small mb-0">
+                        Taux < 15% - Gestion normale
+                      </p>
+                    </div>
+                  </div>
+                </div>
+                <div class="col-md-6 col-lg-3 mb-3">
+                  <div class="d-flex align-items-start">
+                    <span class="badge bg-moderate fs-6 me-2">MODERATE</span>
+                    <div>
+                      <strong>Risque Modéré</strong>
+                      <p class="text-muted small mb-0">
+                        15% ≤ Taux < 25% - Vigilance recommandée
+                      </p>
+                    </div>
+                  </div>
+                </div>
+                <div class="col-md-6 col-lg-3 mb-3">
+                  <div class="d-flex align-items-start">
+                    <span class="badge bg-warning fs-6 me-2">HIGH</span>
+                    <div>
+                      <strong>Risque Élevé</strong>
+                      <p class="text-muted small mb-0">
+                        25% ≤ Taux < 40% - Actions requises
+                      </p>
+                    </div>
+                  </div>
+                </div>
+                <div class="col-md-6 col-lg-3 mb-3">
+                  <div class="d-flex align-items-start">
+                    <span class="badge bg-danger fs-6 me-2">VERY HIGH</span>
+                    <div>
+                      <strong>Risque Très Élevé</strong>
+                      <p class="text-muted small mb-0">
+                        40% ≤ Taux < 50% - Mesures urgentes
+                      </p>
+                    </div>
+                  </div>
+                </div>
+                <div class="col-12">
+                  <div class="alert alert-danger mb-0 mt-2">
+                    <div class="d-flex align-items-start">
+                      <span class="badge bg-critical fs-6 me-2">CRITICAL</span>
+                      <div>
+                        <strong>Risque Critique</strong>
+                        <p class="text-muted small mb-0">
+                          Taux ≥ 50% - Situation d'urgence maximale nécessitant
+                          intervention immédiate
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Détails supplémentaires -->
+      <div
+        class="row"
+        *ngIf="predictionResult && !showError && predictionResult.details"
+      >
+        <div class="col-12">
+          <div class="card">
+            <div class="card-header bg-transparent">
+              <h5 class="mb-0">
+                <i class="fas fa-info-circle me-2"></i>
+                Détails Techniques de la Prédiction
+              </h5>
+            </div>
+            <div class="card-body">
+              <div class="row">
+                <div class="col-md-3">
+                  <p class="text-muted mb-1">Modèle utilisé</p>
+                  <p class="fw-bold">
+                    {{ predictionResult.details.modelName || "N/A" }}
+                  </p>
+                </div>
+                <div class="col-md-3">
+                  <p class="text-muted mb-1">Taux d'absence calculé</p>
+                  <p class="fw-bold">
+                    {{
+                      predictionResult.details.absenceRate * 100
+                        | number : "1.2-2"
+                    }}%
+                  </p>
+                </div>
+                <div class="col-md-3">
+                  <p class="text-muted mb-1">Période</p>
+                  <p class="fw-bold">
+                    {{ predictionResult.details.monthName }}
+                  </p>
+                </div>
+                <div class="col-md-3">
+                  <p class="text-muted mb-1">Département</p>
+                  <p class="fw-bold">
+                    {{ predictionResult.details.department }}
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Message si pas de résultat -->
+      <div class="row" *ngIf="!predictionResult && !isLoading && !showError">
+        <div class="col-12">
+          <div class="card text-center py-5">
+            <div class="card-body">
+              <i class="fas fa-brain fa-4x text-muted mb-3"></i>
+              <h5 class="text-muted">Aucune prédiction disponible</h5>
+              <p class="text-muted">
+                Remplissez le formulaire ci-dessus pour obtenir une prédiction
+                ML basée sur vos données
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

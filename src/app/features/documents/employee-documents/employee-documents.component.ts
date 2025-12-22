@@ -4,6 +4,8 @@ import { DocumentManagementService } from '../../../services/services/document-m
 import { DocumentShortDto } from '../../../services/models/document-short-dto';
 import { Router, RouterModule } from '@angular/router';
 import { FormsModule } from '@angular/forms';
+import { HttpClient } from '@angular/common/http';
+import { ApiConfiguration } from '../../../services/api-configuration';
 
 @Component({
   selector: 'app-employee-documents',
@@ -28,7 +30,9 @@ export class EmployeeDocumentsComponent implements OnInit {
 
   constructor(
     private documentService: DocumentManagementService,
-    private router: Router
+    private router: Router,
+    private http: HttpClient,
+    private apiConfig: ApiConfiguration
   ) {}
 
   ngOnInit(): void {
@@ -70,37 +74,31 @@ export class EmployeeDocumentsComponent implements OnInit {
     }
 
     this.uploading = true;
+    this.error = null;
 
-    const fileReader = new FileReader();
-    fileReader.onload = (e) => {
-      const blob = new Blob([fileReader.result as ArrayBuffer], {
-        type: this.selectedFile!.type,
-      });
+    // ✅ Utiliser FormData pour l'upload multipart
+    const formData = new FormData();
+    formData.append('file', this.selectedFile, this.selectedFile.name);
 
-      this.documentService
-        .uploadEmployeeDocument({
-          employeeId: this.employeeId,
-          type: this.documentType as any,
-          name: this.documentName,
-          body: { file: blob },
-        })
-        .subscribe({
-          next: () => {
-            this.uploading = false;
-            this.selectedFile = null;
-            this.documentName = '';
-            this.uploadPanelVisible = false;
-            this.loadDocuments();
-          },
-          error: (err) => {
-            console.error("Erreur lors de l'upload du document", err);
-            this.error = 'Impossible de télécharger le document';
-            this.uploading = false;
-          },
-        });
-    };
+    // ✅ Appel HTTP direct avec multipart/form-data
+    const url = `${this.apiConfig.rootUrl}/documents/employees/${
+      this.employeeId
+    }?type=${this.documentType}&name=${encodeURIComponent(this.documentName)}`;
 
-    fileReader.readAsArrayBuffer(this.selectedFile);
+    this.http.post(url, formData).subscribe({
+      next: () => {
+        this.uploading = false;
+        this.selectedFile = null;
+        this.documentName = '';
+        this.uploadPanelVisible = false;
+        this.loadDocuments();
+      },
+      error: (err) => {
+        console.error("Erreur lors de l'upload du document", err);
+        this.error = 'Impossible de télécharger le document';
+        this.uploading = false;
+      },
+    });
   }
 
   downloadDocument(documentId: number) {

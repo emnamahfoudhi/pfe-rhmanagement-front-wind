@@ -5,9 +5,11 @@
     <!-- En-tête avec logo -->
     <div class="login-header">
       <div class="logo-container">
-        <img class="logo" src="assets/images/logo.png" alt="Logo ETAP">
+        <img class="logo" src="assets/images/logo.png" alt="Logo ETAP" />
       </div>
-      <h1 class="company-name">Entreprise Tunisienne d'Activités Pétrolières</h1>
+      <h1 class="company-name">
+        Entreprise Tunisienne d'Activités Pétrolières
+      </h1>
       <p class="login-subtitle">Connexion à votre compte</p>
     </div>
 
@@ -20,10 +22,16 @@
           Nom d'utilisateur
         </label>
         <div class="input-container">
-          <input id="username" name="username" type="text" formControlName="username" required
-                 class="form-input"
-                 [ngClass]="{ 'input-error': submitted && f['username'].errors }"
-                 placeholder="Entrez votre nom d'utilisateur">
+          <input
+            id="username"
+            name="username"
+            type="text"
+            formControlName="username"
+            required
+            class="form-input"
+            [ngClass]="{ 'input-error': submitted && f['username'].errors }"
+            placeholder="Entrez votre nom d'utilisateur"
+          />
           <i class="fas fa-user input-icon"></i>
         </div>
         <div *ngIf="submitted && f['username'].errors" class="error-message">
@@ -39,10 +47,16 @@
           Mot de passe
         </label>
         <div class="input-container">
-          <input id="password" name="password" type="password" formControlName="password" required
-                 class="form-input"
-                 [ngClass]="{ 'input-error': submitted && f['password'].errors }"
-                 placeholder="Entrez votre mot de passe">
+          <input
+            id="password"
+            name="password"
+            type="password"
+            formControlName="password"
+            required
+            class="form-input"
+            [ngClass]="{ 'input-error': submitted && f['password'].errors }"
+            placeholder="Entrez votre mot de passe"
+          />
           <i class="fas fa-lock input-icon"></i>
         </div>
         <div *ngIf="submitted && f['password'].errors" class="error-message">
@@ -53,18 +67,15 @@
 
       <!-- Options -->
       <div class="form-options">
-        <label class="checkbox-container">
-          <input id="remember-me" name="remember-me" type="checkbox">
-          <span class="checkmark"></span>
-          Se souvenir de moi
-        </label>
-        <a href="#" class="forgot-password">Mot de passe oublié?</a>
+        
+        <a [routerLink]="['/forgot-password']" class="forgot-password"
+          >Mot de passe oublié?</a
+        >
       </div>
-
       <!-- Bouton de connexion -->
       <button type="submit" [disabled]="loading" class="login-button">
         <span *ngIf="loading" class="button-spinner"></span>
-        {{ loading ? 'Connexion en cours...' : 'Se connecter' }}
+        {{ loading ? "Connexion en cours..." : "Se connecter" }}
       </button>
 
       <!-- Message d'erreur -->

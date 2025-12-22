@@ -2,7 +2,7 @@
   <!-- En-tête -->
   <div class="mb-6 flex items-center justify-between">
     <div>
-      <button 
+      <button
         (click)="retourDashboard()"
         class="mb-2 inline-flex items-center text-sm text-blue-600 hover:text-blue-800">
         <svg class="mr-1 h-5 w-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
@@ -29,8 +29,8 @@
     <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
       <div>
         <label class="block text-sm font-medium text-gray-700">Mois</label>
-        <select 
-          [(ngModel)]="selectedMois" 
+        <select
+          [(ngModel)]="selectedMois"
           (change)="chargerVirements()"
           class="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-blue-500 focus:border-blue-500 rounded-md">
           <option *ngFor="let m of mois" [value]="m.value">{{ m.label }}</option>
@@ -39,8 +39,8 @@
 
       <div>
         <label class="block text-sm font-medium text-gray-700">Année</label>
-        <select 
-          [(ngModel)]="selectedAnnee" 
+        <select
+          [(ngModel)]="selectedAnnee"
           (change)="chargerVirements()"
           class="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-blue-500 focus:border-blue-500 rounded-md">
           <option *ngFor="let a of annees" [value]="a">{{ a }}</option>
@@ -49,20 +49,15 @@
 
       <div>
         <label class="block text-sm font-medium text-gray-700">Date d'exécution</label>
-        <input 
-          type="date" 
+        <input
+          type="date"
           [(ngModel)]="dateExecution"
           class="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-blue-500 focus:border-blue-500 rounded-md">
       </div>
 
       <div class="flex items-end space-x-2">
-        <button 
-          (click)="exporterSEPA()"
-          [disabled]="loading || virements.length === 0"
-          class="flex-1 inline-flex justify-center items-center px-3 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-green-600 hover:bg-green-700 disabled:opacity-50">
-          📤 SEPA XML
-        </button>
-        <button 
+      
+        <button
           (click)="exporterCSV()"
           [disabled]="loading || virements.length === 0"
           class="flex-1 inline-flex justify-center items-center px-3 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 disabled:opacity-50">

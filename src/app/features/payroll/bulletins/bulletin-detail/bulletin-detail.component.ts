@@ -2,14 +2,19 @@ import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule, ActivatedRoute, Router } from '@angular/router';
 import { BulletinsService } from '../../../../services/services/bulletins.service';
-import { BulletinDTO, LignePaieDTO, StatutBulletin, CategorieRegle } from '../../../../services/models/payroll-models';
+import {
+  BulletinDTO,
+  LignePaieDTO,
+  StatutBulletin,
+  CategorieRegle,
+} from '../../../../services/models/payroll-models';
 
 @Component({
   selector: 'app-bulletin-detail',
   standalone: true,
   imports: [CommonModule, RouterModule],
   templateUrl: './bulletin-detail.component.html',
-  styleUrl: './bulletin-detail.component.css'
+  styleUrl: './bulletin-detail.component.css',
 })
 export class BulletinDetailComponent implements OnInit {
   bulletin: BulletinDTO | null = null;
@@ -18,9 +23,18 @@ export class BulletinDetailComponent implements OnInit {
   actionLoading: boolean = false;
 
   moisLabels: { [key: number]: string } = {
-    1: 'Janvier', 2: 'Février', 3: 'Mars', 4: 'Avril',
-    5: 'Mai', 6: 'Juin', 7: 'Juillet', 8: 'Août',
-    9: 'Septembre', 10: 'Octobre', 11: 'Novembre', 12: 'Décembre'
+    1: 'Janvier',
+    2: 'Février',
+    3: 'Mars',
+    4: 'Avril',
+    5: 'Mai',
+    6: 'Juin',
+    7: 'Juillet',
+    8: 'Août',
+    9: 'Septembre',
+    10: 'Octobre',
+    11: 'Novembre',
+    12: 'Décembre',
   };
 
   constructor(
@@ -30,7 +44,7 @@ export class BulletinDetailComponent implements OnInit {
   ) {}
 
   ngOnInit(): void {
-    this.route.params.subscribe(params => {
+    this.route.params.subscribe((params) => {
       const id = +params['id'];
       if (id) {
         this.loadBulletin(id);
@@ -47,7 +61,9 @@ export class BulletinDetailComponent implements OnInit {
         this.bulletin = bulletin;
         // Trier les lignes par séquence
         if (this.bulletin.lignes) {
-          this.bulletin.lignes.sort((a, b) => (a.sequence || 0) - (b.sequence || 0));
+          this.bulletin.lignes.sort(
+            (a, b) => (a.sequence || 0) - (b.sequence || 0)
+          );
         }
         this.loading = false;
       },
@@ -55,7 +71,7 @@ export class BulletinDetailComponent implements OnInit {
         console.error('Erreur chargement bulletin', error);
         this.error = 'Impossible de charger le bulletin. Veuillez réessayer.';
         this.loading = false;
-      }
+      },
     });
   }
 
@@ -68,7 +84,9 @@ export class BulletinDetailComponent implements OnInit {
         next: (updatedBulletin) => {
           this.bulletin = updatedBulletin;
           if (this.bulletin.lignes) {
-            this.bulletin.lignes.sort((a, b) => (a.sequence || 0) - (b.sequence || 0));
+            this.bulletin.lignes.sort(
+              (a, b) => (a.sequence || 0) - (b.sequence || 0)
+            );
           }
           this.actionLoading = false;
         },
@@ -76,7 +94,7 @@ export class BulletinDetailComponent implements OnInit {
           console.error('Erreur recalcul', error);
           alert('Erreur lors du recalcul du bulletin.');
           this.actionLoading = false;
-        }
+        },
       });
     }
   }
@@ -84,7 +102,11 @@ export class BulletinDetailComponent implements OnInit {
   confirmerBulletin(): void {
     if (!this.bulletin?.id || this.bulletin.statut !== 'BROUILLON') return;
 
-    if (confirm(`Confirmer le bulletin ${this.bulletin.reference} ? Cette action est irréversible.`)) {
+    if (
+      confirm(
+        `Confirmer le bulletin ${this.bulletin.reference} ? Cette action est irréversible.`
+      )
+    ) {
       this.actionLoading = true;
       this.bulletinsService.confirmerBulletin(this.bulletin.id).subscribe({
         next: (updatedBulletin) => {
@@ -96,7 +118,7 @@ export class BulletinDetailComponent implements OnInit {
           console.error('Erreur confirmation', error);
           alert('Erreur lors de la confirmation du bulletin.');
           this.actionLoading = false;
-        }
+        },
       });
     }
   }
@@ -114,9 +136,9 @@ export class BulletinDetailComponent implements OnInit {
         },
         error: (error) => {
           console.error('Erreur annulation', error);
-          alert('Erreur lors de l\'annulation du bulletin.');
+          alert("Erreur lors de l'annulation du bulletin.");
           this.actionLoading = false;
-        }
+        },
       });
     }
   }
@@ -124,7 +146,11 @@ export class BulletinDetailComponent implements OnInit {
   deleteBulletin(): void {
     if (!this.bulletin?.id || this.bulletin.statut !== 'BROUILLON') return;
 
-    if (confirm(`Supprimer le bulletin ${this.bulletin.reference} ? Cette action est irréversible.`)) {
+    if (
+      confirm(
+        `Supprimer le bulletin ${this.bulletin.reference} ? Cette action est irréversible.`
+      )
+    ) {
       this.bulletinsService.deleteBulletin(this.bulletin.id).subscribe({
         next: () => {
           this.router.navigate(['/admin/payroll/bulletins/list']);
@@ -132,7 +158,7 @@ export class BulletinDetailComponent implements OnInit {
         error: (error) => {
           console.error('Erreur suppression', error);
           alert('Erreur lors de la suppression du bulletin.');
-        }
+        },
       });
     }
   }
@@ -152,7 +178,7 @@ export class BulletinDetailComponent implements OnInit {
       error: (error) => {
         console.error('Erreur téléchargement PDF', error);
         alert('Erreur lors du téléchargement du PDF.');
-      }
+      },
     });
   }
 
@@ -161,25 +187,35 @@ export class BulletinDetailComponent implements OnInit {
   }
 
   getStatutClass(statut: StatutBulletin | undefined): string {
-    switch(statut) {
-      case 'BROUILLON': return 'bg-yellow-100 text-yellow-800';
-      case 'CONFIRME': return 'bg-green-100 text-green-800';
-      case 'ANNULE': return 'bg-red-100 text-red-800';
-      default: return 'bg-gray-100 text-gray-800';
+    switch (statut) {
+      case 'BROUILLON':
+        return 'bg-yellow-100 text-yellow-800';
+      case 'CONFIRME':
+        return 'bg-green-100 text-green-800';
+      case 'ANNULE':
+        return 'bg-red-100 text-red-800';
+      default:
+        return 'bg-gray-100 text-gray-800';
     }
   }
 
   getCategorieClass(categorie: CategorieRegle | undefined): string {
-    switch(categorie) {
-      case 'BASIQUE': return 'bg-blue-100 text-blue-800';
+    switch (categorie) {
+      case 'BASIQUE':
+        return 'bg-blue-100 text-blue-800';
       case 'ALLOCATION':
-      case 'AUTRE_ALLOCATION': return 'bg-green-100 text-green-800';
+      case 'AUTRE_ALLOCATION':
+        return 'bg-green-100 text-green-800';
       case 'CHARGES_SALARIALES':
-      case 'CONTRIBUTION_SOCIALE': return 'bg-orange-100 text-orange-800';
-      case 'IMPOT': return 'bg-red-100 text-red-800';
+      case 'CONTRIBUTION_SOCIALE':
+        return 'bg-orange-100 text-orange-800';
+      case 'IMPOT':
+        return 'bg-red-100 text-red-800';
       case 'BRUT':
-      case 'NET': return 'bg-purple-100 text-purple-800';
-      default: return 'bg-gray-100 text-gray-800';
+      case 'NET':
+        return 'bg-purple-100 text-purple-800';
+      default:
+        return 'bg-gray-100 text-gray-800';
     }
   }
 
@@ -190,6 +226,16 @@ export class BulletinDetailComponent implements OnInit {
 
   getLignesByCategorie(categorie: string): LignePaieDTO[] {
     if (!this.bulletin?.lignes) return [];
-    return this.bulletin.lignes.filter(l => l.categorie === categorie);
+    return this.bulletin.lignes.filter((l) => l.categorie === categorie);
+  }
+
+  /**
+   * ✅ NOUVEAU: Calcule le total des déductions pour jours non payés
+   */
+  getTotalUnpaidDeductions(): number {
+    if (!this.bulletin?.unpaidDaysDetails) return 0;
+    return this.bulletin.unpaidDaysDetails.reduce((sum, detail) => {
+      return sum + (detail.deductedAmount || 0);
+    }, 0);
   }
 }

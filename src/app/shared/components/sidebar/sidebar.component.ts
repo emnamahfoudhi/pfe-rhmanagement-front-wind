@@ -93,6 +93,16 @@ export class SidebarComponent {
         { label: 'Liste des demandes', icon: '', route: '/admin/leaves' },
         { label: 'Calendrier', icon: '', route: '/admin/leaves/calendar' },
         { label: 'Nouvelle demande', icon: '', route: '/admin/leaves/create' },
+        {
+          label: 'Policies de Congés',
+          icon: '',
+          route: '/admin/leaves/policies',
+        },
+        {
+          label: 'Balances de Congés',
+          icon: '',
+          route: '/admin/leaves/balances',
+        },
       ],
     },
     {
@@ -111,11 +121,16 @@ export class SidebarComponent {
           route: '/admin/reports/dashboard',
         },
         {
-          label: "Chiffre d'affaires",
+          label: 'Rotation du Personnel',
           icon: '',
           route: '/admin/reports/turnover',
         },
         { label: 'Absentéisme', icon: '', route: '/admin/reports/absenteeism' },
+        {
+          label: 'Gestion des Congés',
+          icon: '',
+          route: '/admin/reports/leave-management',
+        },
         { label: 'Salaires', icon: '', route: '/admin/reports/salary' },
         {
           label: 'Distribution des employés',
@@ -123,6 +138,11 @@ export class SidebarComponent {
           route: '/admin/reports/distribution',
         },
       ],
+    },
+    {
+      label: 'Prévisions ML',
+      icon: 'M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z',
+      route: '/admin/ml-predictions',
     },
     {
       label: 'Paie',
@@ -151,11 +171,6 @@ export class SidebarComponent {
         },
         { label: '💰 Paiements', icon: '', route: '/admin/payroll/paiements' },
       ],
-    },
-    {
-      label: 'Paramètres',
-      icon: 'M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z',
-      route: '/admin/settings', // ← Ajout du préfixe /admin
     },
   ];
 

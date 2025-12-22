@@ -1,18 +1,22 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, AfterViewInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { RapportsService } from '../../../services/services/rapports.service';
 import { EmployeeDistributionReportDto } from '../../../services/models/employee-distribution-report-dto';
 import { RouterModule } from '@angular/router';
 import { HttpResponse } from '@angular/common/http';
+import { ChartService } from '../../../shared/services/chart.service';
 
 @Component({
   selector: 'app-distribution-report',
   standalone: true,
   imports: [CommonModule, ReactiveFormsModule, RouterModule],
   templateUrl: './distribution-report.component.html',
+  styleUrls: ['./distribution-report.component.scss'],
 })
-export class DistributionReportComponent implements OnInit {
+export class DistributionReportComponent
+  implements OnInit, AfterViewInit, OnDestroy
+{
   // Filtres
   filterForm: FormGroup;
   useSpecificDate = false;
@@ -26,7 +30,8 @@ export class DistributionReportComponent implements OnInit {
 
   constructor(
     private rapportsService: RapportsService,
-    private fb: FormBuilder
+    private fb: FormBuilder,
+    private chartService: ChartService
   ) {
     this.filterForm = this.fb.group({
       referenceDate: [new Date().toISOString().split('T')[0]],
@@ -35,6 +40,15 @@ export class DistributionReportComponent implements OnInit {
 
   ngOnInit(): void {
     this.loadReport();
+  }
+
+  ngAfterViewInit(): void {
+    // Les graphiques seront initialisés après le chargement des données
+  }
+
+  ngOnDestroy(): void {
+    // Nettoyer les graphiques
+    this.chartService.destroyAllCharts();
   }
 
   toggleDateMode(): void {
@@ -61,6 +75,7 @@ export class DistributionReportComponent implements OnInit {
           next: (data) => {
             this.report = data;
             this.loading = false;
+            setTimeout(() => this.initializeCharts(), 100);
           },
           error: (err) => {
             console.error(
@@ -77,6 +92,7 @@ export class DistributionReportComponent implements OnInit {
         next: (data) => {
           this.report = data;
           this.loading = false;
+          setTimeout(() => this.initializeCharts(), 100);
         },
         error: (err) => {
           console.error(
@@ -178,7 +194,220 @@ export class DistributionReportComponent implements OnInit {
     });
   }
 
-  // Méthodes d'assistance pour le template
+  // ========== MÉTHODES CHART.JS ==========
+
+  initializeCharts(): void {
+    if (!this.report) return;
+    this.createGenderChart();
+    this.createContractTypeChart();
+    this.createStatusChart();
+    this.createAgeChart();
+    this.createSeniorityChart();
+    this.createDepartmentChart();
+  }
+
+  private createGenderChart(): void {
+    if (!this.report?.genderDistribution) return;
+    const labels = ['Hommes', 'Femmes'];
+    const data = [
+      this.report.genderDistribution.maleCount || 0,
+      this.report.genderDistribution.femaleCount || 0,
+    ];
+    this.chartService.createDoughnutChart('genderChart', labels, data, {
+      plugins: {
+        legend: { position: 'bottom' as const },
+        tooltip: {
+          callbacks: {
+            label: (context: any) => {
+              const total = context.dataset.data.reduce(
+                (a: number, b: number) => a + b,
+                0
+              );
+              const percentage = ((context.parsed / total) * 100).toFixed(1);
+              return `${context.label}: ${context.parsed} (${percentage}%)`;
+            },
+          },
+        },
+      },
+    });
+  }
+
+  private createContractTypeChart(): void {
+    if (!this.report?.contractTypeDistribution) return;
+    const entries = Object.entries(this.report.contractTypeDistribution);
+    if (entries.length === 0) return;
+    const labels = entries.map(([key]) => key || 'Non défini');
+    const data = entries.map(([, value]) => value);
+    this.chartService.createDoughnutChart('contractTypeChart', labels, data, {
+      plugins: {
+        legend: { position: 'bottom' as const },
+        tooltip: {
+          callbacks: {
+            label: (context: any) => {
+              const total = context.dataset.data.reduce(
+                (a: number, b: number) => a + b,
+                0
+              );
+              const percentage = ((context.parsed / total) * 100).toFixed(1);
+              return `${context.label}: ${context.parsed} (${percentage}%)`;
+            },
+          },
+        },
+      },
+    });
+  }
+
+  private createStatusChart(): void {
+    if (!this.report?.statusDistribution) return;
+    const entries = Object.entries(this.report.statusDistribution);
+    if (entries.length === 0) return;
+    const labels = entries.map(([key]) => key || 'Non défini');
+    const data = entries.map(([, value]) => value);
+    this.chartService.createDoughnutChart('statusChart', labels, data, {
+      plugins: {
+        legend: { position: 'bottom' as const },
+        tooltip: {
+          callbacks: {
+            label: (context: any) => {
+              const total = context.dataset.data.reduce(
+                (a: number, b: number) => a + b,
+                0
+              );
+              const percentage = ((context.parsed / total) * 100).toFixed(1);
+              return `${context.label}: ${context.parsed} (${percentage}%)`;
+            },
+          },
+        },
+      },
+    });
+  }
+
+  private createAgeChart(): void {
+    if (!this.report?.ageDistribution) return;
+    const labels = [
+      '< 25 ans',
+      '25-34 ans',
+      '35-44 ans',
+      '45-54 ans',
+      '55+ ans',
+    ];
+    const data = [
+      this.report.ageDistribution.under25Count || 0,
+      this.report.ageDistribution.age25to34Count || 0,
+      this.report.ageDistribution.age35to44Count || 0,
+      this.report.ageDistribution.age45to54Count || 0,
+      this.report.ageDistribution.age55plusCount || 0,
+    ];
+    this.chartService.createBarChart(
+      'ageChart',
+      labels,
+      [
+        {
+          label: "Nombre d'employés",
+          data: data,
+          color: this.chartService.colors.warning,
+        },
+      ],
+      {
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            callbacks: {
+              label: (context: any) => {
+                const total = data.reduce((a, b) => a + b, 0);
+                const percentage = ((context.parsed.y / total) * 100).toFixed(
+                  1
+                );
+                return `${context.parsed.y} employés (${percentage}%)`;
+              },
+            },
+          },
+        },
+        scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } },
+      }
+    );
+  }
+
+  private createSeniorityChart(): void {
+    if (!this.report?.seniorityDistribution) return;
+    const labels = ['< 1 an', '1-3 ans', '3-5 ans', '5-10 ans', '10+ ans'];
+    const data = [
+      this.report.seniorityDistribution.lessThan1YearCount || 0,
+      this.report.seniorityDistribution.oneToThreeYearsCount || 0,
+      this.report.seniorityDistribution.threeToFiveYearsCount || 0,
+      this.report.seniorityDistribution.fiveToTenYearsCount || 0,
+      this.report.seniorityDistribution.moreThanTenYearsCount || 0,
+    ];
+    this.chartService.createBarChart(
+      'seniorityChart',
+      labels,
+      [
+        {
+          label: "Nombre d'employés",
+          data: data,
+          color: this.chartService.colors.success,
+        },
+      ],
+      {
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            callbacks: {
+              label: (context: any) => {
+                const total = data.reduce((a, b) => a + b, 0);
+                const percentage = ((context.parsed.y / total) * 100).toFixed(
+                  1
+                );
+                return `${context.parsed.y} employés (${percentage}%)`;
+              },
+            },
+          },
+        },
+        scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } },
+      }
+    );
+  }
+
+  private createDepartmentChart(): void {
+    if (!this.report?.departmentDistribution) return;
+    const entries = Object.entries(this.report.departmentDistribution);
+    if (entries.length === 0) return;
+    const sorted = entries.sort((a, b) => b[1] - a[1]);
+    const labels = sorted.map(([key]) => key || 'Non défini');
+    const data = sorted.map(([, value]) => value);
+    this.chartService.createBarChart(
+      'departmentChart',
+      labels,
+      [
+        {
+          label: "Nombre d'employés",
+          data: data,
+          color: this.chartService.colors.primary,
+        },
+      ],
+      {
+        indexAxis: 'y' as const,
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            callbacks: {
+              label: (context: any) => {
+                const total = data.reduce((a, b) => a + b, 0);
+                const percentage = ((context.parsed.x / total) * 100).toFixed(
+                  1
+                );
+                return `${context.parsed.x} employés (${percentage}%)`;
+              },
+            },
+          },
+        },
+        scales: { x: { beginAtZero: true, ticks: { stepSize: 1 } } },
+      }
+    );
+  }
+
+  // ========== MÉTHODES D'ASSISTANCE ==========
+
   getPercentage(value: number, total: number): string {
     if (!total) return '0%';
     return `${((value / total) * 100).toFixed(1)}%`;

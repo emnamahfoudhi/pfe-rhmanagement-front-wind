@@ -12,7 +12,7 @@ import { AuthService } from '../../../../services/auth-wrapper-service';
   standalone: true,
   imports: [CommonModule, RouterModule, FormsModule],
   templateUrl: './employee-leave-calendar.component.html',
-  styleUrls: ['./employee-leave-calendar.component.css']
+  styleUrls: ['./employee-leave-calendar.component.css'],
 })
 export class EmployeeLeaveCalendarComponent implements OnInit {
   leaves: LeaveDto[] = [];
@@ -21,7 +21,20 @@ export class EmployeeLeaveCalendarComponent implements OnInit {
 
   currentMonth: number = new Date().getMonth();
   currentYear: number = new Date().getFullYear();
-  months = ['Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin', 'Juillet', 'Août', 'Septembre', 'Octobre', 'Novembre', 'Décembre'];
+  months = [
+    'Janvier',
+    'Février',
+    'Mars',
+    'Avril',
+    'Mai',
+    'Juin',
+    'Juillet',
+    'Août',
+    'Septembre',
+    'Octobre',
+    'Novembre',
+    'Décembre',
+  ];
 
   loading = true;
   error: string | null = null;
@@ -50,10 +63,10 @@ export class EmployeeLeaveCalendarComponent implements OnInit {
         }
       },
       error: (err) => {
-        console.error('Erreur lors du chargement de l\'utilisateur', err);
+        console.error("Erreur lors du chargement de l'utilisateur", err);
         this.error = 'Impossible de charger vos informations';
         this.loading = false;
-      }
+      },
     });
   }
 
@@ -71,50 +84,72 @@ export class EmployeeLeaveCalendarComponent implements OnInit {
     const lastDay = new Date(this.currentYear, this.currentMonth + 1, 0);
 
     // Utiliser la nouvelle méthode getEmployeeLeavesInPeriod
-    this.congesService.getEmployeeLeavesInPeriod({
-      employeeId: this.employeeId,
-      startDate: this.formatDateForApi(firstDay),
-      endDate: this.formatDateForApi(lastDay)
-    }).subscribe({
-      next: (leaves) => {
-        this.leaves = leaves;
-        this.buildCalendar();
-        this.loading = false;
-      },
-      error: (error) => {
-        console.error('Erreur lors du chargement des congés', error);
-        // Fallback: utiliser la méthode existante getEmployeeLeaves
-        this.loadLeavesFallback();
-      }
-    });
+    this.congesService
+      .getEmployeeLeavesInPeriod({
+        employeeId: this.employeeId,
+        startDate: this.formatDateForApi(firstDay),
+        endDate: this.formatDateForApi(lastDay),
+      })
+      .subscribe({
+        next: (leaves) => {
+          // Filtrer pour afficher seulement APPROVED, IN_PROGRESS et COMPLETED
+          this.leaves = leaves.filter(
+            (leave) =>
+              leave.status === 'APPROVED' ||
+              leave.status === 'IN_PROGRESS' ||
+              leave.status === 'COMPLETED'
+          );
+          this.buildCalendar();
+          this.loading = false;
+        },
+        error: (error) => {
+          console.error('Erreur lors du chargement des congés', error);
+          // Fallback: utiliser la méthode existante getEmployeeLeaves
+          this.loadLeavesFallback();
+        },
+      });
   }
 
   loadLeavesFallback(): void {
     if (!this.employeeId) return;
 
     // CORRECTION : Utiliser la structure correcte de GetEmployeeLeaves$Params
-    this.congesService.getEmployeeLeaves({
-      employeeId: this.employeeId,
-      pageable: {
-        page: 0,
-        size: 100,
-        sort: ['startDate,asc']
-      }
-    }).subscribe({
-      next: (page) => {
-        // Filtrer les congés pour le mois courant
-        this.leaves = page.content?.filter(leave =>
-          this.isLeaveInMonth(leave, this.currentMonth, this.currentYear)
-        ) || [];
-        this.buildCalendar();
-        this.loading = false;
-      },
-      error: (error) => {
-        console.error('Erreur lors du chargement des congés (fallback)', error);
-        this.error = 'Impossible de charger vos congés pour cette période';
-        this.loading = false;
-      }
-    });
+    this.congesService
+      .getEmployeeLeaves({
+        employeeId: this.employeeId,
+        pageable: {
+          page: 0,
+          size: 100,
+          sort: ['startDate,asc'],
+        },
+      })
+      .subscribe({
+        next: (page) => {
+          // Filtrer les congés pour le mois courant et par statut
+          this.leaves =
+            page.content?.filter(
+              (leave) =>
+                this.isLeaveInMonth(
+                  leave,
+                  this.currentMonth,
+                  this.currentYear
+                ) &&
+                (leave.status === 'APPROVED' ||
+                  leave.status === 'IN_PROGRESS' ||
+                  leave.status === 'COMPLETED')
+            ) || [];
+          this.buildCalendar();
+          this.loading = false;
+        },
+        error: (error) => {
+          console.error(
+            'Erreur lors du chargement des congés (fallback)',
+            error
+          );
+          this.error = 'Impossible de charger vos congés pour cette période';
+          this.loading = false;
+        },
+      });
   }
 
   isLeaveInMonth(leave: LeaveDto, month: number, year: number): boolean {
@@ -123,9 +158,12 @@ export class EmployeeLeaveCalendarComponent implements OnInit {
     const startDate = new Date(leave.startDate);
     const endDate = new Date(leave.endDate);
 
-    return (startDate.getMonth() === month && startDate.getFullYear() === year) ||
-           (endDate.getMonth() === month && endDate.getFullYear() === year) ||
-           (startDate <= new Date(year, month, 1) && endDate >= new Date(year, month + 1, 0));
+    return (
+      (startDate.getMonth() === month && startDate.getFullYear() === year) ||
+      (endDate.getMonth() === month && endDate.getFullYear() === year) ||
+      (startDate <= new Date(year, month, 1) &&
+        endDate >= new Date(year, month + 1, 0))
+    );
   }
 
   buildCalendar(): void {
@@ -150,7 +188,8 @@ export class EmployeeLeaveCalendarComponent implements OnInit {
       const date = new Date(this.currentYear, this.currentMonth, day);
       const dayOfWeek = date.getDay();
       const isWeekend = dayOfWeek === 0 || dayOfWeek === 6;
-      const isToday = date.getDate() === today.getDate() &&
+      const isToday =
+        date.getDate() === today.getDate() &&
         date.getMonth() === today.getMonth() &&
         date.getFullYear() === today.getFullYear();
 
@@ -158,14 +197,14 @@ export class EmployeeLeaveCalendarComponent implements OnInit {
         day,
         date,
         isToday,
-        isWeekend
+        isWeekend,
       });
     }
 
     // Organiser les événements par jour
     this.calendarEvents = {};
 
-    this.leaves.forEach(leave => {
+    this.leaves.forEach((leave) => {
       if (!leave.startDate || !leave.endDate) return;
 
       const startDate = new Date(leave.startDate);
@@ -175,7 +214,10 @@ export class EmployeeLeaveCalendarComponent implements OnInit {
       let currentDate = new Date(startDate);
       while (currentDate <= endDate) {
         // Ne traiter que les jours dans le mois affiché
-        if (currentDate.getMonth() === this.currentMonth && currentDate.getFullYear() === this.currentYear) {
+        if (
+          currentDate.getMonth() === this.currentMonth &&
+          currentDate.getFullYear() === this.currentYear
+        ) {
           const dayKey = currentDate.getDate().toString();
 
           if (!this.calendarEvents[dayKey]) {
@@ -187,11 +229,11 @@ export class EmployeeLeaveCalendarComponent implements OnInit {
             id: leave.id,
             type: leave.leaveType,
             status: leave.status,
-            halfDay: leave.halfDay && (
-              currentDate.getTime() === startDate.getTime() ||
-              currentDate.getTime() === endDate.getTime()
-            ),
-            reason: leave.reason
+            halfDay:
+              leave.halfDay &&
+              (currentDate.getTime() === startDate.getTime() ||
+                currentDate.getTime() === endDate.getTime()),
+            reason: leave.reason,
           });
         }
 
@@ -227,56 +269,62 @@ export class EmployeeLeaveCalendarComponent implements OnInit {
 
   getLeaveTypeColor(type: string): string {
     const colorMap: { [key: string]: string } = {
-      'ANNUAL_LEAVE': 'bg-blue-100 text-blue-800 border border-blue-200',
-      'SICK_LEAVE': 'bg-red-100 text-red-800 border border-red-200',
-      'MATERNITY_LEAVE': 'bg-pink-100 text-pink-800 border border-pink-200',
-      'PATERNITY_LEAVE': 'bg-purple-100 text-purple-800 border border-purple-200',
-      'UNPAID_LEAVE': 'bg-yellow-100 text-yellow-800 border border-yellow-200',
-      'BEREAVEMENT_LEAVE': 'bg-gray-100 text-gray-800 border border-gray-200',
-      'MARRIAGE_LEAVE': 'bg-indigo-100 text-indigo-800 border border-indigo-200',
-      'TRAINING_LEAVE': 'bg-green-100 text-green-800 border border-green-200',
-      'SABBATICAL_LEAVE': 'bg-orange-100 text-orange-800 border border-orange-200',
-      'OTHER': 'bg-gray-100 text-gray-800 border border-gray-200'
+      ANNUAL_LEAVE: 'bg-blue-100 text-blue-800 border border-blue-200',
+      SICK_LEAVE: 'bg-red-100 text-red-800 border border-red-200',
+      UNJUSTIFIED_ABSENCE:
+        'bg-red-600 text-white font-bold border-2 border-red-800', // ROUGE VIF
+      MATERNITY_LEAVE: 'bg-pink-100 text-pink-800 border border-pink-200',
+      PATERNITY_LEAVE: 'bg-purple-100 text-purple-800 border border-purple-200',
+      UNPAID_LEAVE: 'bg-yellow-100 text-yellow-800 border border-yellow-200',
+      BEREAVEMENT_LEAVE: 'bg-gray-100 text-gray-800 border border-gray-200',
+      MARRIAGE_LEAVE: 'bg-indigo-100 text-indigo-800 border border-indigo-200',
+      TRAINING_LEAVE: 'bg-green-100 text-green-800 border border-green-200',
+      SABBATICAL_LEAVE:
+        'bg-orange-100 text-orange-800 border border-orange-200',
+      OTHER: 'bg-gray-100 text-gray-800 border border-gray-200',
     };
     return colorMap[type] || 'bg-gray-100 text-gray-800 border border-gray-200';
   }
 
   getShortLeaveType(type: string): string {
     const typeMap: { [key: string]: string } = {
-      'ANNUAL_LEAVE': 'CP',
-      'SICK_LEAVE': 'M',
-      'MATERNITY_LEAVE': 'MAT',
-      'PATERNITY_LEAVE': 'PAT',
-      'UNPAID_LEAVE': 'SS',
-      'BEREAVEMENT_LEAVE': 'DC',
-      'MARRIAGE_LEAVE': 'MR',
-      'TRAINING_LEAVE': 'FOR',
-      'SABBATICAL_LEAVE': 'SAB',
-      'OTHER': 'AUT'
+      ANNUAL_LEAVE: 'CP',
+      SICK_LEAVE: 'M',
+      UNJUSTIFIED_ABSENCE: '⚠️ ABS', // Marquage visible
+      MATERNITY_LEAVE: 'MAT',
+      PATERNITY_LEAVE: 'PAT',
+      UNPAID_LEAVE: 'SS',
+      BEREAVEMENT_LEAVE: 'DC',
+      MARRIAGE_LEAVE: 'MR',
+      TRAINING_LEAVE: 'FOR',
+      SABBATICAL_LEAVE: 'SAB',
+      OTHER: 'AUT',
     };
     return typeMap[type] || type;
   }
 
   getStatusBadge(status: string): string {
     const statusMap: { [key: string]: string } = {
-      'PENDING': 'bg-yellow-100 text-yellow-800 text-xs px-1 rounded',
-      'APPROVED': 'bg-green-100 text-green-800 text-xs px-1 rounded',
-      'REJECTED': 'bg-red-100 text-red-800 text-xs px-1 rounded',
-      'CANCELLED': 'bg-gray-100 text-gray-800 text-xs px-1 rounded',
-      'IN_PROGRESS': 'bg-blue-100 text-blue-800 text-xs px-1 rounded',
-      'COMPLETED': 'bg-green-100 text-green-800 text-xs px-1 rounded'
+      PENDING: 'bg-yellow-100 text-yellow-800 text-xs px-1 rounded',
+      APPROVED: 'bg-green-100 text-green-800 text-xs px-1 rounded',
+      REJECTED: 'bg-red-100 text-red-800 text-xs px-1 rounded',
+      CANCELLED: 'bg-gray-100 text-gray-800 text-xs px-1 rounded',
+      IN_PROGRESS: 'bg-blue-100 text-blue-800 text-xs px-1 rounded',
+      COMPLETED: 'bg-green-100 text-green-800 text-xs px-1 rounded',
     };
-    return statusMap[status] || 'bg-gray-100 text-gray-800 text-xs px-1 rounded';
+    return (
+      statusMap[status] || 'bg-gray-100 text-gray-800 text-xs px-1 rounded'
+    );
   }
 
   getStatusText(status: string): string {
     const statusMap: { [key: string]: string } = {
-      'PENDING': 'En attente',
-      'APPROVED': 'Approuvé',
-      'REJECTED': 'Rejeté',
-      'CANCELLED': 'Annulé',
-      'IN_PROGRESS': 'En cours',
-      'COMPLETED': 'Terminé'
+      PENDING: 'En attente',
+      APPROVED: 'Approuvé',
+      REJECTED: 'Rejeté',
+      CANCELLED: 'Annulé',
+      IN_PROGRESS: 'En cours',
+      COMPLETED: 'Terminé',
     };
     return statusMap[status] || status;
   }

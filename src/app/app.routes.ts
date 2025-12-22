@@ -7,6 +7,7 @@ import { HomeComponent } from './features/public/home/home.component';
 import { PropertiesComponent } from './features/public/properties/properties.component';
 import { PropertyDetailsComponent } from './features/public/property-details/property-details.component';
 import { ContactComponent } from './features/public/contact/contact.component';
+import { MlPredictionsComponent } from './features/ml-predictions/ml-predictions.component';
 
 export const routes: Routes = [
   // Routes publiques
@@ -23,6 +24,27 @@ export const routes: Routes = [
         (m) => m.LoginComponent
       ),
     canActivate: [loginGuard],
+  },
+  {
+    path: 'forgot-password',
+    loadComponent: () =>
+      import('./features/auth/forgot-password/forgot-password.component').then(
+        (m) => m.ForgotPasswordComponent
+      ),
+  },
+  {
+    path: 'auth/reset-password',
+    loadComponent: () =>
+      import('./features/auth/reset-password/reset-password.component').then(
+        (m) => m.ResetPasswordComponent
+      ),
+  },
+  {
+    path: 'auth/activate-account',
+    loadComponent: () =>
+      import(
+        './features/auth/activate-account/activate-account.component'
+      ).then((m) => m.ActivateAccountComponent),
   },
   {
     path: 'unauthorized',
@@ -42,7 +64,7 @@ export const routes: Routes = [
     children: [
       {
         path: '',
-        redirectTo: 'dashboard', // Cette redirection fonctionne car elle est relative au parent 'admin'
+        redirectTo: 'dashboard',
         pathMatch: 'full',
       },
 
@@ -110,6 +132,13 @@ export const routes: Routes = [
           ),
       },
       {
+        path: 'ml-predictions',
+        loadComponent: () =>
+          import('./features/ml-predictions/ml-predictions.component').then(
+            (m) => m.MlPredictionsComponent
+          ),
+      },
+      {
         path: 'payroll',
         loadChildren: () =>
           import('./features/payroll/payroll.routes').then(
@@ -140,6 +169,14 @@ export const routes: Routes = [
           ).then((m) => m.EmployeeDashboardComponent),
       },
       {
+        path: 'profile',
+        loadComponent: () =>
+          import(
+            './features/employee/profile/employee-profile/employee-profile.component'
+          ).then((m) => m.EmployeeProfileComponent),
+      },
+
+      {
         path: 'leaves',
         loadChildren: () =>
           import('./features/employee/leaves/employee-leaves.routes').then(
@@ -167,7 +204,7 @@ export const routes: Routes = [
             './features/employee/documents/employee-documents/employee-documents.component'
           ).then((m) => m.EmployeeDocumentsComponent),
       },
-     
+
       {
         path: 'notifications',
         loadComponent: () =>
@@ -175,14 +212,20 @@ export const routes: Routes = [
             './features/employee/employee-notification-list/employee-notification-list.component'
           ).then((m) => m.EmployeeNotificationListComponent),
       },
-{
-  path: 'messagerie',
-  loadChildren: () => import('./features/employee/messagerie/messagerie.routes').then(r => r.EMPLOYEE_MESSAGERIE_ROUTES)
-},
-{
-  path: 'payroll',
-  loadChildren: () => import('./features/employee/payroll/employee-payroll.routes').then(r => r.EMPLOYEE_PAYROLL_ROUTES)
-}
+      {
+        path: 'messagerie',
+        loadChildren: () =>
+          import('./features/employee/messagerie/messagerie.routes').then(
+            (r) => r.EMPLOYEE_MESSAGERIE_ROUTES
+          ),
+      },
+      {
+        path: 'payroll',
+        loadChildren: () =>
+          import('./features/employee/payroll/employee-payroll.routes').then(
+            (r) => r.EMPLOYEE_PAYROLL_ROUTES
+          ),
+      },
     ],
   },
   // Route par défaut - rediriger vers login

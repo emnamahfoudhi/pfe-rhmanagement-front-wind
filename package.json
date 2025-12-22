@@ -26,6 +26,7 @@
     "@types/jquery": "^3.5.33",
     "bootstrap": "^5.3.8",
     "buffer": "^6.0.3",
+    "chart.js": "^4.5.1",
     "jquery": "^3.7.1",
     "jwt-decode": "^4.0.0",
     "ng-openapi-gen": "^0.52.0",

@@ -1,0 +1,14 @@
+/* Styles pour leave-policy-form component */
+.form-check-input:checked {
+  background-color: #0d6efd;
+  border-color: #0d6efd;
+}
+
+.form-check-input {
+  width: 3em;
+  height: 1.5em;
+}
+
+.form-check-label strong {
+  color: #2c3e50;
+}

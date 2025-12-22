@@ -1,1 +1,384 @@
-<p>employee-leave-balance works!</p>
+<!-- Header professionnel -->
+<div class="bg-white border-bottom shadow-sm" style="padding: 30px 0">
+  <div class="container">
+    <div class="d-flex justify-content-between align-items-center">
+      <div>
+        <h1 class="h3 fw-bold mb-2" style="color: #5a6c7d">
+          <i class="bi bi-calendar-check me-2" style="color: #2196f3"></i>
+          Mes Soldes de Congés
+        </h1>
+        <p class="mb-0" style="color: #8b9daf">
+          Consultez vos soldes de congés et votre historique d'absences 2025
+        </p>
+      </div>
+      <!-- Filtre Année -->
+
+    </div>
+  </div>
+</div>
+
+<div class="container mt-4">
+  <!-- Loading state -->
+  <div *ngIf="loading" class="text-center py-5">
+    <div class="spinner-border text-primary" role="status">
+      <span class="visually-hidden">Chargement...</span>
+    </div>
+    <p class="mt-2 text-muted">Chargement de vos soldes...</p>
+  </div>
+
+  <!-- Error state -->
+  <div
+    *ngIf="error"
+    class="alert alert-danger alert-dismissible fade show"
+    role="alert"
+  >
+    <i class="bi bi-exclamation-triangle me-2"></i>
+    <strong>Erreur!</strong> {{ error }}
+    <button
+      type="button"
+      class="btn-close"
+      data-bs-dismiss="alert"
+      aria-label="Close"
+    ></button>
+  </div>
+
+  <!-- Contenu Principal -->
+  <div *ngIf="!loading && !error">
+    <!-- KPIs - Design Pastel Professionnel -->
+    <div class="row g-3 mb-4">
+      <!-- KPI 1: Congés Payés - Bleu Pastel -->
+      <div class="col-md-6 col-lg-3">
+        <div
+          class="card border-0 shadow-sm h-100"
+          style="background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%)"
+        >
+          <div class="card-body p-4">
+            <div class="d-flex align-items-center mb-3">
+              <div class="rounded-circle p-3 me-3" style="background: #2196f3">
+                <i
+                  class="bi bi-calendar-check text-white"
+                  style="font-size: 24px"
+                ></i>
+              </div>
+              <div class="flex-grow-1">
+                <p class="mb-0 small fw-semibold" style="color: #1976d2">
+                  Congés Payés
+                </p>
+                <p class="mb-0 small text-muted">Année {{ selectedYear }}</p>
+              </div>
+            </div>
+            <h2 class="display-5 fw-bold mb-0" style="color: #1565c0">
+              {{ summary?.annualLeaveBalance || 0 }}
+            </h2>
+            <p class="mb-0 small fw-semibold" style="color: #1976d2">
+              jours restants
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- KPI 2: Congés Maladie - Vert Pastel -->
+      <div class="col-md-6 col-lg-3">
+        <div
+          class="card border-0 shadow-sm h-100"
+          style="background: linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 100%)"
+        >
+          <div class="card-body p-4">
+            <div class="d-flex align-items-center mb-3">
+              <div class="rounded-circle p-3 me-3" style="background: #4caf50">
+                <i
+                  class="bi bi-heart-pulse text-white"
+                  style="font-size: 24px"
+                ></i>
+              </div>
+              <div class="flex-grow-1">
+                <p class="mb-0 small fw-semibold" style="color: #388e3c">
+                  Congés Maladie
+                </p>
+                <p class="mb-0 small text-muted">Santé</p>
+              </div>
+            </div>
+            <h2 class="display-5 fw-bold mb-0" style="color: #2e7d32">
+              {{ summary?.sickLeaveBalance || 0 }}
+            </h2>
+            <p class="mb-0 small fw-semibold" style="color: #388e3c">
+              jours restants
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- KPI 3: Demandes en Attente - Lavande Pastel -->
+      <div class="col-md-6 col-lg-3">
+        <div
+          class="card border-0 shadow-sm h-100"
+          style="background: linear-gradient(135deg, #f3e5f5 0%, #e1bee7 100%)"
+        >
+          <div class="card-body p-4">
+            <div class="d-flex align-items-center mb-3">
+              <div class="rounded-circle p-3 me-3" style="background: #9c27b0">
+                <i
+                  class="bi bi-hourglass-split text-white"
+                  style="font-size: 24px"
+                ></i>
+              </div>
+              <div class="flex-grow-1">
+                <p class="mb-0 small fw-semibold" style="color: #7b1fa2">
+                  En Attente
+                </p>
+                <p class="mb-0 small text-muted">Demandes</p>
+              </div>
+            </div>
+            <h2 class="display-5 fw-bold mb-0" style="color: #6a1b9a">
+              {{ summary?.pendingLeaves || 0 }}
+            </h2>
+            <p class="mb-0 small fw-semibold" style="color: #7b1fa2">
+              demandes
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- KPI 4: Absences Non Justifiées - Rose Pastel -->
+      <div class="col-md-6 col-lg-3">
+        <div
+          class="card border-0 shadow-sm h-100"
+          style="background: linear-gradient(135deg, #fce4ec 0%, #f8bbd0 100%)"
+        >
+          <div class="card-body p-4">
+            <div class="d-flex align-items-center mb-3">
+              <div class="rounded-circle p-3 me-3" style="background: #e91e63">
+                <i
+                  class="bi bi-exclamation-triangle-fill text-white"
+                  style="font-size: 24px"
+                ></i>
+              </div>
+              <div class="flex-grow-1">
+                <p class="mb-0 small fw-semibold" style="color: #c2185b">
+                  Absences
+                </p>
+                <p class="mb-0 small text-muted">Non justifiées</p>
+              </div>
+            </div>
+            <h2 class="display-5 fw-bold mb-0" style="color: #ad1457">
+              {{ unjustifiedAbsenceDays || 0 }}
+            </h2>
+            <p class="mb-0 small fw-semibold" style="color: #c2185b">
+              jours non payés
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Alerte Absences -->
+    <div
+      *ngIf="unjustifiedAbsenceDays > 0"
+      class="alert alert-danger d-flex align-items-center mb-4"
+      role="alert"
+    >
+      <i class="bi bi-exclamation-triangle-fill me-3 fs-4"></i>
+      <div>
+        <strong>Attention importante :</strong> Vous avez
+        <strong>{{ unjustifiedAbsenceDays }} jour(s)</strong> d'absence non
+        justifiée(s). Ces jours seront
+        <strong class="text-decoration-underline"
+          >déduits de votre salaire</strong
+        >.
+      </div>
+    </div>
+
+    <!-- KPI Total Année (Badge) -->
+
+    <!-- Table Soldes Planifiés (SANS Absences) -->
+    <div class="card shadow-sm border-0 mb-4">
+      <div class="card-header bg-white border-bottom">
+        <h5 class="card-title mb-1 fw-bold">
+          <i class="bi bi-table text-primary me-2"></i>
+          Détail des Soldes de Congés Planifiés
+        </h5>
+        <p class="text-muted small mb-0">
+          Vue complète de vos soldes par type de congé pour l'année
+          {{ selectedYear }}
+        </p>
+      </div>
+      <div class="card-body p-0">
+        <div class="table-responsive">
+          <table class="table table-hover mb-0">
+            <thead class="table-light">
+              <tr>
+                <th scope="col" class="fw-semibold">Type de Congé</th>
+                <th scope="col" class="text-center fw-semibold">Alloué</th>
+                <th scope="col" class="text-center fw-semibold">Utilisé</th>
+                <th scope="col" class="text-center fw-semibold">Restant</th>
+                <th scope="col" class="fw-semibold">Progression</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let balance of plannedLeaveBalances">
+                <td>
+                  <span class="fw-semibold text-gray-800">
+                    {{ getLeaveTypeName(balance.leaveType || "") }}
+                  </span>
+                </td>
+                <td class="text-center">
+                  <span class="badge bg-secondary"
+                    >{{ balance.initialBalance || 0 }}j</span
+                  >
+                </td>
+                <td class="text-center">
+                  <span class="badge bg-info"
+                    >{{ balance.usedBalance || 0 }}j</span
+                  >
+                </td>
+                <td class="text-center">
+                  <span
+                    class="badge"
+                    [ngClass]="getBalanceStatusBadgeClass(balance)"
+                  >
+                    {{ balance.currentBalance || 0 }}j
+                  </span>
+                </td>
+                <td style="width: 200px">
+                  <div class="d-flex align-items-center gap-2">
+                    <div class="progress flex-grow-1" style="height: 10px">
+                      <div
+                        class="progress-bar"
+                        [ngClass]="
+                          getProgressBarClass(getUsedPercentage(balance))
+                        "
+                        role="progressbar"
+                        [style.width.%]="getUsedPercentage(balance)"
+                        [attr.aria-valuenow]="getUsedPercentage(balance)"
+                        aria-valuemin="0"
+                        aria-valuemax="100"
+                      ></div>
+                    </div>
+                    <span class="text-muted small" style="min-width: 45px">
+                      {{ getUsedPercentage(balance) }}%
+                    </span>
+                  </div>
+                </td>
+              </tr>
+
+              <!-- Empty State -->
+              <tr *ngIf="plannedLeaveBalances.length === 0">
+                <td colspan="5" class="text-center py-5 text-muted">
+                  <i class="bi bi-inbox fs-1 d-block mb-2"></i>
+                  <p class="mb-0">
+                    Aucun solde de congé disponible pour {{ selectedYear }}
+                  </p>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Table Absences Non Justifiées (ROUGE) -->
+    <div
+      *ngIf="unjustifiedAbsences.length > 0"
+      class="card shadow-sm border-danger mb-4"
+      style="border-width: 2px !important"
+    >
+      <div class="card-header bg-danger text-white">
+        <h5 class="card-title mb-1 fw-bold">
+          <i class="bi bi-exclamation-triangle-fill me-2"></i>
+          ⚠️ Historique des Absences Non Justifiées
+        </h5>
+        <p class="mb-0 small opacity-75">
+          Ces absences sont déduites de votre salaire mensuel
+        </p>
+      </div>
+      <div class="card-body p-0" style="background-color: #fff5f5">
+        <div class="table-responsive">
+          <table class="table table-sm mb-0">
+            <thead style="background-color: #dc3545; color: white">
+              <tr>
+                <th scope="col">Date</th>
+                <th scope="col" class="text-center">Durée</th>
+                <th scope="col">Raison</th>
+                <th scope="col" class="text-center">Impact Salaire</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr
+                *ngFor="let absence of unjustifiedAbsences"
+                style="background-color: #fff5f5"
+              >
+                <td>
+                  <i class="bi bi-calendar-x text-danger me-2"></i>
+                  <strong>{{ formatDate(absence.startDate) }}</strong>
+                  <span *ngIf="absence.startDate !== absence.endDate">
+                    → {{ formatDate(absence.endDate) }}
+                  </span>
+                </td>
+                <td class="text-center">
+                  <span class="badge bg-danger">
+                    {{ absence.durationDays || 0 }} jour(s)
+                  </span>
+                </td>
+                <td>
+                  <span class="text-muted fst-italic">
+                    {{ absence.reason || "Non spécifiée" }}
+                  </span>
+                </td>
+                <td class="text-center">
+                  <span class="badge bg-danger">
+                    <i class="bi bi-cash-coin me-1"></i>
+                    NON PAYÉ
+                  </span>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Prochains Congés Approuvés -->
+    <div
+      *ngIf="
+        summary && summary.upcomingLeaves && summary.upcomingLeaves.length > 0
+      "
+      class="card shadow-sm border-0"
+    >
+      <div class="card-header bg-white border-bottom">
+        <h5 class="card-title mb-1 fw-bold">
+          <i class="bi bi-calendar-event text-success me-2"></i>
+          Prochains Congés Approuvés
+        </h5>
+        <p class="text-muted small mb-0">Vos congés planifiés à venir</p>
+      </div>
+      <div class="card-body p-0">
+        <div class="list-group list-group-flush">
+          <div
+            *ngFor="let leave of summary.upcomingLeaves"
+            class="list-group-item list-group-item-action"
+          >
+            <div
+              class="d-flex w-100 justify-content-between align-items-center"
+            >
+              <div>
+                <h6 class="mb-1 fw-semibold">
+                  <i class="bi bi-check-circle-fill text-success me-2"></i>
+                  {{ getLeaveTypeName(leave.leaveType || "") }}
+                </h6>
+                <p class="mb-0 text-muted small">
+                  <i class="bi bi-calendar-range me-1"></i>
+                  {{ formatDate(leave.startDate) }} →
+                  {{ formatDate(leave.endDate) }}
+                  <span class="badge bg-info ms-2"
+                    >{{ leave.durationDays }} jour(s)</span
+                  >
+                </p>
+              </div>
+              <span class="badge bg-success rounded-pill"> Approuvé </span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

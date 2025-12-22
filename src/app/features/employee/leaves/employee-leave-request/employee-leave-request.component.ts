@@ -1,10 +1,25 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, RouterModule } from '@angular/router';
-import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import {
+  FormBuilder,
+  FormGroup,
+  ReactiveFormsModule,
+  Validators,
+} from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
-import { LeaveBalanceDto, LeaveCreateDto, UserDto } from '../../../../services/models';
-import { AuthenticationService, CongesService, SoldesDeCongesService } from '../../../../services/services';
+import {
+  LeaveBalanceDto,
+  LeaveCreateDto,
+  UserDto,
+  LeavePolicyDto,
+} from '../../../../services/models';
+import {
+  AuthenticationService,
+  CongesService,
+  SoldesDeCongesService,
+  PolitiquesDeCongesService,
+} from '../../../../services/services';
 import { ApiConfiguration } from '../../../../services/api-configuration';
 import { forkJoin, of } from 'rxjs';
 import { catchError } from 'rxjs/operators';
@@ -14,13 +29,14 @@ import { catchError } from 'rxjs/operators';
   standalone: true,
   imports: [CommonModule, ReactiveFormsModule, RouterModule],
   templateUrl: './employee-leave-request.component.html',
-  styleUrls: ['./employee-leave-request.component.css']
+  styleUrls: ['./employee-leave-request.component.css'],
 })
 export class EmployeeLeaveRequestComponent implements OnInit {
   leaveForm: FormGroup;
   currentUser: UserDto | null = null;
   employeeId: number | null = null;
   leaveBalances: LeaveBalanceDto[] = [];
+  leavePolicies: LeavePolicyDto[] = [];
 
   loading = false;
   submitting = false;
@@ -33,7 +49,7 @@ export class EmployeeLeaveRequestComponent implements OnInit {
 
   leaveTypes = [
     { value: 'ANNUAL_LEAVE', label: 'Congés payés' },
-    { value: 'SICK_LEAVE', label: 'Maladie' },
+    { value: 'SICK_LEAVE', label: 'Maladie (justifiée)' },
     { value: 'MATERNITY_LEAVE', label: 'Maternité' },
     { value: 'PATERNITY_LEAVE', label: 'Paternité' },
     { value: 'UNPAID_LEAVE', label: 'Sans solde' },
@@ -44,12 +60,31 @@ export class EmployeeLeaveRequestComponent implements OnInit {
     { value: 'OTHER', label: 'Autre' },
   ];
 
+  // Propriété calculée pour le type de congé sélectionné
+  get selectedLeaveTypeInfo() {
+    const selectedType = this.leaveForm.get('leaveType')?.value;
+    if (!selectedType) return null;
+
+    const policy = this.leavePolicies.find((p) => p.leaveType === selectedType);
+    const balance = this.leaveBalances.find(
+      (b) => b.leaveType === selectedType
+    );
+
+    return {
+      policy: policy,
+      balance: balance?.currentBalance || 0,
+      isPaid: policy?.isPaid || false,
+      requiresDocument: policy?.requiresDocumentation || false,
+    };
+  }
+
   constructor(
     private fb: FormBuilder,
     private router: Router,
     private congesService: CongesService,
     private authService: AuthenticationService,
     private soldesService: SoldesDeCongesService,
+    private policiesService: PolitiquesDeCongesService,
     private http: HttpClient,
     private apiConfig: ApiConfiguration
   ) {
@@ -82,9 +117,9 @@ export class EmployeeLeaveRequestComponent implements OnInit {
         }
       },
       error: (err) => {
-        console.error('Erreur lors du chargement de l\'utilisateur', err);
+        console.error("Erreur lors du chargement de l'utilisateur", err);
         this.error = 'Impossible de charger vos informations';
-      }
+      },
     });
   }
 
@@ -93,17 +128,31 @@ export class EmployeeLeaveRequestComponent implements OnInit {
 
     const currentYear = new Date().getFullYear();
 
-    this.soldesService.getEmployeeLeaveBalancesByYear({
-      employeeId: this.employeeId,
-      year: currentYear
-    }).subscribe({
-      next: (balances) => {
-        this.leaveBalances = balances;
-      },
-      error: (err) => {
-        console.error('Erreur lors du chargement des soldes', err);
-      }
-    });
+    this.soldesService
+      .getEmployeeLeaveBalancesByYear({
+        employeeId: this.employeeId,
+        year: currentYear,
+      })
+      .subscribe({
+        next: (balances) => {
+          this.leaveBalances = balances;
+        },
+        error: (err) => {
+          console.error('Erreur lors du chargement des soldes', err);
+        },
+      });
+
+    // Charger aussi les politiques de congés
+    this.policiesService
+      .getLeavePoliciesByYear({ year: currentYear })
+      .subscribe({
+        next: (policies) => {
+          this.leavePolicies = policies;
+        },
+        error: (err) => {
+          console.error('Erreur lors du chargement des politiques', err);
+        },
+      });
   }
 
   onFileChange(event: Event): void {
@@ -130,15 +179,21 @@ export class EmployeeLeaveRequestComponent implements OnInit {
       formData.append('file', file);
 
       uploadObservables.push(
-        this.http.post(
-          `${this.apiConfig.rootUrl}/documents/leaves/${leaveId}?type=LEAVE_DOCUMENT&name=${encodeURIComponent(file.name)}`,
-          formData
-        ).pipe(
-          catchError(err => {
-            console.error('Erreur lors de l\'upload du document', err);
-            return of(null);
-          })
-        )
+        this.http
+          .post(
+            `${
+              this.apiConfig.rootUrl
+            }/documents/leaves/${leaveId}?type=LEAVE_DOCUMENT&name=${encodeURIComponent(
+              file.name
+            )}`,
+            formData
+          )
+          .pipe(
+            catchError((err) => {
+              console.error("Erreur lors de l'upload du document", err);
+              return of(null);
+            })
+          )
       );
     }
 
@@ -147,18 +202,33 @@ export class EmployeeLeaveRequestComponent implements OnInit {
         this.uploadingFiles = false;
       },
       error: (err) => {
-        console.error('Erreur lors de l\'upload des documents', err);
+        console.error("Erreur lors de l'upload des documents", err);
         this.uploadingFiles = false;
-      }
+      },
     });
   }
 
   onSubmit(): void {
     if (this.leaveForm.invalid || !this.employeeId) {
-      Object.keys(this.leaveForm.controls).forEach(key => {
+      Object.keys(this.leaveForm.controls).forEach((key) => {
         this.leaveForm.get(key)?.markAsTouched();
       });
       return;
+    }
+
+    // Validation du solde disponible (tous les types doivent avoir un solde > 0 pour l'employé)
+    const selectedLeaveType = this.leaveForm.get('leaveType')?.value;
+    if (selectedLeaveType) {
+      const balance = this.leaveBalances.find(
+        (b) => b.leaveType === selectedLeaveType
+      );
+      const currentBalance = balance?.currentBalance || 0;
+
+      if (currentBalance <= 0) {
+        this.error = `Solde insuffisant pour ce type de congé. Solde disponible : ${currentBalance} jour(s).`;
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+      }
     }
 
     this.submitting = true;
@@ -172,7 +242,7 @@ export class EmployeeLeaveRequestComponent implements OnInit {
       endDate: formValue.endDate,
       halfDay: formValue.halfDay,
       leaveType: formValue.leaveType,
-      reason: formValue.reason
+      reason: formValue.reason,
     };
 
     this.congesService.createLeave({ body: leaveData }).subscribe({
@@ -182,7 +252,8 @@ export class EmployeeLeaveRequestComponent implements OnInit {
           this.uploadDocuments(leave.id);
         }
 
-        this.successMessage = 'Votre demande de congé a été soumise avec succès';
+        this.successMessage =
+          'Votre demande de congé a été soumise avec succès';
         this.submitting = false;
 
         // Rediriger après un court délai
@@ -194,7 +265,7 @@ export class EmployeeLeaveRequestComponent implements OnInit {
         console.error('Erreur lors de la création de la demande', err);
         this.error = 'Impossible de soumettre votre demande de congé';
         this.submitting = false;
-      }
+      },
     });
   }
 
@@ -217,25 +288,68 @@ export class EmployeeLeaveRequestComponent implements OnInit {
 
       // Vérifier si les dates ne se chevauchent pas avec d'autres congés
       if (this.employeeId) {
-        this.congesService.checkOverlappingLeave({
-          employeeId: this.employeeId,
-          startDate: startDate,
-          endDate: endDate
-        }).subscribe({
-          next: (hasOverlap) => {
-            if (hasOverlap) {
-              this.leaveForm.get('startDate')?.setErrors({ overlapping: true });
-              this.leaveForm.get('endDate')?.setErrors({ overlapping: true });
-            }
-          },
-        });
+        this.congesService
+          .checkOverlappingLeave({
+            employeeId: this.employeeId,
+            startDate: startDate,
+            endDate: endDate,
+          })
+          .subscribe({
+            next: (hasOverlap) => {
+              if (hasOverlap) {
+                this.leaveForm
+                  .get('startDate')
+                  ?.setErrors({ overlapping: true });
+                this.leaveForm.get('endDate')?.setErrors({ overlapping: true });
+              }
+            },
+          });
       }
     }
   }
 
   getLeaveBalance(leaveType: string): number {
-    const balance = this.leaveBalances.find(b => b.leaveType === leaveType);
+    const balance = this.leaveBalances.find((b) => b.leaveType === leaveType);
     return balance ? balance.currentBalance || 0 : 0;
+  }
+
+  getLeaveTypeDetails(leaveType: string): string {
+    const balance = this.getLeaveBalance(leaveType);
+    const policy = this.leavePolicies.find((p) => p.leaveType === leaveType);
+
+    let details = `${balance} jour(s) disponible(s)`;
+
+    if (policy) {
+      // ✅ Ajouter préavis minimum
+      if (
+        policy.minRequestNoticeDays != null &&
+        policy.minRequestNoticeDays > 0
+      ) {
+        details += ` • 📅 Demande ${policy.minRequestNoticeDays} jour(s) à l'avance minimum`;
+      } else if (policy.minRequestNoticeDays === 0) {
+        details += ` • 📅 Peut être demandé immédiatement`;
+      }
+
+      // ✅ Ajouter jours consécutifs max
+      if (policy.maxConsecutiveDays != null) {
+        details += ` • ⏱️ Maximum ${policy.maxConsecutiveDays} jours consécutifs`;
+      }
+
+      // Payé/Non payé
+      details += policy.isPaid ? ' • 💰 Payé' : ' • ❌ Non payé';
+
+      // Document obligatoire
+      if (policy.requiresDocumentation) {
+        details += ' • 📄 Document justificatif obligatoire';
+      }
+
+      // Approbation automatique
+      if (policy.requiresApproval === false) {
+        details += " • ✅ Droit automatique (pas d'approbation)";
+      }
+    }
+
+    return details;
   }
 
   formatDateForInput(dateString: string | undefined | null): string {

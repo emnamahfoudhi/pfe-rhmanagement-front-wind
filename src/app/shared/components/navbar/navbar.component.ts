@@ -1,4 +1,12 @@
-import { Component, EventEmitter, OnInit, Output, OnDestroy } from '@angular/core';
+import {
+  Component,
+  EventEmitter,
+  OnInit,
+  Output,
+  Input,
+  OnDestroy,
+  HostListener,
+} from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { UserDto } from '../../../services/models';
@@ -13,7 +21,7 @@ import { ChatbotStateService } from '../../../services/chatbot-state.service';
   standalone: true,
   imports: [CommonModule, RouterModule],
   templateUrl: './navbar.component.html',
-  styleUrl: './navbar.component.css'
+  styleUrl: './navbar.component.css',
 })
 export class NavbarComponent implements OnInit, OnDestroy {
   @Output() toggleSidebar = new EventEmitter<void>();
@@ -46,18 +54,20 @@ export class NavbarComponent implements OnInit, OnDestroy {
       },
       error: (err) => {
         console.error('Error fetching current user', err);
-      }
+      },
     });
 
     // S'abonner au compteur de notifications
-    this.notificationWrapperService.unreadCount$.subscribe(count => {
+    this.notificationWrapperService.unreadCount$.subscribe((count) => {
       this.unreadCount = count;
     });
 
     // S'abonner à l'état du chatbot
-    this.chatbotSubscription = this.chatbotStateService.isOpen$.subscribe(isOpen => {
-      this.chatbotOpen = isOpen;
-    });
+    this.chatbotSubscription = this.chatbotStateService.isOpen$.subscribe(
+      (isOpen) => {
+        this.chatbotOpen = isOpen;
+      }
+    );
 
     // Rafraîchir les notifications toutes les 30 secondes
     this.refreshSubscription = interval(30000).subscribe(() => {
@@ -76,6 +86,19 @@ export class NavbarComponent implements OnInit, OnDestroy {
     }
   }
 
+  @HostListener('document:click', ['$event'])
+  onDocumentClick(event: MouseEvent): void {
+    const target = event.target as HTMLElement;
+    const clickedInside =
+      target.closest('.relative.flex-shrink-0') ||
+      target.closest('.relative.ml-4');
+
+    if (!clickedInside) {
+      this.userDropdownOpen = false;
+      this.notificationsOpen = false;
+    }
+  }
+
   loadUnreadNotifications(): void {
     this.loadingNotifications = true;
     this.notificationWrapperService.getUnreadNotifications(0, 5).subscribe({
@@ -86,7 +109,7 @@ export class NavbarComponent implements OnInit, OnDestroy {
       error: (err) => {
         console.error('Error loading unread notifications', err);
         this.loadingNotifications = false;
-      }
+      },
     });
   }
 
@@ -119,12 +142,14 @@ export class NavbarComponent implements OnInit, OnDestroy {
       this.notificationWrapperService.markAsRead(notification.id).subscribe({
         next: () => {
           notification.read = true;
-          this.unreadNotifications = this.unreadNotifications.filter(n => n.id !== notification.id);
+          this.unreadNotifications = this.unreadNotifications.filter(
+            (n) => n.id !== notification.id
+          );
           this.notificationWrapperService.refreshUnreadCount();
         },
         error: (err) => {
           console.error('Error marking notification as read', err);
-        }
+        },
       });
     }
   }
@@ -137,7 +162,7 @@ export class NavbarComponent implements OnInit, OnDestroy {
       },
       error: (err) => {
         console.error('Error marking all notifications as read', err);
-      }
+      },
     });
   }
 
@@ -173,54 +198,58 @@ export class NavbarComponent implements OnInit, OnDestroy {
     }
   }
   // Dans navbar.component.ts - Ajoutez ces méthodes
-getNotificationRoute(actionUrl: string | undefined): any[] {
-  if (!actionUrl) {
-    return [];
+  getNotificationRoute(actionUrl: string | undefined): any[] {
+    if (!actionUrl) {
+      return [];
+    }
+
+    console.log('Action URL reçue dans navbar:', actionUrl);
+
+    // Si l'URL commence par "/admin/", on la traite comme une route Angular
+    if (actionUrl.startsWith('/admin/')) {
+      // Extraire les segments après "/admin/"
+      const segments = actionUrl.substring(7).split('/'); // 7 = longueur de "/admin/"
+      return ['/admin', ...segments];
+    }
+
+    // Si l'URL commence par "/", on la traite comme une route absolue
+    if (actionUrl.startsWith('/')) {
+      const segments = actionUrl.substring(1).split('/');
+      return ['/', ...segments];
+    }
+
+    // Sinon, on traite comme une route relative
+    return actionUrl.split('/').filter((segment) => segment.length > 0);
   }
 
-  console.log('Action URL reçue dans navbar:', actionUrl);
-
-  // Si l'URL commence par "/admin/", on la traite comme une route Angular
-  if (actionUrl.startsWith('/admin/')) {
-    // Extraire les segments après "/admin/"
-    const segments = actionUrl.substring(7).split('/'); // 7 = longueur de "/admin/"
-    return ['/admin', ...segments];
+  isLeaveNotification(notification: NotificationDTO): boolean {
+    return (
+      notification.type === 'LEAVE_REQUEST' ||
+      notification.type === 'LEAVE_APPROVED' ||
+      notification.type === 'LEAVE_REJECTED'
+    );
   }
 
-  // Si l'URL commence par "/", on la traite comme une route absolue
-  if (actionUrl.startsWith('/')) {
-    const segments = actionUrl.substring(1).split('/');
-    return ['/', ...segments];
+  getLeaveIdFromNotification(notification: NotificationDTO): string | null {
+    if (this.isLeaveNotification(notification) && notification.sourceId) {
+      return notification.sourceId.toString();
+    }
+    return null;
   }
 
-  // Sinon, on traite comme une route relative
-  return actionUrl.split('/').filter(segment => segment.length > 0);
-}
-
-isLeaveNotification(notification: NotificationDTO): boolean {
-  return notification.type === 'LEAVE_REQUEST' ||
-         notification.type === 'LEAVE_APPROVED' ||
-         notification.type === 'LEAVE_REJECTED';
-}
-
-getLeaveIdFromNotification(notification: NotificationDTO): string | null {
-  if (this.isLeaveNotification(notification) && notification.sourceId) {
-    return notification.sourceId.toString();
+  isMessageNotification(notification: NotificationDTO): boolean {
+    return (
+      notification.type === 'NEW_MESSAGE' ||
+      notification.type === 'MESSAGE_REPLY'
+    );
   }
-  return null;
-}
 
-isMessageNotification(notification: NotificationDTO): boolean {
-  return notification.type === 'NEW_MESSAGE' ||
-         notification.type === 'MESSAGE_REPLY';
-}
-
-getMessageIdFromNotification(notification: NotificationDTO): string | null {
-  if (this.isMessageNotification(notification) && notification.sourceId) {
-    return notification.sourceId.toString();
+  getMessageIdFromNotification(notification: NotificationDTO): string | null {
+    if (this.isMessageNotification(notification) && notification.sourceId) {
+      return notification.sourceId.toString();
+    }
+    return null;
   }
-  return null;
-}
 
   formatNotificationDate(dateString: string | undefined): string {
     if (!dateString) return '-';
@@ -231,7 +260,7 @@ getMessageIdFromNotification(notification: NotificationDTO): string | null {
     const diffHours = Math.floor(diffMins / 60);
     const diffDays = Math.floor(diffHours / 24);
 
-    if (diffMins < 1) return 'À l\'instant';
+    if (diffMins < 1) return "À l'instant";
     if (diffMins < 60) return `Il y a ${diffMins} min`;
     if (diffHours < 24) return `Il y a ${diffHours} h`;
     if (diffDays < 7) return `Il y a ${diffDays} j`;
@@ -239,6 +268,7 @@ getMessageIdFromNotification(notification: NotificationDTO): string | null {
   }
 
   logout(): void {
+    this.userDropdownOpen = false;
     this.authService.logout().subscribe();
   }
 }

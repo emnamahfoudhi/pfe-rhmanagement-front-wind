@@ -531,4 +531,29 @@ export class EmployeeService extends BaseService {
       map((r: StrictHttpResponse<number>): number => r.body)
     );
   }
+
+  // ========== MANUALLY ADDED METHODS ==========
+  // These methods are manually added for dashboard functionality
+
+  /**
+   * Get monthly headcount evolution for a specific year
+   */
+  getMonthlyHeadcountEvolution(params: { year: number }): Observable<any[]> {
+    return this.http.get<any[]>(`${this.rootUrl}/employees/monthly-headcount`, {
+      params: { year: params.year.toString() },
+    });
+  }
+
+  /**
+   * Get attendance rate for a specific period
+   */
+  getAttendanceRate(params: { year: number; month?: number }): Observable<any> {
+    const httpParams: any = { year: params.year.toString() };
+    if (params.month !== undefined) {
+      httpParams.month = params.month.toString();
+    }
+    return this.http.get<any>(`${this.rootUrl}/employees/attendance-rate`, {
+      params: httpParams,
+    });
+  }
 }

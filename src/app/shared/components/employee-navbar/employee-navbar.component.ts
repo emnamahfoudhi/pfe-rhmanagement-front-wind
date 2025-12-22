@@ -1,4 +1,12 @@
-import { Component, EventEmitter, OnInit, Output, Input, OnDestroy } from '@angular/core';
+import {
+  Component,
+  EventEmitter,
+  OnInit,
+  Output,
+  Input,
+  OnDestroy,
+  HostListener,
+} from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule, Router } from '@angular/router';
 import { Subscription, interval } from 'rxjs';
@@ -12,7 +20,7 @@ import { ChatbotStateService } from '../../../services/chatbot-state.service';
   standalone: true,
   imports: [CommonModule, RouterModule],
   templateUrl: './employee-navbar.component.html',
-  styleUrl: './employee-navbar.component.css'
+  styleUrl: './employee-navbar.component.css',
 })
 export class EmployeeNavbarComponent implements OnInit, OnDestroy {
   @Output() toggleSidebar = new EventEmitter<void>();
@@ -38,14 +46,16 @@ export class EmployeeNavbarComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     // S'abonner au compteur de notifications
-    this.notificationWrapperService.unreadCount$.subscribe(count => {
+    this.notificationWrapperService.unreadCount$.subscribe((count) => {
       this.unreadCount = count;
     });
 
     // S'abonner à l'état du chatbot
-    this.chatbotSubscription = this.chatbotStateService.isOpen$.subscribe(isOpen => {
-      this.chatbotOpen = isOpen;
-    });
+    this.chatbotSubscription = this.chatbotStateService.isOpen$.subscribe(
+      (isOpen) => {
+        this.chatbotOpen = isOpen;
+      }
+    );
 
     // Rafraîchir les notifications toutes les 30 secondes
     this.refreshSubscription = interval(30000).subscribe(() => {
@@ -64,6 +74,19 @@ export class EmployeeNavbarComponent implements OnInit, OnDestroy {
     }
   }
 
+  @HostListener('document:click', ['$event'])
+  onDocumentClick(event: MouseEvent): void {
+    const target = event.target as HTMLElement;
+    const clickedInside =
+      target.closest('.relative.flex-shrink-0') ||
+      target.closest('.relative.ml-4');
+
+    if (!clickedInside) {
+      this.userDropdownOpen = false;
+      this.notificationsOpen = false;
+    }
+  }
+
   loadUnreadNotifications(): void {
     this.loadingNotifications = true;
     this.notificationWrapperService.getUnreadNotifications(0, 5).subscribe({
@@ -74,7 +97,7 @@ export class EmployeeNavbarComponent implements OnInit, OnDestroy {
       error: (err) => {
         console.error('Error loading unread notifications', err);
         this.loadingNotifications = false;
-      }
+      },
     });
   }
 
@@ -107,12 +130,14 @@ export class EmployeeNavbarComponent implements OnInit, OnDestroy {
       this.notificationWrapperService.markAsRead(notification.id).subscribe({
         next: () => {
           notification.read = true;
-          this.unreadNotifications = this.unreadNotifications.filter(n => n.id !== notification.id);
+          this.unreadNotifications = this.unreadNotifications.filter(
+            (n) => n.id !== notification.id
+          );
           this.notificationWrapperService.refreshUnreadCount();
         },
         error: (err) => {
           console.error('Error marking notification as read', err);
-        }
+        },
       });
     }
   }
@@ -125,7 +150,7 @@ export class EmployeeNavbarComponent implements OnInit, OnDestroy {
       },
       error: (err) => {
         console.error('Error marking all notifications as read', err);
-      }
+      },
     });
   }
 
@@ -163,9 +188,11 @@ export class EmployeeNavbarComponent implements OnInit, OnDestroy {
 
   // Méthodes pour la navigation des notifications
   isLeaveNotification(notification: NotificationDTO): boolean {
-    return notification.type === 'LEAVE_REQUEST' ||
-           notification.type === 'LEAVE_APPROVED' ||
-           notification.type === 'LEAVE_REJECTED';
+    return (
+      notification.type === 'LEAVE_REQUEST' ||
+      notification.type === 'LEAVE_APPROVED' ||
+      notification.type === 'LEAVE_REJECTED'
+    );
   }
 
   getLeaveIdFromNotification(notification: NotificationDTO): string | null {
@@ -176,8 +203,10 @@ export class EmployeeNavbarComponent implements OnInit, OnDestroy {
   }
 
   isMessageNotification(notification: NotificationDTO): boolean {
-    return notification.type === 'NEW_MESSAGE' ||
-           notification.type === 'MESSAGE_REPLY';
+    return (
+      notification.type === 'NEW_MESSAGE' ||
+      notification.type === 'MESSAGE_REPLY'
+    );
   }
 
   getMessageIdFromNotification(notification: NotificationDTO): string | null {
@@ -188,11 +217,23 @@ export class EmployeeNavbarComponent implements OnInit, OnDestroy {
   }
 
   navigateToLeaveDetails(notification: NotificationDTO): void {
+    console.log('[NAVBAR] Navigation notification:', notification);
     const leaveId = this.getLeaveIdFromNotification(notification);
+    console.log('[NAVBAR] LeaveId extrait:', leaveId);
+
+    this.notificationsOpen = false; // Fermer le dropdown AVANT navigation
 
     if (leaveId) {
-      this.router.navigate(['/employee/leaves/view', leaveId]);
-      this.notificationsOpen = false; // Fermer le dropdown après navigation
+      console.log(
+        '[NAVBAR] ✅ Redirection vers /employee/leaves avec demande #' + leaveId
+      );
+      // Navigate vers la liste des congés - la demande spécifique y sera affichée
+      this.router.navigate(['/employee/leaves'], {
+        queryParams: { highlightId: leaveId },
+      });
+    } else {
+      console.warn('[NAVBAR] ⚠️ Pas de leaveId, redirect vers liste congés');
+      this.router.navigate(['/employee/leaves']);
     }
   }
 
@@ -205,7 +246,7 @@ export class EmployeeNavbarComponent implements OnInit, OnDestroy {
     const diffHours = Math.floor(diffMins / 60);
     const diffDays = Math.floor(diffHours / 24);
 
-    if (diffMins < 1) return 'À l\'instant';
+    if (diffMins < 1) return "À l'instant";
     if (diffMins < 60) return `Il y a ${diffMins} min`;
     if (diffHours < 24) return `Il y a ${diffHours} h`;
     if (diffDays < 7) return `Il y a ${diffDays} j`;
@@ -213,6 +254,7 @@ export class EmployeeNavbarComponent implements OnInit, OnDestroy {
   }
 
   logout(): void {
+    this.userDropdownOpen = false;
     this.authService.logout().subscribe();
   }
 }

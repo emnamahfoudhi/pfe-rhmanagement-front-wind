@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, Output, EventEmitter } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { CongesService } from '../../../services/services/conges.service';
@@ -12,7 +12,6 @@ import { LeaveDto } from '../../../services/models/leave-dto';
    <div class="bg-white shadow rounded-lg overflow-hidden">
      <div class="px-4 py-5 sm:px-6 flex justify-between items-center">
        <div>
-         <h3 class="text-lg leading-6 font-medium text-gray-900">Demandes de congés en attente</h3>
          <p class="mt-1 max-w-2xl text-sm text-gray-500">Demandes nécessitant votre approbation</p>
        </div>
        <a routerLink="/admin/leaves" class="text-sm font-medium text-blue-600 hover:text-blue-500">
@@ -79,6 +78,8 @@ export class PendingLeavesWidgetComponent implements OnInit {
   loading = true;
   error: string | null = null;
 
+  @Output() countChanged = new EventEmitter<number>();
+
   constructor(private congesService: CongesService) {}
 
   ngOnInit(): void {
@@ -100,6 +101,7 @@ export class PendingLeavesWidgetComponent implements OnInit {
     }).subscribe({
       next: (response) => {
         this.pendingLeaves = response.content || [];
+        this.countChanged.emit(response.totalElements || 0);
         this.loading = false;
       },
       error: (error) => {

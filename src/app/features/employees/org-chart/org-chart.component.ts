@@ -10,7 +10,8 @@ interface OrgNode {
   id: number;
   name: string;
   title: string;
-  department: string;
+  departmentName: string;
+  status: string;
   img: string;
   children: OrgNode[];
   expanded?: boolean;
@@ -22,7 +23,7 @@ interface OrgNode {
   standalone: true,
   imports: [CommonModule, RouterModule, FormsModule],
   templateUrl: './org-chart.component.html',
-  styleUrl: './org-chart.component.css'
+  styleUrl: './org-chart.component.css',
 })
 export class OrgChartComponent implements OnInit {
   orgChartData: OrgNode[] = [];
@@ -39,7 +40,7 @@ export class OrgChartComponent implements OnInit {
   constructor(
     private organisationService: OrganisationService,
     private departmentsService: DepartementsService
-  ) { }
+  ) {}
 
   ngOnInit(): void {
     this.loadDepartments();
@@ -49,14 +50,16 @@ export class OrgChartComponent implements OnInit {
   loadDepartments(): void {
     const pageable = { page: 0, size: 10, sort: ['name,asc'] };
 
-    this.departmentsService.getAllDepartements({pageable: pageable }).subscribe({
-      next: (departments) => {
-        this.departments = departments?.content || [];
-      },
-      error: (error) => {
-        console.error('Erreur lors du chargement des départements', error);
-      }
-    });
+    this.departmentsService
+      .getAllDepartements({ pageable: pageable })
+      .subscribe({
+        next: (departments) => {
+          this.departments = departments?.content || [];
+        },
+        error: (error) => {
+          console.error('Erreur lors du chargement des départements', error);
+        },
+      });
   }
 
   loadOrgChart(): void {
@@ -70,29 +73,36 @@ export class OrgChartComponent implements OnInit {
         this.loading = false;
       },
       error: (error) => {
-        console.error('Erreur lors du chargement de l\'organigramme', error);
-        this.error = 'Impossible de charger l\'organigramme. Veuillez réessayer.';
+        console.error("Erreur lors du chargement de l'organigramme", error);
+        this.error =
+          "Impossible de charger l'organigramme. Veuillez réessayer.";
         this.loading = false;
-      }
+      },
     });
   }
 
   transformData(data: any[]): OrgNode[] {
-    return data.map(item => {
+    return data.map((item) => {
       // Get manager name if available
-      const managerName = item.manager ?
-        `${item.manager.firstName} ${item.manager.lastName}` :
-        'Non assigné';
+      const managerName = item.manager
+        ? `${item.manager.firstName} ${item.manager.lastName}`
+        : 'Non assigné';
 
       return {
         id: item.id,
         name: item.name, // Department name
         title: item.code || 'Non défini', // Department code as title
-        department: item.active ? 'Actif' : 'Inactif',
-        img: `https://ui-avatars.com/api/?name=${encodeURIComponent(item.name)}&background=0D8ABC&color=fff`,
-        children: item.children && item.children.length > 0 ? this.transformData(item.children) : [],
+        departmentName: item.name, // Nom du département pour le filtrage
+        status: item.active ? 'Actif' : 'Inactif', // Statut
+        img: `https://ui-avatars.com/api/?name=${encodeURIComponent(
+          item.name
+        )}&background=0D8ABC&color=fff`,
+        children:
+          item.children && item.children.length > 0
+            ? this.transformData(item.children)
+            : [],
         expanded: false,
-        manager: managerName // Add manager information
+        manager: managerName, // Add manager information
       };
     });
   }
@@ -107,7 +117,7 @@ export class OrgChartComponent implements OnInit {
   }
 
   setExpandedStatus(nodes: OrgNode[], expanded: boolean): void {
-    nodes.forEach(node => {
+    nodes.forEach((node) => {
       node.expanded = expanded;
       if (node.children && node.children.length > 0) {
         this.setExpandedStatus(node.children, expanded);
@@ -122,28 +132,36 @@ export class OrgChartComponent implements OnInit {
     }
 
     // Filtrer l'organigramme par département
-    this.orgChartData = this.filterByDepartment(this.originalData, this.selectedDepartment);
+    this.orgChartData = this.filterByDepartment(
+      this.originalData,
+      this.selectedDepartment
+    );
   }
 
   filterByDepartment(nodes: OrgNode[], departmentId: string): OrgNode[] {
-    return nodes.filter(node => {
-      // Garder ce nœud si son département correspond
-      const nodeMatches = node.department === departmentId;
+    return nodes
+      .map((node) => ({ ...node })) // Créer une copie pour ne pas modifier l'original
+      .filter((node) => {
+        // Garder ce nœud si son département correspond
+        const nodeMatches = node.departmentName === departmentId;
 
-      // Filtrer les enfants récursivement
-      const filteredChildren = this.filterByDepartment(node.children, departmentId);
+        // Filtrer les enfants récursivement
+        const filteredChildren = this.filterByDepartment(
+          node.children || [],
+          departmentId
+        );
 
-      // Garder ce nœud si au moins un enfant correspond
-      const childrenMatch = filteredChildren.length > 0;
+        // Garder ce nœud si au moins un enfant correspond
+        const childrenMatch = filteredChildren.length > 0;
 
-      // Mettre à jour les enfants du nœud
-      if (childrenMatch) {
-        node.children = filteredChildren;
-      }
+        // Mettre à jour les enfants du nœud
+        if (childrenMatch || nodeMatches) {
+          node.children = filteredChildren;
+        }
 
-      // Garder ce nœud s'il correspond ou si ses enfants correspondent
-      return nodeMatches || childrenMatch;
-    });
+        // Garder ce nœud s'il correspond ou si ses enfants correspondent
+        return nodeMatches || childrenMatch;
+      });
   }
 
   resetFilters(): void {

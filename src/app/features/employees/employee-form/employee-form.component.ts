@@ -1,7 +1,12 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule, ActivatedRoute, Router } from '@angular/router';
-import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import {
+  FormBuilder,
+  FormGroup,
+  ReactiveFormsModule,
+  Validators,
+} from '@angular/forms';
 import { EmployeeService } from '../../../services/services/employee.service';
 import { DepartementsService } from '../../../services/services/departements.service';
 import { PositionsService } from '../../../services/services/positions.service';
@@ -10,19 +15,22 @@ import { DepartementDto } from '../../../services/models/departement-dto';
 import { PositionDto } from '../../../services/models/position-dto';
 import { forkJoin, Observable, of } from 'rxjs';
 import { catchError, finalize } from 'rxjs/operators';
-import {Page, PageDepartementDto, PageEmployeeDto } from '../../../services/models';
-
+import {
+  Page,
+  PageDepartementDto,
+  PageEmployeeDto,
+} from '../../../services/models';
 
 enum Gender {
   MALE = 'MALE',
-  FEMALE = 'FEMALE'
+  FEMALE = 'FEMALE',
 }
 
 enum Status {
   ACTIVE = 'ACTIVE',
   INACTIVE = 'INACTIVE',
   ON_LEAVE = 'ON_LEAVE',
-  TERMINATED = 'TERMINATED'
+  TERMINATED = 'TERMINATED',
 }
 
 @Component({
@@ -30,7 +38,7 @@ enum Status {
   standalone: true,
   imports: [CommonModule, RouterModule, ReactiveFormsModule],
   templateUrl: './employee-form.component.html',
-  styleUrl: './employee-form.component.css'
+  styleUrl: './employee-form.component.css',
 })
 export class EmployeeFormComponent implements OnInit {
   employeeForm: FormGroup;
@@ -40,7 +48,6 @@ export class EmployeeFormComponent implements OnInit {
   departments: DepartementDto[] = [];
   positions: PositionDto[] = [];
   managers: EmployeeDto[] = [];
-
 
   genders = Object.values(Gender);
   statuses = Object.values(Status);
@@ -65,7 +72,7 @@ export class EmployeeFormComponent implements OnInit {
     this.loadFormData();
 
     // Determine if we're in edit mode
-    this.route.paramMap.subscribe(params => {
+    this.route.paramMap.subscribe((params) => {
       const id = params.get('id');
       if (id) {
         this.isEditMode = true;
@@ -80,9 +87,24 @@ export class EmployeeFormComponent implements OnInit {
 
   createEmployeeForm(): FormGroup {
     return this.fb.group({
-      firstName: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(50)]],
-      lastName: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(50)]],
-      phone: ['', [Validators.pattern('[0-9]{10}')]],
+      firstName: [
+        '',
+        [
+          Validators.required,
+          Validators.minLength(2),
+          Validators.maxLength(50),
+        ],
+      ],
+      lastName: [
+        '',
+        [
+          Validators.required,
+          Validators.minLength(2),
+          Validators.maxLength(50),
+        ],
+      ],
+      email: ['', [Validators.required, Validators.email]],
+      phone: ['', [Validators.pattern('[0-9]{8}')]],
       birthDate: [''],
       hireDate: ['', Validators.required],
       endDate: [''],
@@ -91,12 +113,12 @@ export class EmployeeFormComponent implements OnInit {
       city: [''],
       socialSecurityNumber: [''],
       emergencyContactName: [''],
-      emergencyContactPhone: ['', [Validators.pattern('[0-9]{10}')]],
+      emergencyContactPhone: ['', [Validators.pattern('[0-9]{8}')]],
       bankAccountInfo: [''],
       status: ['ACTIVE', Validators.required],
       departementId: [''],
       positionId: [''],
-      managerId: ['']
+      managerId: [''],
     });
   }
 
@@ -108,16 +130,16 @@ export class EmployeeFormComponent implements OnInit {
     const pageable3 = { page: 0, size: 100, sort: ['firstName,asc'] };
 
     forkJoin({
-      departments: this.departementsService.getAllDepartements({ pageable: pageable }).pipe(
-        catchError(() => of({ content: [] } as PageDepartementDto))
-      ),
-      positions: this.positionsService.getAllPositions({ pageable: pageable2 }).pipe(
-        catchError(() => of({ content: [] } as Page))
-      ),
-      managers: this.employeeService.getAllEmployees({ pageable: pageable3 }).pipe(
-        catchError(() => of({ content: [] } as PageEmployeeDto))
-      )
-    }).subscribe(results => {
+      departments: this.departementsService
+        .getAllDepartements({ pageable: pageable })
+        .pipe(catchError(() => of({ content: [] } as PageDepartementDto))),
+      positions: this.positionsService
+        .getAllPositions({ pageable: pageable2 })
+        .pipe(catchError(() => of({ content: [] } as Page))),
+      managers: this.employeeService
+        .getAllEmployees({ pageable: pageable3 })
+        .pipe(catchError(() => of({ content: [] } as PageEmployeeDto))),
+    }).subscribe((results) => {
       this.departments = results.departments?.content || [];
       this.positions = results.positions?.content || [];
       this.managers = results.managers?.content || [];
@@ -128,58 +150,68 @@ export class EmployeeFormComponent implements OnInit {
   loadEmployeeData(id: number): void {
     this.loading = true;
 
-    this.employeeService.getEmployeeById({ id }).pipe(
-      catchError(error => {
-        console.error('Error loading employee data', error);
-        this.error = 'Erreur lors du chargement des données de l\'employé';
-        return of(null);
-      }),
-      finalize(() => {
-        this.loading = false;
-      })
-    ).subscribe(employee => {
-      if (employee) {
-        this.employeeForm.patchValue({
-          firstName: employee.firstName,
-          lastName: employee.lastName,
-          phone: employee.phone,
-          birthDate: this.formatDateForInput(employee.birthDate),
-          hireDate: this.formatDateForInput(employee.hireDate),
-          endDate: this.formatDateForInput(employee.endDate),
-          gender: employee.gender,
-          address: employee.address,
-          city: employee.city,
-          socialSecurityNumber: employee.socialSecurityNumber,
-          emergencyContactName: employee.emergencyContactName,
-          emergencyContactPhone: employee.emergencyContactPhone,
-          bankAccountInfo: employee.bankAccountInfo,
-          status: employee.status,
-          departementId: employee.departement?.id,
-          positionId: employee.position?.id,
-          managerId: employee.manager?.id
-        });
-      }
-    });
+    this.employeeService
+      .getEmployeeById({ id })
+      .pipe(
+        catchError((error) => {
+          console.error('Error loading employee data', error);
+          this.error = "Erreur lors du chargement des données de l'employé";
+          return of(null);
+        }),
+        finalize(() => {
+          this.loading = false;
+        })
+      )
+      .subscribe((employee) => {
+        if (employee) {
+          this.employeeForm.patchValue({
+            firstName: employee.firstName,
+            lastName: employee.lastName,
+            // email: Ne pas charger en mode édition (défini à la création uniquement)
+            phone: employee.phone,
+            birthDate: this.formatDateForInput(employee.birthDate),
+            hireDate: this.formatDateForInput(employee.hireDate),
+            endDate: this.formatDateForInput(employee.endDate),
+            gender: employee.gender,
+            address: employee.address,
+            city: employee.city,
+            socialSecurityNumber: employee.socialSecurityNumber,
+            emergencyContactName: employee.emergencyContactName,
+            emergencyContactPhone: employee.emergencyContactPhone,
+            bankAccountInfo: employee.bankAccountInfo,
+            status: employee.status,
+            departementId: employee.departement?.id,
+            positionId: employee.position?.id,
+            managerId: employee.manager?.id,
+          });
+
+          // Désactiver le champ email en mode édition (non modifiable)
+          this.employeeForm.get('email')?.disable();
+        }
+      });
   }
 
   setupDependentDropdowns(): void {
-    this.employeeForm.get('departementId')?.valueChanges.subscribe(departmentId => {
-      if (departmentId) {
-        this.positionsService.getPositionsByDepartment({ departmentId }).subscribe(positions => {
-
-          if (Array.isArray(positions)) {
-            this.positions = positions;
-          } else if (positions && typeof positions === 'object') {
-            const positionsObj = positions as { content?: PositionDto[] };
-            this.positions = positionsObj.content || [];
-          } else {
-            this.positions = [];
-          }
-        });
-      } else {
-        this.positions = [];
-      }
-    });
+    this.employeeForm
+      .get('departementId')
+      ?.valueChanges.subscribe((departmentId) => {
+        if (departmentId) {
+          this.positionsService
+            .getPositionsByDepartment({ departmentId })
+            .subscribe((positions) => {
+              if (Array.isArray(positions)) {
+                this.positions = positions;
+              } else if (positions && typeof positions === 'object') {
+                const positionsObj = positions as { content?: PositionDto[] };
+                this.positions = positionsObj.content || [];
+              } else {
+                this.positions = [];
+              }
+            });
+        } else {
+          this.positions = [];
+        }
+      });
   }
 
   formatDateForInput(dateString: string | null | undefined): string {
@@ -205,39 +237,41 @@ export class EmployeeFormComponent implements OnInit {
     if (this.isEditMode && this.employeeId) {
       request$ = this.employeeService.updateEmployee({
         id: this.employeeId,
-        body: employeeData
+        body: employeeData,
       });
     } else {
       request$ = this.employeeService.createEmployee({
-        body: employeeData
+        body: employeeData,
       });
     }
 
-    request$.pipe(
-      catchError(error => {
-        console.error('Error saving employee', error);
-        this.error = 'Erreur lors de l\'enregistrement de l\'employé';
-        return of(null);
-      }),
-      finalize(() => {
-        this.submitting = false;
-      })
-    ).subscribe(response => {
-      if (response) {
-        this.successMessage = this.isEditMode
-          ? 'L\'employé a été mis à jour avec succès'
-          : 'L\'employé a été créé avec succès';
+    request$
+      .pipe(
+        catchError((error) => {
+          console.error('Error saving employee', error);
+          this.error = "Erreur lors de l'enregistrement de l'employé";
+          return of(null);
+        }),
+        finalize(() => {
+          this.submitting = false;
+        })
+      )
+      .subscribe((response) => {
+        if (response) {
+          this.successMessage = this.isEditMode
+            ? "L'employé a été mis à jour avec succès"
+            : "L'employé a été créé avec succès";
 
-        // Navigate back to list after short delay
-        setTimeout(() => {
-          this.router.navigate(['/admin/employees/list']);
-        }, 1500);
-      }
-    });
+          // Navigate back to list after short delay
+          setTimeout(() => {
+            this.router.navigate(['/admin/employees/list']);
+          }, 1500);
+        }
+      });
   }
 
   markFormGroupTouched(formGroup: FormGroup): void {
-    Object.values(formGroup.controls).forEach(control => {
+    Object.values(formGroup.controls).forEach((control) => {
       control.markAsTouched();
 
       if ((control as any).controls) {
@@ -258,5 +292,4 @@ export class EmployeeFormComponent implements OnInit {
   get f(): { [key: string]: any } {
     return this.employeeForm.controls;
   }
-
 }

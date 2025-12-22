@@ -41,25 +41,23 @@
     </div>
 
     <!-- Messages -->
-    <div *ngFor="let message of messages" 
+    <div *ngFor="let message of messages"
          class="message"
          [class.user-message]="message.isUser"
          [class.bot-message]="!message.isUser">
-      
+
       <div class="message-avatar" *ngIf="!message.isUser">🤖</div>
-      
+
       <div class="message-content">
         <div class="message-bubble">
           <div class="message-text" [innerHTML]="message.isUser ? message.question : message.response"></div>
           <div class="message-time">
             {{ formatTime(message.timestamp) }}
-            <span *ngIf="message.processingTimeMs" class="processing-time">
-              • {{ message.processingTimeMs }}ms
-            </span>
+          >
           </div>
         </div>
       </div>
-      
+
       <div class="message-avatar" *ngIf="message.isUser">👤</div>
     </div>
 
@@ -87,7 +85,7 @@
               rows="1"
               [disabled]="isSending"
               class="input-field"></textarea>
-    
+
     <button class="send-button"
             (click)="sendMessage()"
             [disabled]="!currentQuestion.trim() || isSending">

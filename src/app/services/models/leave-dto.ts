@@ -13,9 +13,26 @@ export interface LeaveDto {
   endDate?: string;
   halfDay?: boolean;
   id?: number;
-  leaveType?: 'ANNUAL_LEAVE' | 'SICK_LEAVE' | 'MATERNITY_LEAVE' | 'PATERNITY_LEAVE' | 'UNPAID_LEAVE' | 'BEREAVEMENT_LEAVE' | 'MARRIAGE_LEAVE' | 'TRAINING_LEAVE' | 'SABBATICAL_LEAVE' | 'OTHER';
+  leaveType?:
+    | 'ANNUAL_LEAVE'
+    | 'SICK_LEAVE'
+    | 'UNJUSTIFIED_ABSENCE'
+    | 'MATERNITY_LEAVE'
+    | 'PATERNITY_LEAVE'
+    | 'UNPAID_LEAVE'
+    | 'BEREAVEMENT_LEAVE'
+    | 'MARRIAGE_LEAVE'
+    | 'TRAINING_LEAVE'
+    | 'SABBATICAL_LEAVE'
+    | 'OTHER';
   reason?: string;
   rejectionReason?: string;
   startDate?: string;
-  status?: 'PENDING' | 'APPROVED' | 'REJECTED' | 'CANCELLED' | 'IN_PROGRESS' | 'COMPLETED';
+  status?:
+    | 'PENDING'
+    | 'APPROVED'
+    | 'REJECTED'
+    | 'CANCELLED'
+    | 'IN_PROGRESS'
+    | 'COMPLETED';
 }

@@ -42,4 +42,36 @@ export const LEAVES_ROUTES: Routes = [
       ),
     canActivate: [authGuard],
   },
+  {
+    path: 'policies',
+    loadComponent: () =>
+      import('./leave-policies/leave-policies.component').then(
+        (m) => m.LeavePoliciesComponent
+      ),
+    canActivate: [authGuard],
+  },
+  {
+    path: 'policies/create',
+    loadComponent: () =>
+      import('./leave-policy-form/leave-policy-form.component').then(
+        (m) => m.LeavePolicyFormComponent
+      ),
+    canActivate: [authGuard],
+  },
+  {
+    path: 'policies/edit/:id',
+    loadComponent: () =>
+      import('./leave-policy-form/leave-policy-form.component').then(
+        (m) => m.LeavePolicyFormComponent
+      ),
+    canActivate: [authGuard],
+  },
+  {
+    path: 'balances',
+    loadComponent: () =>
+      import('./leave-balances/leave-balances.component').then(
+        (m) => m.LeaveBalancesComponent
+      ),
+    canActivate: [authGuard],
+  },
 ];

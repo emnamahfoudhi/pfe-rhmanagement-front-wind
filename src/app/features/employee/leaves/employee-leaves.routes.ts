@@ -8,9 +8,29 @@ import { EmployeeLeaveCalendarComponent } from './employee-leave-calendar/employ
 
 export const EMPLOYEE_LEAVES_ROUTES: Routes = [
   { path: '', component: EmployeeLeavesComponent, canActivate: [authGuard] },
-  { path: 'request', component: EmployeeLeaveRequestComponent, canActivate: [authGuard] },
-  { path: 'list', component: EmployeeLeavesComponent, canActivate: [authGuard] },
-  { path: 'balance', component: EmployeeLeaveBalanceComponent, canActivate: [authGuard] },
-  { path: 'calendar', component: EmployeeLeaveCalendarComponent, canActivate: [authGuard] }, // ⬅️ avant :id
-  { path: ':id', component: EmployeeLeaveDetailsComponent, canActivate: [authGuard] }        // ⬅️ dernier
+  {
+    path: 'request',
+    component: EmployeeLeaveRequestComponent,
+    canActivate: [authGuard],
+  },
+  {
+    path: 'list',
+    component: EmployeeLeavesComponent,
+    canActivate: [authGuard],
+  },
+  {
+    path: 'balance',
+    component: EmployeeLeaveBalanceComponent,
+    canActivate: [authGuard],
+  },
+  {
+    path: 'calendar',
+    component: EmployeeLeaveCalendarComponent,
+    canActivate: [authGuard],
+  }, // ⬅️ avant :id
+  {
+    path: ':id',
+    component: EmployeeLeaveDetailsComponent,
+    canActivate: [authGuard],
+  }, // ⬅️ dernier
 ];
